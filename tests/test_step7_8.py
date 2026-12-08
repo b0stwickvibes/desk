@@ -45,13 +45,17 @@ def test_ledger_counts_only_desk_ids() -> None:
     assert not ledger.is_strategy_row({"client_order_id": "ibs_swing-2026-12-01-QQQ-buy"})
     assert not ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-QQQ-buy", "notes": "mock seed"})
     assert not ledger.is_strategy_row({"client_order_id": "desk-test-QQQ-buy"})
+    assert not ledger.is_strategy_row({"client_order_id": "desk-foo"})
+    assert not ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-TSLA-buy"})
     assert not ledger.is_strategy_row({})
 
 
 def test_trade_row_keeps_both_order_ids() -> None:
     t = ibs.ClosedTrade("QQQ", "a", "b", 3, 100.0, 101.0, 1.0, 3.0)
-    r = ledger.trade_row(t, entry_cid="desk-x-buy", exit_cid="desk-y-sell")
-    assert r["entry_client_order_id"] == "desk-x-buy" and r["pnl_usd"] == 3.0
+    r = ledger.trade_row(t, entry_cid="desk-2026-12-08-QQQ-buy", exit_cid="desk-2026-12-11-QQQ-sell")
+    assert r["entry_client_order_id"] == "desk-2026-12-08-QQQ-buy" and r["pnl_usd"] == 3.0
+    with pytest.raises(ValueError):
+        ledger.trade_row(t, entry_cid="desk-x-buy", exit_cid="desk-y-sell")
 
 
 def test_run_record_rules() -> None:
@@ -94,8 +98,56 @@ def test_notify_dry_run_never_calls_osascript(monkeypatch) -> None:
 
 
 def test_recap_script_is_a_dry_run() -> None:
-    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "recap.py")], capture_output=True, text=True, timeout=30,
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "recap.py"), "--sample"], capture_output=True, text=True, timeout=30,
                          env={"PATH": "/usr/bin:/bin", "DESK_IMESSAGE_TO": ""})
     assert out.returncode == 0, out.stderr
     assert "QQQ/SPY dip-buyer, 2026-12-08" in out.stdout and "buy QQQ x3" in out.stdout
     assert "dry run" in out.stderr
+
+
+def test_recap_refuses_sample_send_and_no_mode(monkeypatch) -> None:
+    env = {"PATH": "/usr/bin:/bin", "DESK_IMESSAGE_TO": "+15555550100"}
+    py, sc = sys.executable, str(ROOT / "scripts" / "recap.py")
+    assert subprocess.run([py, sc, "--sample", "--send"], capture_output=True, env=env, timeout=30).returncode == 2
+    assert subprocess.run([py, sc], capture_output=True, env=env, timeout=30).returncode == 2
+
+
+def test_recap_ignores_non_desk_trades(tmp_path) -> None:
+    t = {"symbol": "QQQ", "entry_at": "a", "exit_at": "b", "qty": 1, "entry_price": 100.0, "exit_price": 110.0,
+         "pnl_pct": 10.0, "pnl_usd": 10.0}
+    day = {"day": "2026-12-08", "mode": "execute", "decisions": [], "positions": [], "equity": None,
+           "closed_today": [dict(t, entry_client_order_id="hand-typed", exit_client_order_id="hand-typed")]}
+    f = tmp_path / "d.json"
+    f.write_text(json.dumps(day))
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "recap.py"), "--input", str(f)], capture_output=True, text=True, timeout=30,
+                         env={"PATH": "/usr/bin:/bin"})
+    assert out.returncode == 0 and "no trade closed today" in out.stdout
+
+
+def test_notify_rejects_odd_recipient_and_uses_option_terminator(monkeypatch) -> None:
+    seen = []
+    monkeypatch.setattr(notify.subprocess, "run", lambda cmd, **k: seen.append(cmd) or type("R", (), {"returncode": 0})())
+    assert not notify.send_imessage("hi", send=True, to="-e evil").delivered and not seen
+    assert notify.send_imessage("-hi", send=True, to="a@b.co").delivered
+    assert seen[0][-3:] == ["--", "-hi", "a@b.co"]
+
+
+def test_static_calendar() -> None:
+    from desk import static_calendar as sc
+    assert sc.close_time(date(2026, 12, 12)) is None            # Saturday
+    assert sc.close_time(date(2026, 12, 25)) is None            # holiday
+    assert sc.close_time(date(2026, 11, 27)).hour == 13         # half day
+    assert sc.close_time(date(2026, 12, 8)).hour == 16
+    with pytest.raises(sc.CalendarUnknown):
+        sc.close_time(date(2027, 3, 1))
+
+
+def test_missed_run_check_weekend_and_unknown_year() -> None:
+    py, sc = sys.executable, str(ROOT / "ops" / "missed_run_check.py")
+    env = {"PATH": "/usr/bin:/bin"}
+    r = subprocess.run([py, sc, "--day", "2026-12-12"], capture_output=True, text=True, env=env, timeout=30)
+    assert r.returncode == 0 and "no session" in r.stdout
+    r = subprocess.run([py, sc, "--day", "2027-03-01"], capture_output=True, text=True, env=env, timeout=30)
+    assert r.returncode == 2
+    r = subprocess.run([py, sc, "--day", "2026-12-08"], capture_output=True, text=True, env=env, timeout=30)
+    assert r.returncode == 2 and "UNKNOWN" in r.stdout  # no database settings: unknown, never 'ok'

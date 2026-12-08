@@ -19,7 +19,9 @@ create table if not exists desk.desk_runs (
   started_at timestamptz not null,
   finished_at timestamptz not null,
   outcome text not null check (outcome in ('ok','findings','skipped','failed')),
-  detail text not null default ''
+  detail text not null default '',
+  check (run_key = job || '-' || day::text),
+  check (finished_at >= started_at)
 );
 
 -- Orders the desk sent. client_order_id is unique: a resend cannot double an order.
@@ -29,7 +31,7 @@ create table if not exists desk.desk_orders (
   symbol text not null check (symbol in ('QQQ','SPY')),
   side text not null check (side in ('buy','sell')),
   qty int not null check (qty >= 1),
-  status text not null check (status in ('submitted','duplicate','refused','unknown','filled','canceled','rejected')),
+  status text not null check (status in ('submitted','duplicate','refused','unknown','accepted','pending_new','partially_filled','filled','canceled','expired','rejected')),
   broker_order_id text,
   filled_qty numeric,
   filled_avg_price numeric,
@@ -37,6 +39,7 @@ create table if not exists desk.desk_orders (
   updated_at timestamptz not null default now()
 );
 
+-- Insert order: both desk_orders rows first, then the desk_trades row (the foreign keys require it).
 -- Closed round trips. Both order ids are kept so every trade traces to two broker orders.
 create table if not exists desk.desk_trades (
   entry_client_order_id text primary key references desk.desk_orders(client_order_id),

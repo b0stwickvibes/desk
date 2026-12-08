@@ -3,6 +3,7 @@ The sender is macOS Messages via osascript, so it only works on the Mac that is 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 
@@ -24,6 +25,9 @@ _SCRIPT = ["-e", "on run a",
            "-e", "end run"]
 
 
+_TO = re.compile(r"^(\+?\d{10,15}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})$")
+
+
 def send_imessage(text: str, *, send: bool = False, to: str | None = None) -> Sent:
     """Never raises. send=False (default) returns what would have been sent."""
     to = to or recipient()
@@ -31,8 +35,10 @@ def send_imessage(text: str, *, send: bool = False, to: str | None = None) -> Se
         return Sent(False, True, f"dry run, would send to {to or '(no recipient set)'}: {len(text)} chars")
     if not to:
         return Sent(False, False, "no recipient: set DESK_IMESSAGE_TO")
+    if not _TO.match(to):
+        return Sent(False, False, "recipient must be a phone number or an email address")
     try:
-        r = subprocess.run(["osascript", *_SCRIPT, text, to], check=False, capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["osascript", *_SCRIPT, "--", text, to], check=False, capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return Sent(False, False, f"send failed: {type(exc).__name__}")
     return Sent(r.returncode == 0, False, "sent" if r.returncode == 0 else f"osascript rc={r.returncode}")
