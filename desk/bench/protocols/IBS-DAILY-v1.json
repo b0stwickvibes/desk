@@ -2,16 +2,43 @@
   "id": "IBS-DAILY-v1",
   "mechanism": "A close near the day's low in QQQ or SPY tends to be followed by a short rebound; buy the close, sell the first close near the high or after 10 sessions.",
   "signal_source": "IBS = (close - low) / (high - low) from daily bars, computed by desk.ibs.ibs",
-  "universe": ["QQQ", "SPY"],
+  "universe": [
+    "QQQ",
+    "SPY"
+  ],
   "data": {
-    "exploratory": {"start": "2014-01-01", "end": "2023-12-31", "note": "DRAFT dates: Devin to confirm before the first run. Re-runnable."},
-    "holdout": {"start": "2024-01-01", "end": null, "note": "DRAFT dates: Devin to confirm. Opened once, whole."}
+    "exploratory": {
+      "start": "2014-01-01",
+      "end": "2023-12-31",
+      "note": "DRAFT dates: Devin to confirm before the first run. Re-runnable."
+    },
+    "holdout": {
+      "start": "2024-01-01",
+      "end": null,
+      "note": "DRAFT dates: Devin to confirm. Opened once, whole."
+    }
   },
-  "rule": {"entry_ibs_lt": 0.2, "exit_ibs_gt": 0.8, "max_hold_sessions": 10},
+  "rule": {
+    "entry_ibs_lt": 0.2,
+    "exit_ibs_gt": 0.8,
+    "max_hold_sessions": 10
+  },
   "entry": "market-on-close fill at the official close of the signal day",
   "exit": "market-on-close at the first close with IBS above the exit level, or the 10th session held",
-  "costs": {"primary_bps_per_side": 5, "stress_bps_per_side": 10, "why": "0.1% round trip is the cost used by the 12-year backtest; stress doubles it"},
-  "benchmarks": ["random entry with the same hold lengths on the same symbol", "buy and hold (information only)"],
+  "costs": {
+    "primary_bps_per_side": 5,
+    "stress_bps_per_side": 10,
+    "why": "0.1% round trip is the cost used by the 12-year backtest; stress doubles it"
+  },
+  "benchmarks": [
+    "random entry with the same hold lengths on the same symbol",
+    "buy and hold (information only)"
+  ],
   "primary_metric": "mean net return per trade, day-month clustered bootstrap",
-  "gate": {"min_trades": 30, "passes_bh_at_fdr": 0.1, "all_required": true}
+  "gate": {
+    "min_trades": 30,
+    "passes_bh_at_fdr": 0.1,
+    "all_required": true
+  },
+  "limitations": "Signal is scored from the official close; the live order is sent about 15:45 ET before the close is final. A pass is eligibility for a forward paper test, not evidence the live rule works."
 }

@@ -1,6 +1,6 @@
 # desk progress (updated 2026-12-08)
 
-Tests: 98 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
+Tests: 104 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
 
 ## Done (committed locally)
 - Snapshot of the gap-go keep-list in `from-gapgo/` (`3bc39f1`).
@@ -9,7 +9,7 @@ Tests: 98 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -
 - Step 7: atomic writes, ledger rule, run records, table shapes in `schema/desk.sql` (not applied).
 - Review of steps 7-8 and the recap: 2 blocking (recap could send sample data; missed-run check flagged weekends) and 4 should-fix, all fixed. Outside check now uses a fixed 2026 calendar (`desk/static_calendar.py`): other years report UNKNOWN. That table is a floor to verify against the exchange calendar.
 - Step 9: `desk/readiness.py` (five green/yellow/red/grey gates; unmeasured is grey, never green) and `desk/governance.py` (pause proposal when the edge check says the live record is dead; needs 15+ trades; the latch is injected, so nothing here can reach a database). Reviewed: 3 blocking fixed (readiness green despite missed signals or truthy non-bools; pause reason now passed to the latch, not re-fired when already halted).
-- Step 10: `desk/bench/` (protocol lock by hash, holdout opened once, receipts, day-clustered bootstrap, random-entry control, daily-bar scorer of the code's own IBS rule, protocol `IBS-DAILY-v1.json`). Takes bars from the caller: no network, no keys, never run on real data. The protocol's exploratory/holdout dates are DRAFT placeholders for you to confirm. Not yet reviewed.
+- Step 10: `desk/bench/` (protocol lock by hash, holdout opened once, receipts, day-clustered bootstrap, random-entry control, daily-bar scorer of the code's own IBS rule, protocol `IBS-DAILY-v1.json`). Takes bars from the caller: no network, no keys, never run on real data. The protocol's exploratory/holdout dates are DRAFT placeholders for you to confirm. Reviewed: fixed open position dropped at window end, window overlap, id path traversal, lock burned before validation, ignored gate keys, source-hash scope, error receipt after holdout claim.
 - Step 8: run records + missed-run logic + `ops/missed_run_check.py` (read-only; not scheduled).
 - Agent-team plan: `AGENT-TEAM.md` (study, harness, auditor, executor mapped to the 8 contract requirements) + draft `agents/*/agent.json` (unarmed, gaps left as gaps).
 - 4:30 recap: `scripts/recap.py`, dry run only; `desk/notify.py` sends nothing unless `send=True` and a recipient.
@@ -23,7 +23,7 @@ Tests: 98 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -
 - Sending a real iMessage; scheduling any launchd job.
 
 ## Not built yet
-- Step 11 dashboard; step 10 real data (needs a daily-bar CSV for QQQ/SPY, no keys needed if you supply a file), launchd plists, auditor wiring.
+- Step 11 real Next.js dashboard (a static phone-first mock is done); step 10 real data (needs a daily-bar CSV for QQQ/SPY, no keys needed if you supply a file), launchd plists, auditor wiring.
 
 ## Held next (needs you)
 - Apply `schema/desk.sql`, make the desk's own paper account, dry day, recovery drill, then yes to arm paper orders (see AGENT-TEAM.md gates).
@@ -31,3 +31,4 @@ Tests: 98 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -
 ## Open decisions for Devin
 - Pass bar: PR 45's code (`desk/ibs.py` PASS_*) says 50 trades / 56% wins / PF 1.3; the plan says 20 trades / 55% / PF 1.2. The recap prints "of 50". Left as is until you pick one.
 - Reviewer noted `unknown` order outcomes have no automatic reconcile-then-resend yet.
+- Step 11 mock: `dashboard/mock/index.html`, static, SAMPLE DATA labelled. Six numbers fit above the nav at 390x844 (DOM-measured), light and dark (`?theme=dark`), 3-column grid at 1200. Pause button has a confirm dialog but writes nothing.

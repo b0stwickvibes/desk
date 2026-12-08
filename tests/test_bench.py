@@ -65,7 +65,7 @@ def test_stats_basics() -> None:
 
 def test_gate_fails_unmeasured_never_passes_by_default() -> None:
     c = daily.cell([], None, n_resamples=50, seed=1)
-    daily.apply_gate({"QQQ": c}, {"min_trades": 30, "passes_bh_at_fdr": 0.1})
+    daily.apply_gate({"QQQ": c}, {"min_trades": 30, "passes_bh_at_fdr": 0.1, "all_required": True})
     assert c["passed"] is False and not any(c["checks"].values())
 
 
@@ -123,3 +123,60 @@ def test_a_random_walk_does_not_pass(tmp_path) -> None:
         d += timedelta(days=1)
     res, _ = run.score(PROTO, {"QQQ": out}, "exploratory", locks_file=tmp_path / "l.json", receipts_dir=tmp_path / "r", n_resamples=300)
     assert res["cells"]["QQQ"]["passed"] is False and "stop, do not tune" in res["verdict"]
+
+
+def test_open_position_at_the_end_is_marked_not_dropped() -> None:
+    d0 = date(2026, 1, 5)
+    bars = [daily.Bar(d0, 101, 99, 100), daily.Bar(d0 + timedelta(1), 100, 98, 98.2), daily.Bar(d0 + timedelta(2), 99, 97, 97.0)]
+    t = daily.simulate("QQQ", bars, cost_bps=0)
+    assert t and t[-1].open_at_end and t[-1].exit == bars[-1].day and t[-1].gross < 0  # the underwater trade counts
+
+
+def test_protocol_validation(tmp_path) -> None:
+    base = json.loads(PROTO.read_text())
+    for mut, msg in ((lambda d: d.update(id="../../x"), "id must match"),
+                     (lambda d: d["data"]["exploratory"].update(end=None), "exploratory must have an end"),
+                     (lambda d: d["data"]["exploratory"].update(end="2024-06-30"), "no overlap")):
+        d = json.loads(json.dumps(base))
+        mut(d)
+        f = tmp_path / "p.json"
+        f.write_text(json.dumps(d))
+        with pytest.raises(protocol.ProtocolError, match=msg):
+            protocol.load_protocol(f)
+
+
+def test_bad_rule_does_not_burn_the_lock(tmp_path) -> None:
+    doc = json.loads(PROTO.read_text())
+    doc["id"] = "IBS-LIE-v2"
+    doc["rule"]["max_hold_sessions"] = 5
+    f = tmp_path / "x.json"
+    f.write_text(json.dumps(doc))
+    with pytest.raises(protocol.ProtocolError):
+        _score(tmp_path, proto=f)
+    assert not (tmp_path / "locks.json").exists()
+
+
+def test_failure_after_holdout_claim_leaves_an_error_receipt(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(run.daily, "simulate", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    with pytest.raises(RuntimeError):
+        _score(tmp_path, "holdout")
+    rec = [json.loads(p.read_text()) for p in (tmp_path / "receipts").glob("*__2*.json")]
+    assert rec and "boom" in rec[0]["error"]
+    with pytest.raises(protocol.HoldoutSpent):
+        _score(tmp_path, "holdout")
+
+
+def test_gate_rejects_unknown_keys_and_all_required_false() -> None:
+    c = daily.cell([], None, n_resamples=10, seed=1)
+    for gate in ({"min_trades": 1, "passes_bh_at_fdr": .1, "all_required": False},
+                 {"min_trades": 1, "passes_bh_at_fdr": .1, "all_required": True, "min_days": 5}):
+        with pytest.raises(ValueError):
+            daily.apply_gate({"A": c}, gate)
+
+
+def test_receipt_hash_covers_the_rule_code(tmp_path) -> None:
+    res, path = _score(tmp_path)
+    assert "official close" in res["caveat"]
+    h = protocol.source_hash(Path(run.__file__).parent, (run._ROOT / "ibs.py",))
+    assert json.loads(path.read_text())["bench_code_sha256"] != protocol.source_hash(Path(run.__file__).parent)
+    assert h

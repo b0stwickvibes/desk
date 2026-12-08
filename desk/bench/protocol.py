@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,6 +30,7 @@ REQUIRED_KEYS = (
     "primary_metric",
     "gate",
 )
+_ID_OK = re.compile(r"^[A-Za-z0-9._-]+$")
 SEGMENTS = ("exploratory", "holdout")
 
 
@@ -71,6 +73,11 @@ def load_protocol(path: Path) -> Protocol:
     data = doc["data"]
     if not isinstance(data, dict) or any(seg not in data for seg in SEGMENTS):
         raise ProtocolError(f"{path.name} must say which data is exploratory and which is holdout")
+    if not _ID_OK.match(str(doc["id"])) or ".." in str(doc["id"]):
+        raise ProtocolError(f"{path.name}: id must match [A-Za-z0-9._-]+ (no path parts)")
+    ex, ho = data["exploratory"], data["holdout"]
+    if not ex.get("end") or not ho.get("start") or str(ex["end"]) >= str(ho["start"]):
+        raise ProtocolError(f"{path.name}: exploratory must have an end date before the holdout start (no overlap)")
     return Protocol(id=str(doc["id"]), doc=doc, sha256=canonical_hash(doc), path=path)
 
 
@@ -176,10 +183,11 @@ def write_receipt(receipt: dict[str, Any], receipts_dir: Path, *, now: datetime 
     return path
 
 
-def source_hash(bench_dir: Path) -> str:
-    """Hash of the bench's own code, so a receipt names the scorer that produced it."""
+def source_hash(bench_dir: Path, extra: tuple[Path, ...] = ()) -> str:
+    """Hash of the bench's own code plus any extra files (the rule code it scores), so a receipt names
+    exactly the code that produced it."""
     digest = hashlib.sha256()
-    for path in sorted(bench_dir.glob("*.py")):
+    for path in sorted(bench_dir.glob("*.py")) + sorted(extra):
         digest.update(path.name.encode("utf-8"))
         digest.update(path.read_bytes())
     return digest.hexdigest()
