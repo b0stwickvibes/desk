@@ -1,0 +1,82 @@
+{
+  "bars_sha256": "99046ddcd823cb0f6af51b623d7dabf98b25ecf607bab4f5dbde8bf14471e433",
+  "bench_code_sha256": "e988ee93970f64834c03b74b09bf4196ca60c7ab1f569741617996c59a5f6d2d",
+  "protocol_id": "IBS-DAILY-v1",
+  "protocol_sha256": "af929fc740f546c4579eb83c4af2da77b868f464bd19cf05fa252ce07986e5f2",
+  "results": {
+    "caveat": "Scored from the official close. The live order is sent about 15:45 ET, before the final high, low and close are known, so some live signals will differ. A pass here is not proof the live rule works.",
+    "cells": {
+      "QQQ": {
+        "checks": {
+          "ci_low_gt_0": false,
+          "excess_vs_control_gt_0": true,
+          "mean_net_gt_0": true,
+          "mean_net_stress_gt_0": true,
+          "min_trades": true,
+          "passes_bh": false
+        },
+        "ci_high": 0.006967768390770605,
+        "ci_low": -0.0021992855429508198,
+        "control_mean_net": 0.0018625320170415427,
+        "excess_vs_control": 0.0007686046754069148,
+        "max_drawdown_sum": -0.10702900075619648,
+        "mean_hold": 3.3684210526315788,
+        "mean_net": 0.0026311366924484576,
+        "mean_net_stress": 0.0016311366924484573,
+        "n": 76,
+        "p_adjusted": 0.13343328335832083,
+        "p_one_sided": 0.13343328335832083,
+        "passed": false,
+        "passes_bh": false,
+        "profit_factor": 1.4365679600460206,
+        "win_rate": 0.631578947368421
+      },
+      "SPY": {
+        "checks": {
+          "ci_low_gt_0": false,
+          "excess_vs_control_gt_0": true,
+          "mean_net_gt_0": true,
+          "mean_net_stress_gt_0": true,
+          "min_trades": true,
+          "passes_bh": false
+        },
+        "ci_high": 0.005898907929919453,
+        "ci_low": -0.0006058384510150795,
+        "control_mean_net": 0.0011740528769129273,
+        "excess_vs_control": 0.0015864329071742186,
+        "max_drawdown_sum": -0.07507164462865545,
+        "mean_hold": 3.526315789473684,
+        "mean_net": 0.002760485784087146,
+        "mean_net_stress": 0.0017604857840871463,
+        "n": 76,
+        "p_adjusted": 0.10694652673663169,
+        "p_one_sided": 0.05347326336831584,
+        "passed": false,
+        "passes_bh": false,
+        "profit_factor": 1.638751519817104,
+        "win_rate": 0.6973684210526315
+      }
+    },
+    "cells_tested": 2,
+    "information_only": {
+      "QQQ": {
+        "bars": 731,
+        "buy_and_hold": {
+          "max_drawdown": -0.2288330692157109,
+          "total_return": 0.6347898119696009
+        }
+      },
+      "SPY": {
+        "bars": 731,
+        "buy_and_hold": {
+          "max_drawdown": -0.189989041295049,
+          "total_return": 0.5506611496342766
+        }
+      }
+    },
+    "protocol_id": "IBS-DAILY-v1",
+    "segment": "holdout",
+    "verdict": "does not pass: stop, do not tune"
+  },
+  "segment": "holdout"
+}

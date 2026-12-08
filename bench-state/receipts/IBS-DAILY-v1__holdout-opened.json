@@ -1,0 +1,7 @@
+{
+  "claim": true,
+  "opened_at": "2026-12-08T20:13:26+00:00",
+  "protocol_id": "IBS-DAILY-v1",
+  "protocol_sha256": "af929fc740f546c4579eb83c4af2da77b868f464bd19cf05fa252ce07986e5f2",
+  "segment": "holdout"
+}
