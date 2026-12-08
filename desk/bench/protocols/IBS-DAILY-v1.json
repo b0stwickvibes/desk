@@ -10,12 +10,12 @@
     "exploratory": {
       "start": "2014-01-01",
       "end": "2023-12-31",
-      "note": "DRAFT dates: Devin to confirm before the first run. Re-runnable."
+      "note": "Confirmed by Devin 2026-12-08. Re-runnable."
     },
     "holdout": {
       "start": "2024-01-01",
       "end": null,
-      "note": "DRAFT dates: Devin to confirm. Opened once, whole."
+      "note": "Confirmed by Devin 2026-12-08. Opened once, whole; not opened yet."
     }
   },
   "rule": {
