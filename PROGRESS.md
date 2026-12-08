@@ -1,6 +1,6 @@
 # desk progress (updated 2026-12-08)
 
-Tests: 104 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
+Tests: 108 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
 
 ## Done (committed locally)
 - Snapshot of the gap-go keep-list in `from-gapgo/` (`3bc39f1`).
@@ -33,3 +33,5 @@ Tests: 104 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python 
 - Reviewer noted `unknown` order outcomes have no automatic reconcile-then-resend yet.
 - Step 11 mock: `dashboard/mock/index.html`, static, SAMPLE DATA labelled. Six numbers fit above the nav at 390x844 (DOM-measured), light and dark (`?theme=dark`), 3-column grid at 1200. Pause button has a confirm dialog but writes nothing.
 - Decision 12/8: pass bar locked at 50 trades / 56% / PF 1.3 (code already matches). Pace measured on public daily bars (no keys): QQQ 368 and SPY 356 trades 2014-2026, ~28/yr each, 231 of 368 QQQ entries coincide with SPY. Backtest net: QQQ win 70% PF 2.0, SPY 68% PF 1.8 (in-sample, unscored; not an edge claim). Bench dates still DRAFT. Next: auditor wiring, launchd plists (unscheduled).
+- Auditor: `desk/auditor.py` (pure; joins missed runs, order/position reconcile, fill-vs-close, pass bar, readiness; unreadable run table = failed, unpriced parity gap = unknown) + 4 tests. Not yet reviewed, no CLI, not wired to `desk_runs` (schema not applied).
+- `ops/launchd/com.devin.desk.missed-run-check.plist` written and lint-clean (weekdays 15:50 + 16:50, God must be on ET). NOT installed. No plists for submit/recap/auditor: their runner scripts do not exist yet.
