@@ -1,0 +1,39 @@
+# gap-go-v2 — 3 services only. Never sprawl back to 14.
+# watchPatterns MUST also be set per-service in Railway UI (Settings → Source).
+# v1's 10-day outage was a broken webhook + .railwayignore stripping code —
+# do not repeat. No .railwayignore that excludes a service's own code.
+
+[build]
+builder = "nixpacks"
+
+[build.nixpacks]
+pythonVersion = "3.12"
+
+[deploy]
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+[environments.production.variables]
+TZ = "America/New_York"
+PYTHONPATH = "/app"
+GAP_GO_ENABLE_REMOTE_WRITES = "1"
+
+# Worker — APScheduler in-process. Runs ALL sessions, scans, jobs.
+# Replaces v1's 11 separate cron services. Schedule lives in worker/scheduler.py.
+[[services]]
+name = "worker"
+startCommand = "python -m worker.scheduler"
+watchPatterns = ["core/**", "agents/**", "worker/**", "pyproject.toml"]
+
+# API — FastAPI. Dashboard BFF + agent-decision feed. Replaces stdlib serve.py.
+[[services]]
+name = "api"
+startCommand = "uvicorn api.main:app --host :: --port $PORT"
+watchPatterns = ["core/**", "agents/**", "api/**", "pyproject.toml"]
+
+# Dashboard — Next.js 15 standalone.
+[[services]]
+name = "dashboard"
+buildCommand = "npm run build && cp -r .next/static .next/standalone/.next/static && ([ ! -d public ] || cp -r public .next/standalone/public)"
+startCommand = "node .next/standalone/server.js"
+watchPatterns = ["dashboard-next/**"]

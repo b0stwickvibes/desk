@@ -1,0 +1,143 @@
+{
+  "id": "JOB2-macro-lane-v1",
+  "title": "Grade the macro lane's logged signals: SPY, QQQ, GLD, USO and BTC",
+  "created": "2026-11-17",
+  "family": "multi-timeframe price rules (index ETFs, gold and oil ETFs, bitcoin)",
+  "mechanism": "The macro lane's per-instrument rules (15-minute snapback on SPY and QQQ, 4-hour trend-follow on GLD and USO, 1-hour breakout on BTC), traded the way the lane trades (marketable limit, 1% stop, half off at halfway to the target, the rest on a 0.30% trailing stop, flat by 15:50), make money after costs and beat holding SPY over the same minutes.",
+  "signal_source": {
+    "table": "trading_events",
+    "event": "macro_mtf_shadow",
+    "payload_path": "signal",
+    "field_map": {"ticker": "symbol", "setup": "mode"},
+    "fields": ["symbol", "mode", "side", "entry", "stop", "target", "stop_pct", "timeframe", "ts"],
+    "export_file": "signals_macro_mtf_shadow.jsonl",
+    "export_sha256": "27c564c858d309da5ad726a4bd7ad6f12f05eb0ce3e7fb265676b939aa4f273e",
+    "export_rows": 302,
+    "signal_time": "payload.ts (when the worker logged the signal); row ts if absent",
+    "note": "The lane logs only the first accepted signal of each 15-minute cycle, in the order SPY, QQQ, GLD, USO, BTC. A later instrument's signal is not logged in a cycle where an earlier one fired. This grades what was logged."
+  },
+  "universe": "Every macro-lane signal logged 2026-07-17 to 2026-11-17: 302 signals on 59 days. SPY 6, QQQ 39, GLD 47, USO 1, BTC/USD 209. No list filter.",
+  "data": {
+    "exploratory": {
+      "start": "2026-07-17",
+      "end": "2026-11-17",
+      "note": "All of it. The signals were logged live, but the period overlaps every earlier study on this desk, so none of it is a clean holdout."
+    },
+    "holdout": {
+      "start": "2026-11-18",
+      "end": null,
+      "note": "Signals logged after the freeze date. Not scored by this job. Reserved for a forward paper test of any surviving cell with these rules frozen. A holdout may be opened once per protocol."
+    }
+  },
+  "cells": "mode x side (mean_reversion, trend_follow, momentum; long, short), each graded alone. The mode is the rule being tested; the instruments in a mode are the lane's basket for it. Mode cells also keep one cost level per cell, because the modes split cleanly into ETFs (mean_reversion, trend_follow) and BTC (momentum). Symbol-level numbers are descriptive only: they are in the trade file and are not tests. Expected cells with trades: mean_reversion/long, mean_reversion/short, trend_follow/short, momentum/long, momentum/short (no trend_follow/long signal was logged).",
+  "decisions_before_scoring": {
+    "what_was_looked_at": "Signal counts, dates, times and the planned prices only. No price bar after a signal and no trade outcome was read before this file was registered. One test download of free crypto bars for 2026-06-01, a day with no macro signals, checked that the source works (959 of 960 minutes present).",
+    "btc": "Included, with free crypto bars. BTC is 209 of the 302 signals and the only two cells with enough signal days to reach the 15-day minimum (26 and 30 days; every ETF cell has 3 to 6). Leaving it out would make the verdict a sample-size failure by construction. It has its own cost level (below). The lane itself never traded BTC (shadow only, no crypto order path), so there is no live BTC exit to copy: it is graded with the same scaled exit and the same 15:50 flatten as the other instruments, which is the lane's design for every symbol it would execute. That is an assumption, stated in the report.",
+    "cells": "mode x side, not symbol x side. Fewer cells means a smaller multiple-testing penalty and a test of the rule, not of one ticker; SPY and QQQ move together and share a rule.",
+    "costs": "ETFs 2 bps a side, 5 stress; BTC 30 bps a side, 60 stress. Reasons in the costs block.",
+    "before_the_open": "7 ETF signals (QQQ long 4, QQQ short 1, GLD short 2) were logged before 09:30 New York time, from data that ended the day before. An order sent then waits for the first bar of the day and is filled by the same rules (limit 25 bps through the logged price, 10 minutes). A gap larger than the limit means no fill. BTC trades around the clock, so its 23 signals before 09:30 fill in the next minute.",
+    "exit_reuse": "The exit is built from the repo's own simulator pieces (the near-target leg and the trailing-runner leg that core.backtest.simulator composes in _simulate_scale_out) and its own trail policy (core.trail_policy.effective_trail_pct). A test pins the blended exit to _simulate_scale_out on 400 random paths.",
+    "expected": "The three ETF cells have 6, 4 and 3 signal days against the 15-day minimum, so they are expected to fail on sample size whatever they earn. They are still scored and reported. Only the two BTC cells can reach the minimum."
+  },
+  "selection": {
+    "key": ["symbol", "trade date (New York)", "mode", "side"],
+    "rule": "Signals repeat every 15-minute cycle while a pattern holds. Take the first signal for a key. Take a later one only if at least cooldown_minutes have passed since the last taken signal for that key and the trade opened from it, if any, has already closed.",
+    "cooldown_minutes": 60,
+    "cooldown_starts": "at the taken signal, whether or not its order filled",
+    "bad_geometry": "skip a signal whose stop and target are not on opposite sides of its entry",
+    "why_60": "Kept from job 1 so the two reports are comparable. The lane would re-enter 15 minutes after an exit; that is not modelled."
+  },
+  "entry": {
+    "order": "marketable limit at the logged entry, plus 25 bps for a long, minus 25 bps for a short",
+    "limit_buffer_bps": 25,
+    "fill_window_minutes": 10,
+    "before_first_bar": "queue_to_first_bar",
+    "eligible_bars": "one-minute bars that start at or after the signal time rounded up to the next whole minute (or at the first bar of the day, when the signal came before it), within the fill window, and before the flatten time. The bar the signal arrived in is never used.",
+    "fill_price": "the bar open when it opens at or through the limit; otherwise the limit when the bar trades through it",
+    "no_fill": "order cancelled, no trade"
+  },
+  "exit": {
+    "model": "scaled_bracket",
+    "scale_fraction": 0.5,
+    "trail_pct": 0.30,
+    "max_stop_pct": 1.0,
+    "stop": "as logged (1% from the logged entry), pulled in to max_stop_pct if wider. Both halves share it.",
+    "near_target": "halfway between the logged entry and the logged target. Half the position leaves there.",
+    "runner": "the other half rides a trailing stop. Its distance is the repo's trail policy for the logged entry (0.30 percent, raised by the price band for cheap names), never wider than the stop. The stop starts at the fill, only ever moves in the trade's favour, and follows the best price reached.",
+    "flatten_time_et": "15:50",
+    "flatten_price": "close of the last one-minute bar that starts before the flatten time, for whatever is still open",
+    "gap_through_stop": "a bar that opens through a stop exits that half at the open",
+    "same_bar_stop_and_target": "stop wins for the half with the near target",
+    "fill_bar": "when the fill happens inside a bar (at the limit, not at the open) only the adverse side of that bar counts: the stop can trip, the near target and the runner's best price cannot",
+    "exit_minute": "when the last half leaves"
+  },
+  "sizing": {
+    "notional_usd": 10000,
+    "shares": "fractional: dollars are return times notional; the position splits exactly in half (the live lane splits whole shares)"
+  },
+  "costs": {
+    "primary_bps_per_side": 2,
+    "stress_bps_per_side": 5,
+    "by_symbol": {
+      "BTC/USD": {"primary_bps_per_side": 30, "stress_bps_per_side": 60}
+    },
+    "applied": "entry and every exit are each made worse by the per-side cost",
+    "why_etf": "SPY, QQQ, GLD and USO trade with a penny spread at prices of $60 to $700, so half the spread is about 1 bp or less, stock commissions are zero, and regulatory fees on sales are a fraction of a bp. 2 bps a side is an allowance for slippage on a marketable order; 5 bps is a stress case with a wider spread. The 10 bps of job 1 was set for small, thin stocks and is far too high here.",
+    "why_btc": "The paper broker's published crypto fee at the lowest volume tier is 0.25% a side for an order that takes liquidity (0.15% for one that adds it). Marketable orders and stop orders take liquidity. 30 bps is that fee plus 5 bps for the spread and slippage; 60 is the stress case.",
+    "borrow": "none charged: every position is flat the same day. Shorts on these ETFs are easy to borrow. Whether a bitcoin short can be traded at the paper broker is not established here, so the BTC short cell is a test of the signal, not of a tradeable position."
+  },
+  "bars": {
+    "source": "ETFs: consolidated one-minute bars (feed=sip), unadjusted. BTC/USD: the free crypto one-minute bars of the same data provider (one set of venues, not a consolidated tape), from midnight to 16:00 New York time.",
+    "session_et": ["09:30", "16:00"],
+    "cache": "one file per ticker-day under the local data folder; a manifest hash goes in every receipt"
+  },
+  "benchmarks": {
+    "cash": "zero",
+    "spy_same_window": "SPY held long over the same minutes and the same size as the trade. Half the position is held from the open of the fill minute to the close of the minute the near-target half left; the other half to the close of the minute the runner left. A trade filled before 09:30 holds SPY from its open, and a half that left before 09:30 earns nothing. No costs on SPY. Short trades are compared with holding SPY too.",
+    "random_entry_control": {
+      "draws_per_trade": 200,
+      "rule": "same ticker, day, side and the same stop and target distances in percent; entry minute drawn uniformly from that mode's window; planned entry is the close of the last bar before that minute; then the identical order, scaled exit and cost rules. Draws that do not fill, or that fall before the day's first bar, are dropped.",
+      "windows_et": {
+        "mean_reversion": ["09:00", "13:45"],
+        "trend_follow": ["09:00", "15:45"],
+        "momentum": ["09:00", "15:45"]
+      },
+      "windows_source": "earliest and latest minute each mode logged a signal in the export (signal times only, no prices), capped at 15:49"
+    }
+  },
+  "statistics": {
+    "per_cell": [
+      "trades", "distinct days", "win rate", "profit factor",
+      "mean and median after-cost return", "95% bootstrap interval on the mean, resampling whole days",
+      "max drawdown in dollars", "exit mix", "by month"
+    ],
+    "bootstrap_resamples": 10000,
+    "p_value": "one-sided: share of day-resampled means at or below zero, add-one smoothed; 1.0 when a cell has fewer than two distinct days",
+    "multiple_testing": "Benjamini-Hochberg across every cell with at least one trade",
+    "fdr": 0.1
+  },
+  "primary_metric": "mean after-cost return per trade at the primary cost (2 bps a side ETFs, 30 bps a side BTC)",
+  "gate": {
+    "min_trades": 30,
+    "min_days": 15,
+    "mean_net_primary_gt": 0,
+    "ci_low_primary_gt": 0,
+    "mean_net_stress_gt": 0,
+    "mean_excess_vs_spy_gt": 0,
+    "mean_excess_vs_random_control_gt": 0,
+    "passes_bh_at_fdr": 0.1,
+    "all_required": true
+  },
+  "verdict_meaning": "A cell that passes is eligible for a forward paper test with these rules frozen. It is never evidence for real money: every row of this data has already been seen by this desk, and the lane never placed an order on any of these signals.",
+  "seeds": {"bootstrap": 20261117, "control": 20261117},
+  "known_limits": [
+    "Only 3 to 6 signal days per ETF cell and 26 to 30 per BTC cell. The ETF cells cannot reach the 15-day minimum.",
+    "The lane logs one signal per 15-minute cycle (the first accepted, in the order SPY, QQQ, GLD, USO, BTC), so a signal that was masked by an earlier one is not in the data.",
+    "All 209 BTC signals were logged as not executable by the lane (no crypto order path, and a position size that rounded to zero). Whether BTC could be traded this way at all is not tested; the cells grade the signal.",
+    "BTC is held to 15:50 like everything else. A rule built for a 24-hour market and an hourly bar is cut off after at most a few hours.",
+    "The scaled exit uses the repo's simulator, which treats a bar that touches both the stop and the near target as a stop for the banked half and assumes the best price came before the worst for the trailing half. The order of prices inside a one-minute bar is not known.",
+    "Fills assume the full order trades at the limit when a bar touches it; queue position, partial fills, halts and spreads wider than the cost assumption are not modelled.",
+    "The logged entry is the last price the lane saw (one venue's 15-minute or 4-hour bar), which can be stale against the consolidated tape. The fill share more than 25 bps from the logged entry is reported.",
+    "No cross-instrument position limit and no live safety check is applied: each cell is graded alone."
+  ]
+}

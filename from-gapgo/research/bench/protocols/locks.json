@@ -1,0 +1,12 @@
+{
+  "JOB1-shadow-signals-v1": {
+    "file": "JOB1-shadow-signals-v1.json",
+    "registered_at": "2026-11-17T23:16:16+00:00",
+    "sha256": "5ea66374b289dd2df70ab67d36f639ae21391501d1d884a935f1d8a8842a5d9a"
+  },
+  "JOB2-macro-lane-v1": {
+    "file": "JOB2-macro-lane-v1.json",
+    "registered_at": "2026-11-18T00:16:38+00:00",
+    "sha256": "2590e3fbaab6482cf71b46633fedc3b193387aa4a227ef64b7b4bb1a90ff080d"
+  }
+}

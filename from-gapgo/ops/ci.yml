@@ -1,0 +1,48 @@
+name: ci
+
+# Mandatory gate. pytest + ruff on every push and PR.
+# v1 shipped 8 broken endpoints because the trading core had ZERO CI coverage.
+# Never bypass.
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements-dev.txt && pip install --no-deps -e .
+
+      - name: Ruff
+        run: ruff check .
+
+      - name: Pytest
+        run: pytest tests/ robinhood/tests/ sniper/tests/ -q --tb=short
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard-next
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard-next/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:session
+      - run: npm run build

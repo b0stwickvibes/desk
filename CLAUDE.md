@@ -1,0 +1,19 @@
+# desk — one trading system, paper first
+
+Restart of gap-go-v2 (Dec 7 2026). Plan: QQQ/SPY IBS dip-buyer, Mac mini launchd, `desk` schema in BrainOS Supabase. No trades from agents, ever. Real money only on Devin's yes to an exact amount.
+Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `desk/` in build order, see MANIFEST.md).
+
+## Never again (from gap-go-v2)
+- Alpaca free data is IEX-only: pass `feed=DataFeed.IEX` on every snapshot/bars request or get empty data (SIP 403s).
+- Paper key env names are `ALPACA_PAPER_API_KEY` + `ALPACA_PAPER_SECRET` (not `ALPACA_API_KEY`). Wrong names fail silently.
+- Refuse to run if a "paper" key points at a live account; the desk uses its OWN paper account, never the main key.
+- A missing table blocked every order 10/9–11/17 while logging "broker rejected". Distinguish infra failure from broker rejection.
+- Worker sat dead 13 trading days unnoticed. Heartbeat row every run + an outside missed-run check.
+- Telegram token had stray `<>` around it; alerts died for weeks. Use `credentials._clean_env`; alert via iMessage.
+- "78% win rate in week one made $94": judge on trade count and profit factor, never a week.
+- Real money double-gated: `GAPGO_LIVE_UNLOCKED=1` AND per-action confirm. Leave unset.
+- Halt fails closed: unreadable switch = no new entries, exits still allowed.
+- One source of truth: whatever the phone shows (pause, paper/live) is read from the same Supabase row the bot reads. Test enforces it.
+- Never delete BrainOS tables; the desk writes only to `desk.*`.
+- Never accept a standing build error. No sprawl: desk under ~2,500 lines, bench ~600.
+- Edge gate: 3 months, 20+ trades, fills within 0.05% of close, win 55%+, PF 1.2+, DD <15%. Fail any line, stop; no tuning to rescue.

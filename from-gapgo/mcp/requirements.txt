@@ -1,0 +1,4 @@
+# Operator-side MCP bridge only (not the Railway worker). Pinned: an unpinned
+# MCP dependency changed behaviour under us once (see ~/.claude/CLAUDE.md).
+fastmcp==3.3.1
+httpx

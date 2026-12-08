@@ -1,0 +1,44 @@
+{
+  "code": {
+    "bench_source_sha256": "a3bca50ae05c6c505b46b804c9f81cc34e3af3621b113da5d60e2aa074a6362b",
+    "git_dirty": true,
+    "git_head": "276e0bb4fc773b9d7d7a18673e94413245007318"
+  },
+  "finished_at": "2026-11-18T00:19:17+00:00",
+  "inputs": {
+    "bars_feed": "sip",
+    "bars_manifest_sha256": "7f0e075c8d5eb30c67844ada5a724912552c5559e633ff1e1981823d40c84e57",
+    "segment_end": "2026-11-17",
+    "segment_start": "2026-07-17",
+    "signals_file": "signals_macro_mtf_shadow.jsonl",
+    "signals_in_file": 302,
+    "signals_in_segment": 302,
+    "signals_sha256": "27c564c858d309da5ad726a4bd7ad6f12f05eb0ce3e7fb265676b939aa4f273e",
+    "ticker_days": 128,
+    "ticker_days_without_bars": [
+      "SPY|2026-09-07"
+    ]
+  },
+  "only_setups": [],
+  "partial": false,
+  "protocol_id": "JOB2-macro-lane-v1",
+  "protocol_locked_at": "2026-11-18T00:16:38+00:00",
+  "protocol_sha256": "2590e3fbaab6482cf71b46633fedc3b193387aa4a227ef64b7b4bb1a90ff080d",
+  "results_file": "job2.json",
+  "results_sha256": "1050142cab303648b7c987dcf77f5b6ce93ecbb0cad08a229224038236bc0522",
+  "seconds": 4.1,
+  "segment": "exploratory",
+  "started_at": "2026-11-18T00:19:13+00:00",
+  "summary": {
+    "cells_surviving": 0,
+    "cells_tested": 5,
+    "funnel_total": {
+      "logged": 302,
+      "repeat_within_cooldown": 116,
+      "still_in_trade": 88,
+      "traded": 98
+    },
+    "survivors": [],
+    "trades": 98
+  }
+}

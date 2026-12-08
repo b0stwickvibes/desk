@@ -1,0 +1,37 @@
+{
+  "what": "Five real paper trades, used to check the bench scorer against what the broker actually did.",
+  "picked_how": "Chosen before the scorer was run on them: the three most recent trades that ran to the 15:50 flatten (one of them a short) and the two most recent stop-outs, as of 2026-11-17.",
+  "sources": "trading_postmortems (plan, stop, target, exit time and price) joined to trading_orders (submit time, real fill price and time).",
+  "trades": [
+    {
+      "ticker": "NAUT", "day": "2026-10-09", "setup": "failed_breakdown", "side": "long",
+      "plan": 2.225, "stop": 2.15825, "target": 2.42525,
+      "submitted_et": "15:35:22", "real_fill_price": 2.22, "real_fill_et": "15:35:26",
+      "real_exit_price": 2.24, "real_exit_et": "15:50:27", "real_exit": "flatten"
+    },
+    {
+      "ticker": "DNA", "day": "2026-10-09", "setup": "failed_breakdown", "side": "long",
+      "plan": 13.095, "stop": 12.70215, "target": 14.27355,
+      "submitted_et": "14:10:22", "real_fill_price": 13.11, "real_fill_et": "14:10:23",
+      "real_exit_price": 12.88, "real_exit_et": "15:50:13", "real_exit": "flatten"
+    },
+    {
+      "ticker": "AUGO", "day": "2026-10-09", "setup": "rsi_reversion", "side": "short",
+      "plan": 90.0, "stop": 94.5, "target": 76.5,
+      "submitted_et": "11:25:08", "real_fill_price": 89.92, "real_fill_et": "11:25:09",
+      "real_exit_price": 91.26, "real_exit_et": "15:50:04", "real_exit": "flatten"
+    },
+    {
+      "ticker": "SECZ", "day": "2026-10-06", "setup": "rsi_reversion", "side": "long",
+      "plan": 12.555, "stop": 12.17835, "target": 13.68495,
+      "submitted_et": "10:45:08", "real_fill_price": 12.54, "real_fill_et": "10:45:09",
+      "real_exit_price": 12.16, "real_exit_et": "13:07:08", "real_exit": "stop"
+    },
+    {
+      "ticker": "ALEC", "day": "2026-10-05", "setup": "failed_breakdown", "side": "long",
+      "plan": 2.23, "stop": 2.1631, "target": 2.4307,
+      "submitted_et": "11:30:08", "real_fill_price": 2.23, "real_fill_et": "11:30:08",
+      "real_exit_price": 2.15, "real_exit_et": "11:45:55", "real_exit": "stop"
+    }
+  ]
+}

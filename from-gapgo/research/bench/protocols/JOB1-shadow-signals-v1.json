@@ -1,0 +1,124 @@
+{
+  "id": "JOB1-shadow-signals-v1",
+  "title": "Grade every shadow signal the system logged and never scored",
+  "created": "2026-11-17",
+  "family": "intraday price rules (US equities, 1-minute bars)",
+  "mechanism": "Each intraday price-pattern detector, traded the way the paper system trades (marketable limit, one stop/target bracket, flat by 15:50), makes money after costs and beats holding SPY over the same minutes.",
+  "signal_source": {
+    "table": "trading_events",
+    "event": "shadow_match",
+    "fields": ["ticker", "setup", "side", "entry", "stop", "target", "conviction", "ts"],
+    "export_file": "signals_shadow_match.jsonl",
+    "export_sha256": "da8bb7c6ebca591c8d3907c567a3aad3e6b3d1de5d01981de4d5f02f965e36ae",
+    "export_rows": 3233,
+    "signal_time": "payload.ts (when the worker logged the match); row ts if absent"
+  },
+  "universe": "Every ticker the live scan surfaced and a shadow detector matched on the days shadow logging ran. No list filter. 13 detectors, 263 ticker-days, 19 trading days.",
+  "data": {
+    "exploratory": {
+      "start": "2026-07-29",
+      "end": "2026-11-17",
+      "note": "All of it. The signals were logged live, but the period overlaps every earlier study on this desk, so none of it is a clean holdout."
+    },
+    "holdout": {
+      "start": "2026-11-18",
+      "end": null,
+      "note": "Signals logged after the freeze date. Not scored by this job. Reserved for a forward paper test of any surviving cell with these rules frozen. A holdout may be opened once per protocol."
+    }
+  },
+  "cells": "setup x side, each graded alone (no cross-strategy ranking, position limits or spread vetoes)",
+  "selection": {
+    "key": ["ticker", "trade date (New York)", "setup", "side"],
+    "rule": "Signals repeat every scan cycle. Take the first signal for a key. Take a later one only if at least cooldown_minutes have passed since the last taken signal for that key and the trade opened from it, if any, has already closed.",
+    "cooldown_minutes": 60,
+    "cooldown_starts": "at the taken signal, whether or not its order filled",
+    "bad_geometry": "skip a signal whose stop and target are not on opposite sides of its entry"
+  },
+  "entry": {
+    "order": "marketable limit at the logged entry, plus 25 bps for a long, minus 25 bps for a short",
+    "limit_buffer_bps": 25,
+    "fill_window_minutes": 10,
+    "eligible_bars": "one-minute bars that start at or after the signal time rounded up to the next whole minute, within the fill window, and before the flatten time. The bar the signal arrived in is never used.",
+    "fill_price": "the bar open when it opens at or through the limit; otherwise the limit when the bar trades through it",
+    "no_fill": "order cancelled, no trade"
+  },
+  "exit": {
+    "stop": "as logged in the signal",
+    "target": "as logged in the signal",
+    "flatten_time_et": "15:50",
+    "flatten_price": "close of the last one-minute bar that starts before the flatten time",
+    "gap_through_stop": "a bar that opens through the stop exits at that open",
+    "same_bar_stop_and_target": "stop wins",
+    "fill_bar": "when the fill happens inside a bar (at the limit, not at the open) only the stop is checked on that bar; the target can first count on the next bar"
+  },
+  "sizing": {
+    "notional_usd": 10000,
+    "shares": "fractional: dollars are return times notional"
+  },
+  "costs": {
+    "primary_bps_per_side": 10,
+    "stress_bps_per_side": 20,
+    "applied": "entry and exit fills are each made worse by the per-side cost",
+    "borrow": "none charged: every position is flat the same day. Hard-to-borrow fees and failed locates on shorts are not modelled."
+  },
+  "bars": {
+    "source": "consolidated one-minute bars (feed=sip), unadjusted",
+    "session_et": ["09:30", "16:00"],
+    "cache": "one file per ticker-day under the local data folder; a manifest hash goes in every receipt"
+  },
+  "benchmarks": {
+    "cash": "zero",
+    "spy_same_window": "SPY bought at the open of the minute the trade filled and sold at the close of the minute it exited, no costs (holding costs nothing extra)",
+    "random_entry_control": {
+      "draws_per_trade": 200,
+      "rule": "same ticker, day, side and the same stop and target distances in percent; entry minute drawn uniformly from that strategy's window; planned entry is the close of the last bar before that minute; then the identical order, exit and cost rules. Draws that do not fill are dropped.",
+      "windows_et": {
+        "crsi_reversion": ["11:21", "13:20"],
+        "dual_tf_rsi": ["10:55", "12:05"],
+        "etf_rebalance_momentum": ["14:46", "15:16"],
+        "failed_breakdown": ["09:45", "15:49"],
+        "flag_breakout": ["09:40", "15:49"],
+        "gao_intraday_momentum": ["15:31", "15:49"],
+        "gap_and_go": ["09:35", "15:49"],
+        "parabolic_short": ["11:55", "14:35"],
+        "red_to_green": ["09:50", "15:49"],
+        "rsi_reversion": ["10:00", "12:55"],
+        "rsi_vwap_bounce": ["09:50", "15:49"],
+        "vwap_pullback": ["09:35", "15:49"],
+        "vwap_reclaim": ["09:35", "15:49"]
+      },
+      "windows_source": "earliest and latest minute each strategy logged a signal in the export (signal times only, no prices), capped at 15:49"
+    }
+  },
+  "statistics": {
+    "per_cell": [
+      "trades", "distinct days", "win rate", "profit factor",
+      "mean and median after-cost return", "95% bootstrap interval on the mean, resampling whole days",
+      "max drawdown in dollars", "exit mix", "by month"
+    ],
+    "bootstrap_resamples": 10000,
+    "p_value": "one-sided: share of day-resampled means at or below zero, add-one smoothed; 1.0 when a cell has fewer than two distinct days",
+    "multiple_testing": "Benjamini-Hochberg across every cell with at least one trade",
+    "fdr": 0.1
+  },
+  "primary_metric": "mean after-cost return per trade at 10 bps per side",
+  "gate": {
+    "min_trades": 30,
+    "min_days": 15,
+    "mean_net_primary_gt": 0,
+    "ci_low_primary_gt": 0,
+    "mean_net_stress_gt": 0,
+    "mean_excess_vs_spy_gt": 0,
+    "mean_excess_vs_random_control_gt": 0,
+    "passes_bh_at_fdr": 0.1,
+    "all_required": true
+  },
+  "verdict_meaning": "A cell that passes is eligible for a forward paper test with these rules frozen. It is never evidence for real money: every row of this data has already been seen by this desk.",
+  "seeds": {"bootstrap": 20261117, "control": 20261117},
+  "known_limits": [
+    "Only 19 trading days carry shadow signals, so few cells can reach the 15-day minimum.",
+    "Fills assume the full order trades at the limit when a bar touches it; queue position, partial fills, halts and spreads wider than the cost assumption are not modelled.",
+    "Live vetoes (spread, stale quote, price floor, position limits, 6% stop clamp) are not applied: this grades the signal, not the plumbing.",
+    "Strategies built to hold into the close are cut at 15:50 like everything else."
+  ]
+}

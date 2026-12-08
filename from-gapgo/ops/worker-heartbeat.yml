@@ -1,0 +1,47 @@
+name: worker-heartbeat
+
+# External dead-man's switch for the trading worker.
+#
+# Every watchdog used to live inside the worker (or inside the same hosting
+# project), so when the worker stopped on 2026-10-16 nothing said so for
+# thirteen trading days. This check runs on GitHub's schedule, outside that
+# project: it asks the api's public /health/worker endpoint, which answers 200
+# when the worker has scanned recently OR the market is closed, and 503 when a
+# scan is overdue or its heartbeat cannot be read. An unreachable api fails the
+# check too. A failed run emails the repository owner (GitHub's default
+# notification for failed scheduled workflows) — no secrets needed here.
+#
+# The api also runs its own watchdog thread that pages the alert bot directly;
+# this is the layer that still works when the whole hosting project is down.
+
+on:
+  schedule:
+    # Every 30 minutes, 13:07–21:37 UTC, Mon–Fri — covers 09:30–16:00 ET under
+    # both daylight and standard time. Outside market hours the api answers
+    # "idle" (200), so the wider window costs nothing.
+    - cron: "7,37 13-21 * * 1-5"
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      HEALTH_URL: https://api-production-3bd1.up.railway.app/health/worker
+    steps:
+      - name: Ask the api whether the trading worker is alive
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 25 "$HEALTH_URL" || true)
+            echo "attempt ${attempt}: HTTP ${code:-none}"
+            if [ "$code" = "200" ]; then
+              cat body.json; echo
+              exit 0
+            fi
+            [ -s body.json ] && { cat body.json; echo; }
+            [ "$attempt" -lt 3 ] && sleep 60
+          done
+          echo "::error title=Trading worker is not healthy::The api reported the worker as overdue or unreadable, or the api itself did not answer. Nothing is being scanned or traded. Check the worker and api services on Railway."
+          exit 1

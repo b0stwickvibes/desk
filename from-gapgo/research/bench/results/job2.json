@@ -1,0 +1,524 @@
+{
+ "cells": {
+  "mean_reversion/long": {
+   "bh_adjusted_p": 1.0,
+   "by_month": {
+    "2026-07": {
+     "mean_net_bps": 29.4,
+     "total_usd": 29.44,
+     "trades": 1
+    },
+    "2026-09": {
+     "mean_net_bps": 31.1,
+     "total_usd": 31.1,
+     "trades": 1
+    },
+    "2026-11": {
+     "mean_net_bps": -11.3,
+     "total_usd": -101.75,
+     "trades": 9
+    }
+   },
+   "ci95_high_bps": 27.5,
+   "ci95_low_bps": -19.8,
+   "days": 6,
+   "excess_vs_control_ci95_bps": [
+    5.3,
+    37.3
+   ],
+   "excess_vs_spy_ci95_bps": [
+    0.5,
+    16.5
+   ],
+   "exit_mix": {
+    "scaled_trail": 7,
+    "stop": 4
+   },
+   "failed": [
+    "enough_trades",
+    "enough_days",
+    "mean_after_cost_positive",
+    "interval_low_positive",
+    "positive_at_stress_cost",
+    "passes_multiple_testing"
+   ],
+   "funnel": {
+    "logged": 23,
+    "repeat_within_cooldown": 10,
+    "still_in_trade": 2,
+    "traded": 11
+   },
+   "gate": {
+    "beats_random_entry": true,
+    "beats_spy_same_window": true,
+    "enough_days": false,
+    "enough_trades": false,
+    "interval_low_positive": false,
+    "mean_after_cost_positive": false,
+    "passes_multiple_testing": false,
+    "positive_at_stress_cost": false
+   },
+   "info_mean_excess_vs_spy_same_direction_bps": 4.9,
+   "max_drawdown_usd": -228.07,
+   "mean_excess_vs_control_bps": 13.5,
+   "mean_excess_vs_spy_bps": 4.9,
+   "mean_gross_bps": 0.3,
+   "mean_net_bps": -3.7,
+   "mean_net_stress_bps": -9.7,
+   "mean_random_control_bps": -17.2,
+   "mean_spy_same_window_bps": -8.7,
+   "median_net_bps": 14.3,
+   "p_value": 0.66933,
+   "profit_factor": 0.82,
+   "survives": false,
+   "tickers": 2,
+   "total_usd": -41.2,
+   "trades": 11,
+   "trades_with_control": 11,
+   "win_rate": 0.636
+  },
+  "mean_reversion/short": {
+   "bh_adjusted_p": 1.0,
+   "by_month": {
+    "2026-07": {
+     "mean_net_bps": 21.8,
+     "total_usd": 21.81,
+     "trades": 1
+    },
+    "2026-08": {
+     "mean_net_bps": -60.8,
+     "total_usd": -60.81,
+     "trades": 1
+    },
+    "2026-11": {
+     "mean_net_bps": -45.5,
+     "total_usd": -136.52,
+     "trades": 3
+    }
+   },
+   "ci95_high_bps": 1.2,
+   "ci95_low_bps": -59.2,
+   "days": 4,
+   "excess_vs_control_ci95_bps": [
+    -23.4,
+    30.2
+   ],
+   "excess_vs_spy_ci95_bps": [
+    -95.5,
+    9.5
+   ],
+   "exit_mix": {
+    "scaled_trail": 1,
+    "stop": 3,
+    "trail_flat": 1
+   },
+   "failed": [
+    "enough_trades",
+    "enough_days",
+    "mean_after_cost_positive",
+    "interval_low_positive",
+    "positive_at_stress_cost",
+    "beats_spy_same_window",
+    "passes_multiple_testing"
+   ],
+   "funnel": {
+    "logged": 22,
+    "repeat_within_cooldown": 10,
+    "still_in_trade": 7,
+    "traded": 5
+   },
+   "gate": {
+    "beats_random_entry": true,
+    "beats_spy_same_window": false,
+    "enough_days": false,
+    "enough_trades": false,
+    "interval_low_positive": false,
+    "mean_after_cost_positive": false,
+    "passes_multiple_testing": false,
+    "positive_at_stress_cost": false
+   },
+   "info_mean_excess_vs_spy_same_direction_bps": -14.7,
+   "max_drawdown_usd": -197.33,
+   "mean_excess_vs_control_bps": 1.8,
+   "mean_excess_vs_spy_bps": -55.5,
+   "mean_gross_bps": -31.1,
+   "mean_net_bps": -35.1,
+   "mean_net_stress_bps": -41.1,
+   "mean_random_control_bps": -36.9,
+   "mean_spy_same_window_bps": 20.4,
+   "median_net_bps": -57.6,
+   "p_value": 0.9642,
+   "profit_factor": 0.11,
+   "survives": false,
+   "tickers": 1,
+   "total_usd": -175.53,
+   "trades": 5,
+   "trades_with_control": 5,
+   "win_rate": 0.2
+  },
+  "momentum/long": {
+   "bh_adjusted_p": 1.0,
+   "by_month": {
+    "2026-07": {
+     "mean_net_bps": -71.5,
+     "total_usd": -286.0,
+     "trades": 4
+    },
+    "2026-08": {
+     "mean_net_bps": -68.8,
+     "total_usd": -1032.12,
+     "trades": 15
+    },
+    "2026-09": {
+     "mean_net_bps": -43.2,
+     "total_usd": -561.02,
+     "trades": 13
+    },
+    "2026-10": {
+     "mean_net_bps": -85.4,
+     "total_usd": -256.21,
+     "trades": 3
+    },
+    "2026-11": {
+     "mean_net_bps": -51.1,
+     "total_usd": -51.07,
+     "trades": 1
+    }
+   },
+   "ci95_high_bps": -48.0,
+   "ci95_low_bps": -75.9,
+   "days": 26,
+   "excess_vs_control_ci95_bps": [
+    -24.4,
+    -7.4
+   ],
+   "excess_vs_spy_ci95_bps": [
+    -77.5,
+    -49.7
+   ],
+   "exit_mix": {
+    "scaled_trail": 9,
+    "stop": 9,
+    "trail_flat": 18
+   },
+   "failed": [
+    "mean_after_cost_positive",
+    "interval_low_positive",
+    "positive_at_stress_cost",
+    "beats_spy_same_window",
+    "beats_random_entry",
+    "passes_multiple_testing"
+   ],
+   "funnel": {
+    "logged": 98,
+    "repeat_within_cooldown": 38,
+    "still_in_trade": 24,
+    "traded": 36
+   },
+   "gate": {
+    "beats_random_entry": false,
+    "beats_spy_same_window": false,
+    "enough_days": true,
+    "enough_trades": true,
+    "interval_low_positive": false,
+    "mean_after_cost_positive": false,
+    "passes_multiple_testing": false,
+    "positive_at_stress_cost": false
+   },
+   "info_mean_excess_vs_spy_same_direction_bps": -62.5,
+   "max_drawdown_usd": -2186.42,
+   "mean_excess_vs_control_bps": -15.1,
+   "mean_excess_vs_spy_bps": -62.5,
+   "mean_gross_bps": -0.7,
+   "mean_net_bps": -60.7,
+   "mean_net_stress_bps": -120.7,
+   "mean_random_control_bps": -45.7,
+   "mean_spy_same_window_bps": 1.8,
+   "median_net_bps": -61.9,
+   "p_value": 1.0,
+   "profit_factor": 0.0,
+   "survives": false,
+   "tickers": 1,
+   "total_usd": -2186.42,
+   "trades": 36,
+   "trades_with_control": 36,
+   "win_rate": 0.028
+  },
+  "momentum/short": {
+   "bh_adjusted_p": 1.0,
+   "by_month": {
+    "2026-07": {
+     "mean_net_bps": -66.8,
+     "total_usd": -534.0,
+     "trades": 8
+    },
+    "2026-08": {
+     "mean_net_bps": -63.1,
+     "total_usd": -567.78,
+     "trades": 9
+    },
+    "2026-09": {
+     "mean_net_bps": -74.2,
+     "total_usd": -741.51,
+     "trades": 10
+    },
+    "2026-10": {
+     "mean_net_bps": -59.3,
+     "total_usd": -533.46,
+     "trades": 9
+    },
+    "2026-11": {
+     "mean_net_bps": -48.3,
+     "total_usd": -289.92,
+     "trades": 6
+    }
+   },
+   "ci95_high_bps": -51.2,
+   "ci95_low_bps": -76.5,
+   "days": 30,
+   "excess_vs_control_ci95_bps": [
+    -20.3,
+    3.5
+   ],
+   "excess_vs_spy_ci95_bps": [
+    -79.2,
+    -42.4
+   ],
+   "exit_mix": {
+    "scaled_trail": 13,
+    "stop": 14,
+    "trail_flat": 15
+   },
+   "failed": [
+    "mean_after_cost_positive",
+    "interval_low_positive",
+    "positive_at_stress_cost",
+    "beats_spy_same_window",
+    "beats_random_entry",
+    "passes_multiple_testing"
+   ],
+   "funnel": {
+    "logged": 111,
+    "repeat_within_cooldown": 50,
+    "still_in_trade": 19,
+    "traded": 42
+   },
+   "gate": {
+    "beats_random_entry": false,
+    "beats_spy_same_window": false,
+    "enough_days": true,
+    "enough_trades": true,
+    "interval_low_positive": false,
+    "mean_after_cost_positive": false,
+    "passes_multiple_testing": false,
+    "positive_at_stress_cost": false
+   },
+   "info_mean_excess_vs_spy_same_direction_bps": -66.1,
+   "max_drawdown_usd": -2666.67,
+   "mean_excess_vs_control_bps": -8.1,
+   "mean_excess_vs_spy_bps": -60.8,
+   "mean_gross_bps": -3.5,
+   "mean_net_bps": -63.5,
+   "mean_net_stress_bps": -123.5,
+   "mean_random_control_bps": -55.4,
+   "mean_spy_same_window_bps": -2.6,
+   "median_net_bps": -66.8,
+   "p_value": 1.0,
+   "profit_factor": 0.02,
+   "survives": false,
+   "tickers": 1,
+   "total_usd": -2666.67,
+   "trades": 42,
+   "trades_with_control": 42,
+   "win_rate": 0.095
+  },
+  "trend_follow/short": {
+   "bh_adjusted_p": 1.0,
+   "by_month": {
+    "2026-11": {
+     "mean_net_bps": -7.8,
+     "total_usd": -31.27,
+     "trades": 4
+    }
+   },
+   "ci95_high_bps": 1.5,
+   "ci95_low_bps": -12.9,
+   "days": 3,
+   "excess_vs_control_ci95_bps": [
+    -43.2,
+    -1.1
+   ],
+   "excess_vs_spy_ci95_bps": [
+    -20.8,
+    67.3
+   ],
+   "exit_mix": {
+    "time": 1,
+    "trail_flat": 3
+   },
+   "failed": [
+    "enough_trades",
+    "enough_days",
+    "mean_after_cost_positive",
+    "interval_low_positive",
+    "positive_at_stress_cost",
+    "beats_random_entry",
+    "passes_multiple_testing"
+   ],
+   "funnel": {
+    "logged": 48,
+    "repeat_within_cooldown": 8,
+    "still_in_trade": 36,
+    "traded": 4
+   },
+   "gate": {
+    "beats_random_entry": false,
+    "beats_spy_same_window": true,
+    "enough_days": false,
+    "enough_trades": false,
+    "interval_low_positive": false,
+    "mean_after_cost_positive": false,
+    "passes_multiple_testing": false,
+    "positive_at_stress_cost": false
+   },
+   "info_mean_excess_vs_spy_same_direction_bps": -31.0,
+   "max_drawdown_usd": -34.5,
+   "mean_excess_vs_control_bps": -23.7,
+   "mean_excess_vs_spy_bps": 15.4,
+   "mean_gross_bps": -3.8,
+   "mean_net_bps": -7.8,
+   "mean_net_stress_bps": -13.8,
+   "mean_random_control_bps": 15.9,
+   "mean_spy_same_window_bps": -23.2,
+   "median_net_bps": -2.7,
+   "p_value": 0.9644,
+   "profit_factor": 0.13,
+   "survives": false,
+   "tickers": 2,
+   "total_usd": -31.27,
+   "trades": 4,
+   "trades_with_control": 4,
+   "win_rate": 0.5
+  }
+ },
+ "cells_surviving": 0,
+ "cells_tested": 5,
+ "funnel_total": {
+  "logged": 302,
+  "repeat_within_cooldown": 116,
+  "still_in_trade": 88,
+  "traded": 98
+ },
+ "inputs": {
+  "bars_feed": "sip (stocks), alpaca_crypto (crypto pairs)",
+  "bars_manifest_sha256": "7f0e075c8d5eb30c67844ada5a724912552c5559e633ff1e1981823d40c84e57",
+  "segment_end": "2026-11-17",
+  "segment_start": "2026-07-17",
+  "signals_file": "signals_macro_mtf_shadow.jsonl",
+  "signals_in_file": 302,
+  "signals_in_segment": 302,
+  "signals_sha256": "27c564c858d309da5ad726a4bd7ad6f12f05eb0ce3e7fb265676b939aa4f273e",
+  "ticker_days": 128,
+  "ticker_days_without_bars": [
+   "SPY|2026-09-07"
+  ]
+ },
+ "only_setups": [],
+ "partial": false,
+ "pooled_all_trades_context_only": {
+  "by_month": {
+   "2026-07": {
+    "mean_net_bps": -54.9,
+    "total_usd": -768.75,
+    "trades": 14
+   },
+   "2026-08": {
+    "mean_net_bps": -66.4,
+    "total_usd": -1660.71,
+    "trades": 25
+   },
+   "2026-09": {
+    "mean_net_bps": -53.0,
+    "total_usd": -1271.42,
+    "trades": 24
+   },
+   "2026-10": {
+    "mean_net_bps": -65.8,
+    "total_usd": -789.66,
+    "trades": 12
+   },
+   "2026-11": {
+    "mean_net_bps": -26.5,
+    "total_usd": -610.53,
+    "trades": 23
+   }
+  },
+  "ci95_high_bps": -42.9,
+  "ci95_low_bps": -62.5,
+  "days": 59,
+  "excess_vs_control_ci95_bps": [
+   -15.7,
+   -1.9
+  ],
+  "excess_vs_spy_ci95_bps": [
+   -65.2,
+   -36.8
+  ],
+  "exit_mix": {
+   "scaled_trail": 30,
+   "stop": 30,
+   "time": 1,
+   "trail_flat": 37
+  },
+  "info_mean_excess_vs_spy_same_direction_bps": -52.8,
+  "max_drawdown_usd": -5163.88,
+  "mean_excess_vs_control_bps": -8.4,
+  "mean_excess_vs_spy_bps": -50.7,
+  "mean_gross_bps": -3.5,
+  "mean_net_bps": -52.1,
+  "mean_net_stress_bps": -101.0,
+  "mean_random_control_bps": -43.7,
+  "mean_spy_same_window_bps": -1.4,
+  "median_net_bps": -51.1,
+  "p_value": 1.0,
+  "profit_factor": 0.05,
+  "tickers": 5,
+  "total_usd": -5101.08,
+  "trades": 98,
+  "trades_with_control": 98,
+  "win_rate": 0.153
+ },
+ "protocol_id": "JOB2-macro-lane-v1",
+ "protocol_sha256": "2590e3fbaab6482cf71b46633fedc3b193387aa4a227ef64b7b4bb1a90ff080d",
+ "ranked_by_mean_after_cost": [
+  "mean_reversion/long",
+  "trend_follow/short",
+  "mean_reversion/short",
+  "momentum/long",
+  "momentum/short"
+ ],
+ "rules": {
+  "control_draws": 200,
+  "cooldown_minutes": 60,
+  "cost_bps_primary": 2.0,
+  "cost_bps_stress": 5.0,
+  "cost_overrides_bps": {
+   "BTC/USD": [
+    30.0,
+    60.0
+   ]
+  },
+  "exit_model": "scaled_bracket",
+  "fill_window_minutes": 10,
+  "flatten_minute": 950,
+  "limit_buffer_bps": 25.0,
+  "max_stop_pct": 1.0,
+  "notional_usd": 10000.0,
+  "queue_before_first_bar": true,
+  "scale_fraction": 0.5,
+  "trail_pct": 0.3
+ },
+ "segment": "exploratory",
+ "survivors": [],
+ "verdict_note": "A cell that passes is eligible for a forward paper test with these rules frozen. It is never evidence for real money: every row of this data has already been seen by this desk, and the lane never placed an order on any of these signals."
+}

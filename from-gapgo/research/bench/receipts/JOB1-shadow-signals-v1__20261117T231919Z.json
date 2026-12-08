@@ -1,0 +1,46 @@
+{
+  "code": {
+    "bench_source_sha256": "5553cb2fca9bce55984dfd60447dca6811083294e0e3e9dd1188c2071cc9d70f",
+    "git_dirty": true,
+    "git_head": "8d635887f6e2b5e6d1aa891e3b4177f657bf78ab"
+  },
+  "finished_at": "2026-11-17T23:19:19+00:00",
+  "inputs": {
+    "bars_feed": "sip",
+    "bars_manifest_sha256": "fa1e07c3a9875534d676f0af4be13be5f1c9ebf326b490ad8c06c7f76f834969",
+    "segment_end": "2026-11-17",
+    "segment_start": "2026-07-29",
+    "signals_file": "signals_shadow_match.jsonl",
+    "signals_in_file": 3233,
+    "signals_in_segment": 254,
+    "signals_sha256": "da8bb7c6ebca591c8d3907c567a3aad3e6b3d1de5d01981de4d5f02f965e36ae",
+    "ticker_days": 124,
+    "ticker_days_without_bars": []
+  },
+  "only_setups": [
+    "failed_breakdown"
+  ],
+  "partial": true,
+  "protocol_id": "JOB1-shadow-signals-v1",
+  "protocol_locked_at": "2026-11-17T23:16:16+00:00",
+  "protocol_sha256": "5ea66374b289dd2df70ab67d36f639ae21391501d1d884a935f1d8a8842a5d9a",
+  "results_file": null,
+  "results_sha256": null,
+  "seconds": 0.5,
+  "segment": "exploratory",
+  "started_at": "2026-11-17T23:19:19+00:00",
+  "summary": {
+    "cells_surviving": 0,
+    "cells_tested": 2,
+    "funnel_total": {
+      "logged": 254,
+      "no_fill": 11,
+      "repeat_within_cooldown": 52,
+      "still_in_trade": 39,
+      "too_late": 5,
+      "traded": 147
+    },
+    "survivors": [],
+    "trades": 147
+  }
+}
