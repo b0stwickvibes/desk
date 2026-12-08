@@ -18,6 +18,11 @@ class _Trading:
     def __init__(self, number="PA1", raises=None, oid="abc"):
         self.number, self.raises, self.oid, self.sent = number, raises, oid, []
 
+    def get_order_by_client_id(self, cid):
+        return SimpleNamespace(id="old", status=self.dup_status, qty=1)
+
+    dup_status = "new"
+
     def get_account(self):
         return SimpleNamespace(account_number=self.number)
 
@@ -35,7 +40,7 @@ def _open(monkeypatch):
 
 
 def _go(t, **kw):
-    a = dict(symbol="qqq", side="buy", qty=1, day=DAY, price=500.0, caps=CAPS)
+    a = dict(symbol="qqq", side="buy", qty=1, day=DAY, price=500.0, caps=CAPS, position_usd=0.0, held_qty=100)
     a.update(kw)
     return orders.submit_moc(t, **a)
 
@@ -54,7 +59,7 @@ def test_buy_is_cls_with_client_id() -> None:
 
 def test_caps_refuse_entry_but_not_exit() -> None:
     assert _go(_Trading(), qty=3).status == "refused"  # $1500 > $1000 per order
-    assert _go(_Trading(), side="sell", qty=50, price=500.0).status == "submitted"
+    assert _go(_Trading(), side="sell", qty=50, price=500.0, held_qty=50).status == "submitted"
 
 
 def test_halt_blocks_entry_but_exit_goes_through(monkeypatch) -> None:
@@ -82,9 +87,46 @@ def test_exception_is_unknown_not_failure() -> None:
     assert r.status == "unknown" and "reconcile" in r.reason
 
 
-def test_duplicate_client_id_is_not_a_failure() -> None:
-    r = _go(_Trading(raises=RuntimeError("client_order_id must be unique")))
-    assert r.status == "duplicate"
+def test_duplicate_reports_the_real_order_state() -> None:
+    dup = RuntimeError('{"code":40010001,"message":"client_order_id must be unique"}')
+    assert _go(_Trading(raises=dup)).status == "duplicate"
+    t = _Trading(raises=dup); t.dup_status = "canceled"
+    assert _go(t).status == "refused"  # a canceled order must not read as submitted
+    t = _Trading(raises=dup); t.get_order_by_client_id = lambda c: SimpleNamespace(id="o", status="new", qty=7)
+    assert _go(t).status == "unknown"  # same id, different qty
+    t = _Trading(raises=dup); t.get_order_by_client_id = lambda c: (_ for _ in ()).throw(TimeoutError())
+    assert _go(t).status == "unknown"
+
+
+def test_sell_cannot_exceed_held_or_short() -> None:
+    assert _go(_Trading(), side="sell", qty=11, held_qty=10).status == "refused"
+    assert _go(_Trading(), side="sell", qty=1, held_qty=0).status == "refused"
+
+
+def test_garbage_qty_symbol_price_refused_not_raised() -> None:
+    for q in (float("nan"), float("inf"), 1.9, True, "2"):
+        assert _go(_Trading(), qty=q).status == "refused"
+    assert _go(_Trading(), symbol="TSLA").status == "refused"
+    for px in (float("nan"), -1.0, 0.0):
+        assert _go(_Trading(), price=px).status == "refused"
+
+
+def test_account_read_failure_is_a_result_not_a_crash() -> None:
+    t = _Trading(); t.get_account = lambda: (_ for _ in ()).throw(TimeoutError())
+    assert _go(t).status == "refused"
+    assert _go(t, side="sell").status == "unknown"
+
+
+def test_reconcile_scoped_to_the_day() -> None:
+    old = _o("desk-2026-12-07-QQQ-buy")
+    assert reconcile.reconcile_orders([], [old], day="2026-12-08", after_close=True) == []
+
+
+def test_reconcile_positions_accepts_objects_sums_dupes_ignores_flat() -> None:
+    led = [{"symbol": "QQQ", "qty": 1}, {"symbol": "QQQ", "qty": 2}, {"symbol": "SPY", "qty": 0}]
+    brk = [SimpleNamespace(symbol="QQQ", qty="3")]
+    assert reconcile.reconcile_positions(led, brk) == []
+    assert [i.code for i in reconcile.reconcile_positions([], [SimpleNamespace(symbol="QQQ", qty=float("nan"))])] == ["bad_qty"]
 
 
 def test_no_order_id_back_is_unknown() -> None:
@@ -107,17 +149,17 @@ def test_fills_only_desk_prefix_and_filled() -> None:
 
 
 def test_reconcile_orders_codes() -> None:
-    exp = [{"client_order_id": "desk-1", "qty": 1}, {"client_order_id": "desk-2", "qty": 1},
-           {"client_order_id": "desk-3", "qty": 2}, {"client_order_id": "desk-4", "qty": 1}]
-    brk = [_o("desk-1"), _o("desk-3", qty=1), _o("desk-4", status="new"), _o("desk-9")]
-    codes = {i.code for i in reconcile.reconcile_orders(exp, brk, after_close=True)}
+    exp = [{"client_order_id": "desk-2026-12-08-A-buy", "qty": 1}, {"client_order_id": "desk-2026-12-08-B-buy", "qty": 1},
+           {"client_order_id": "desk-2026-12-08-C-buy", "qty": 2}, {"client_order_id": "desk-2026-12-08-D-buy", "qty": 1}]
+    brk = [_o("desk-2026-12-08-A-buy"), _o("desk-2026-12-08-C-buy", qty=1), _o("desk-2026-12-08-D-buy", status="new"), _o("desk-2026-12-08-Z-buy")]
+    codes = {i.code for i in reconcile.reconcile_orders(exp, brk, day="2026-12-08", after_close=True)}
     assert codes == {"missing_at_broker", "qty_differs", "still_pending", "unexpected_order"}
-    assert reconcile.reconcile_orders(exp[:1], [_o("desk-1")], after_close=True) == []
-    assert not [i for i in reconcile.reconcile_orders(exp[3:], [_o("desk-4", status="new")], after_close=False)]
+    assert reconcile.reconcile_orders(exp[:1], [_o("desk-2026-12-08-A-buy")], day="2026-12-08", after_close=True) == []
+    assert not [i for i in reconcile.reconcile_orders(exp[3:], [_o("desk-2026-12-08-D-buy", status="new")], day="2026-12-08", after_close=False)]
 
 
 def test_rejected_is_flagged() -> None:
-    i = reconcile.reconcile_orders([{"client_order_id": "desk-1", "qty": 1}], [_o("desk-1", status="rejected")], after_close=False)
+    i = reconcile.reconcile_orders([{"client_order_id": "desk-2026-12-08-A-buy", "qty": 1}], [_o("desk-2026-12-08-A-buy", status="rejected")], day="2026-12-08", after_close=False)
     assert i[0].code == "not_filled"
 
 
