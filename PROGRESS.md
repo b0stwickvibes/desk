@@ -1,6 +1,6 @@
 # desk progress (updated 2026-12-08)
 
-Tests: 120 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
+Tests: 123 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
 
 ## Done (committed locally)
 - Snapshot of the gap-go keep-list in `from-gapgo/` (`3bc39f1`).
@@ -39,4 +39,6 @@ Tests: 120 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python 
 - Plist rewritten: every 60 s (calendar decides), runs via op-env.sh and `ops/desk.env.op` (empty template: the 1Password items do not exist). Still not installed. Missed-run alert (iMessage on exit 1/2) not built.
 - Bench dates confirmed (Devin 12/8): exploratory 2014-01-01..2023-12-31, holdout 2024-01-01 onward. Protocol locked in `bench-state/locks.json`. Exploratory run on public Yahoo daily bars (no keys; not the broker feed), receipt in `bench-state/receipts/`: QQQ n=293 mean net +0.52%/trade, win 68%, PF 1.96, beats random-entry control by +0.41pp, survives 10bp stress; SPY n=280 +0.31%, win 66%, PF 1.63, +0.26pp vs control. Both cells pass the gate. Holdout NOT opened (one-shot); waits for Devin's yes. Caveat unchanged: scored from the official close, live sends ~15:45.
 - HOLDOUT OPENED 12/8 (one shot, receipt `IBS-DAILY-v1__20261208T201326Z.json`): FAILS the locked gate. QQQ n=76 mean net +0.26%, win 63%, PF 1.44, CI [-0.22%, +0.70%], BH-adjusted p 0.13; SPY n=76 +0.28%, win 70%, PF 1.64, CI [-0.06%, +0.59%], adjusted p 0.11. Means stay positive and beat random entry (+0.08pp / +0.16pp) and survive stress, but the confidence interval includes zero on both. Verdict per protocol: stop, do not tune. Holdout is spent; any rule change needs a new protocol id and fresh data. Edge fell from +0.52/+0.31% in-sample; 76 trades is also low power, so this is "not shown", not "disproved".
+- Devin chose a paper-forward test despite the failed holdout (12/8). The gate verdict stays recorded as FAIL; the 50-trade / 56% / PF 1.3 bar decides on live paper results. No parameter changes.
+- `scripts/plan.py` (15:45 plan, dry run, imports no broker/order code; sells the whole position) and `ops/alert_on_exit.py` (wraps the missed-run check, builds the alert text, iMessage dry-run unless `--send`, held). 3 tests. The executor loop that would call `submit_moc` is NOT built: it is the first thing that can place an order, so it waits for Devin's go and a paper account.
 
