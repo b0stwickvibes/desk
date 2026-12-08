@@ -65,10 +65,13 @@ def test_session_bounds_from_alpaca_calendar_cached_and_failsoft(monkeypatch) ->
             raise RuntimeError("alpaca down")
 
     mc._CACHE.clear()
-    assert mc.session_bounds_et(day, client=_Broken()) is None
-    assert mc.session_close_et(day, client=_Broken()).strftime("%H:%M") == "16:00"  # regular fallback
+    with pytest.raises(mc.CalendarUnavailable):
+        mc.session_bounds_et(day, client=_Broken())
+    with pytest.raises(mc.CalendarUnavailable):  # no regular-hours guess, failure not cached
+        mc.session_close_et(day, client=_Broken())
+    assert mc.session_bounds_et(day, client=_Client()) is not None  # recovers after the outage
     mc._CACHE.clear()
 
-def test_moc_submit_time_is_ten_minutes_before_close() -> None:
-    assert mc.moc_submit_time(_et(16, 0)).strftime("%H:%M") == "15:50"
-    assert mc.moc_submit_time(_et(13, 0)).strftime("%H:%M") == "12:50"
+def test_moc_submit_time_is_fifteen_minutes_before_close() -> None:
+    assert mc.moc_submit_time(_et(16, 0)).strftime("%H:%M") == "15:45"
+    assert mc.moc_submit_time(_et(13, 0)).strftime("%H:%M") == "12:45"

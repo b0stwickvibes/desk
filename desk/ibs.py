@@ -1,7 +1,7 @@
 """IBS swing lane — QQQ/SPY daily dip-buying (ADDITIONAL lane, not the Pit).
 
-Pure logic, stdlib only (plus the pure ``core.edge_health`` math). The worker
-job in ``worker/ibs_swing.py`` does all I/O.
+Pure logic, stdlib only (plus the pure ``desk.edge_health`` math). The worker
+job in ``the desk worker`` does all I/O.
 
 Rule (published: Pagonidis, "The IBS Effect", 2013/14; nothing tuned here):
     IBS = (close - low) / (high - low)          # where today closed in its range
@@ -37,7 +37,7 @@ EXIT_IBS = 0.80
 MAX_HOLD_DAYS = 10
 
 # Edge-monitor baseline: the out-of-sample backtest win rate the live record
-# is graded against (see core.edge_health.grade_edge).
+# is graded against (see desk.edge_health.grade_edge).
 BACKTEST_WIN_RATE = 0.66
 BACKTEST_AVG_PCT = 0.47  # % a trade after 0.1% round-trip costs
 
@@ -59,18 +59,20 @@ def ibs(high: float, low: float, close: float) -> float | None:
         h, lo, c = float(high), float(low), float(close)
     except (TypeError, ValueError):
         return None
+    if not all(math.isfinite(x) for x in (h, lo, c)):
+        return None
     rng = h - lo
-    if not (rng > 0) or math.isnan(rng):
+    if not rng > 0:
         return None
     return max(0.0, min(1.0, (c - lo) / rng))
 
 
-def trading_days_held(entry_day: date, today: date, holidays: set[date] | None = None) -> int:
+def trading_days_held(entry_day: date, today: date, holidays: set[date]) -> int:
     """Sessions held counting today, not the entry day (weekends and the given
     holidays skipped). Bought Monday, checked Tuesday = 1."""
     if today <= entry_day:
         return 0
-    hol = holidays or set()
+    hol = holidays
     n, d = 0, entry_day
     while d < today:
         d += timedelta(days=1)
@@ -106,10 +108,17 @@ def decide(
     ``held_qty`` > 0 means the lane already holds it; ``days_held`` counts
     sessions since the entry (None = unknown entry date, time stop can't fire).
     """
+    time_stop = held_qty > 0 and days_held is not None and days_held >= MAX_HOLD_DAYS
+    if held_qty > 0 and days_held is None:
+        return Decision(symbol, "skip", "held but entry date unknown: time stop cannot run", None, None, None)
     if not bar:
+        if time_stop:
+            return Decision(symbol, "sell", f"time stop: held {days_held} sessions (no price data)", None, None, days_held)
         return Decision(symbol, "skip", "no price data for today", None)
     v = ibs(bar.get("high"), bar.get("low"), bar.get("close"))
     price = bar.get("close")
+    if v is None and time_stop:
+        return Decision(symbol, "sell", f"time stop: held {days_held} sessions (unreadable range)", None, price, days_held)
     if v is None:
         return Decision(symbol, "skip", "today's range is zero or unreadable", None, price)
     if held_qty > 0:
@@ -146,7 +155,7 @@ def size_buys(
     share = room / len(buys)
     for d in buys:
         px = float(d.price or 0.0)
-        qty = int(share // px) if px > 0 else 0
+        qty = int(share // px) if (px > 0 and math.isfinite(px) and math.isfinite(share)) else 0
         if qty < 1:
             d.action = "skip"
             d.reason += f"; no room to buy (room ${room:,.0f})"

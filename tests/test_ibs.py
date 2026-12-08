@@ -47,9 +47,9 @@ def test_no_data_is_a_skip_not_a_trade() -> None:
 
 def test_trading_days_held_skips_weekends() -> None:
     fri, mon, tue = date(2026, 11, 27), date(2026, 11, 30), date(2026, 12, 1)
-    assert lane.trading_days_held(fri, mon) == 1
-    assert lane.trading_days_held(fri, tue) == 2
-    assert lane.trading_days_held(mon, mon) == 0
+    assert lane.trading_days_held(fri, mon, set()) == 1
+    assert lane.trading_days_held(fri, tue, set()) == 2
+    assert lane.trading_days_held(mon, mon, set()) == 0
 
 
 # ── sizing: never above 100% of equity combined ─────────────────────────────
@@ -160,3 +160,16 @@ def test_credentials_refuse_old_gapgo_keys(monkeypatch) -> None:
         c.load_paper_credentials()
     monkeypatch.setenv(c.KEY_ENV, "<DESKKEY>\u2551 ")
     assert c.load_paper_credentials() == ("DESKKEY", "s")
+
+
+def test_review_fixes_ibs() -> None:
+    nan = float("nan")
+    assert lane.ibs(10, 5, nan) is None
+    # holidays shorten the hold count
+    assert lane.trading_days_held(date(2026, 12, 18), date(2026, 12, 31), {date(2026, 12, 25)}) == 8
+    # time stop fires even without a bar or on a zero range
+    assert lane.decide("QQQ", None, held_qty=5, days_held=10).action == "sell"
+    assert lane.decide("QQQ", {"high": 5, "low": 5, "close": 5}, held_qty=5, days_held=11).action == "sell"
+    # held but unknown entry date is a loud skip, not a silent hold
+    d = lane.decide("QQQ", {"high": 10, "low": 5, "close": 7}, held_qty=5, days_held=None)
+    assert d.action == "skip" and "entry date unknown" in d.reason

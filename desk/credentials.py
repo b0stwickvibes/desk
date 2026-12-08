@@ -6,7 +6,8 @@ import os
 KEY_ENV = "DESK_ALPACA_PAPER_API_KEY"
 SECRET_ENV = "DESK_ALPACA_PAPER_SECRET"
 # Names the old gap-go bot used. The desk must never run on those accounts.
-FORBIDDEN_KEY_ENVS = ("ALPACA_PAPER_API_KEY", "ALPACA_LIVE_API_KEY", "GAPGO_IBS_ALPACA_PAPER_API_KEY")
+FORBIDDEN_KEY_ENVS = ("ALPACA_PAPER_API_KEY", "ALPACA_LIVE_API_KEY", "GAPGO_IBS_ALPACA_PAPER_API_KEY",
+                      "ALPACA_API_KEY", "ALPACA_API_KEY_ID", "APCA_API_KEY_ID")
 
 
 def clean_env(name: str) -> str | None:
@@ -17,7 +18,7 @@ def clean_env(name: str) -> str | None:
     raw = os.environ.get(name)
     if raw is None:
         return None
-    cleaned = "".join(ch for ch in raw if ch.isascii() and ch >= " ").strip().strip("<>").strip()
+    cleaned = "".join(ch for ch in raw if ch.isascii() and " " <= ch < "\x7f").strip().strip("<>").strip()
     return cleaned or None
 
 

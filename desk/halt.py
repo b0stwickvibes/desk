@@ -14,6 +14,7 @@ the dashboard can each say which one it is.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
@@ -57,7 +58,7 @@ def _request(method: str, body: dict | None = None) -> dict:
                 f"Operator halt table {_TABLE} does not exist (apply {_MIGRATION}); entries blocked"
             ) from exc
         raise OperatorHaltUnavailable(f"Operator halt read failed (HTTP {exc.code}); entries blocked") from exc
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as exc:
         raise OperatorHaltUnavailable(f"Operator halt read failed ({type(exc).__name__}); entries blocked") from exc
     if (not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict)
             or not isinstance(rows[0].get("halted"), bool)):

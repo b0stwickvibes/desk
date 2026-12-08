@@ -80,3 +80,9 @@ def test_latch_persists_and_clear_confirms(monkeypatch) -> None:
     _serve(monkeypatch, [{"halted": False}])
     halt.clear_halt()
     assert halt._LOCAL_HALTED is False
+
+
+def test_http_exceptions_are_unavailable_not_raw(monkeypatch) -> None:
+    import http.client
+    _serve(monkeypatch, exc=http.client.IncompleteRead(b""))
+    assert halt.halt_status()["readable"] is False

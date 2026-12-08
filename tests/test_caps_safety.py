@@ -34,12 +34,12 @@ def test_caps_order_and_position_limits(tmp_path) -> None:
 
 
 def test_paper_account_check() -> None:
-    ok = SimpleNamespace(get_account=lambda: SimpleNamespace(), _paper=True)
+    ok = SimpleNamespace(get_account=lambda: SimpleNamespace(account_number="PA123"))
     safety.check_paper_account(ok)
-    live = SimpleNamespace(get_account=lambda: SimpleNamespace(), _paper=False)
+    live = SimpleNamespace(get_account=lambda: SimpleNamespace(account_number="123456789"))
     with pytest.raises(safety.SafetyHalt, match="mismatch"):
         safety.check_paper_account(live)
-    blocked = SimpleNamespace(get_account=lambda: SimpleNamespace(trading_blocked=True), _paper=True)
+    blocked = SimpleNamespace(get_account=lambda: SimpleNamespace(account_number="PA1", trading_blocked=True))
     with pytest.raises(safety.SafetyHalt, match="blocked"):
         safety.check_paper_account(blocked)
 
@@ -64,3 +64,35 @@ def test_weekly_loss_stop() -> None:
     safety.check_weekly_loss(-20, 500, 5.0)
     with pytest.raises(safety.SafetyHalt, match="weekly"):
         safety.check_weekly_loss(-25, 500, 5.0)
+
+
+def test_review_fixes_nan_and_negative() -> None:
+    nan, inf = float("nan"), float("inf")
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_paper_account(SimpleNamespace(get_account=lambda: SimpleNamespace()))
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_fill_slippage(nan, 100)
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_weekly_loss(nan, 1000)
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_weekly_loss(-1, nan)
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_rolling_drawdown([100, nan, 90])
+    with pytest.raises(safety.SafetyHalt):
+        safety.check_rolling_drawdown([0, -50, -90])
+
+
+def test_caps_reject_nan_inf(tmp_path) -> None:
+    p = tmp_path / "c.json"
+    p.write_text('{"max_order_usd": NaN, "max_position_usd": Infinity}')
+    with pytest.raises(caps.CapsViolation):
+        caps.load_caps(p)
+    c = caps.Caps(500, 800)
+    for bad in (float("nan"), float("inf"), -5.0, 0.0):
+        with pytest.raises(caps.CapsViolation):
+            caps.check_order(c, bad)
+
+
+def test_caps_default_path_is_not_cwd_relative(monkeypatch) -> None:
+    monkeypatch.delenv("DESK_CAPS_FILE", raising=False)
+    assert caps.caps_path().is_absolute()

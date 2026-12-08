@@ -1,6 +1,7 @@
 """Four checks. Pure and stateless: the caller decides what a SafetyHalt does (pause the desk, alert)."""
 from __future__ import annotations
 
+import math
 from typing import Any
 
 
@@ -11,17 +12,21 @@ class SafetyHalt(Exception):
 def check_paper_account(trading: Any, expected_paper: bool = True) -> None:
     """Refuse to run if a 'paper' key points at a live account, or the account is blocked."""
     acct = trading.get_account()
-    actual_paper = bool(getattr(trading, "_paper", expected_paper))
+    # alpaca-py exposes no paper flag on the client; Alpaca paper account numbers start with "PA".
+    number = str(getattr(acct, "account_number", "") or "")
+    if not number:
+        raise SafetyHalt("account number unreadable; cannot tell paper from live")
+    actual_paper = number.upper().startswith("PA")
     if actual_paper != expected_paper:
-        raise SafetyHalt(f"account/endpoint mismatch: expected_paper={expected_paper} client paper={actual_paper}")
+        raise SafetyHalt(f"account/endpoint mismatch: expected_paper={expected_paper} account paper={actual_paper}")
     if getattr(acct, "trading_blocked", False) or getattr(acct, "account_blocked", False):
         raise SafetyHalt("account blocked at the broker")
 
 
 def check_fill_slippage(fill_price: float, plan_price: float, max_pct: float = 0.05) -> float:
     """Slippage % of fill vs plan (the official close). Halts past max_pct (default 0.05%)."""
-    if plan_price <= 0:
-        raise SafetyHalt("plan price must be positive")
+    if not (math.isfinite(fill_price) and math.isfinite(plan_price)) or plan_price <= 0:
+        raise SafetyHalt("fill/plan price must be finite and plan positive")
     slip = abs(fill_price - plan_price) / plan_price * 100
     if slip > max_pct:
         raise SafetyHalt(f"fill slipped {slip:.3f}% from plan (limit {max_pct}%)")
@@ -31,6 +36,8 @@ def check_fill_slippage(fill_price: float, plan_price: float, max_pct: float = 0
 def peak_to_trough_dd_pct(equity_curve: list[float]) -> float:
     peak, worst = float("-inf"), 0.0
     for e in equity_curve:
+        if not math.isfinite(e) or e <= 0:
+            raise SafetyHalt(f"equity point {e} is not a positive number")
         peak = max(peak, e)
         if peak > 0:
             worst = max(worst, (peak - e) / peak * 100)
@@ -47,8 +54,8 @@ def check_rolling_drawdown(equity_curve: list[float], limit_pct: float = 10.0) -
 
 
 def check_weekly_loss(week_pnl: float, starting_equity: float, limit_pct: float = 5.0) -> None:
-    if starting_equity <= 0:
-        raise SafetyHalt("starting equity must be positive")
+    if not (math.isfinite(week_pnl) and math.isfinite(starting_equity)) or starting_equity <= 0:
+        raise SafetyHalt("week P&L and starting equity must be finite, equity positive")
     loss = -week_pnl / starting_equity * 100
     if loss >= limit_pct:
         raise SafetyHalt(f"weekly loss {loss:.2f}% hit {limit_pct:.2f}% stop")

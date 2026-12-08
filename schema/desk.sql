@@ -7,3 +7,6 @@ create table if not exists desk.desk_config (
 );
 insert into desk.desk_config (id, halted) values (1, true) on conflict do nothing;
 alter table desk.desk_config enable row level security;
+-- PostgREST access: also add `desk` to Settings > API > Exposed schemas, or every halt read is 406 and the desk stays halted.
+grant usage on schema desk to service_role;
+grant all on desk.desk_config to service_role;
