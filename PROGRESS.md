@@ -1,0 +1,23 @@
+# desk progress (updated 2026-12-08)
+
+Tests: 76 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
+
+## Done (committed locally)
+- Snapshot of the gap-go keep-list in `from-gapgo/` (`3bc39f1`).
+- Steps 1-4: IBS rule, caps + safety, halt switch, calendar. Reviewed, 4 blocking fixed.
+- Steps 5-6: MOC orders and reconcile. Reviewed, 2 blocking fixed.
+- Step 7: atomic writes, ledger rule, run records, table shapes in `schema/desk.sql` (not applied).
+- Step 8: run records + missed-run logic + `ops/missed_run_check.py` (read-only; not scheduled).
+- 4:30 recap: `scripts/recap.py`, dry run only; `desk/notify.py` sends nothing unless `send=True` and a recipient.
+
+## Held (not done, by instruction)
+- git push, PRs.
+- Applying `schema/desk.sql` or any database change (also: add `desk` to Supabase exposed schemas).
+- Creating or using broker keys; no Alpaca call has ever been made from this folder.
+- Stopping gap-go on Railway; turning off its GitHub heartbeat check.
+- Any order of any kind. `submit_moc` is only exercised against fake brokers in tests.
+- Sending a real iMessage; scheduling any launchd job.
+
+## Open decisions for Devin
+- Pass bar: PR 45's code (`desk/ibs.py` PASS_*) says 50 trades / 56% wins / PF 1.3; the plan says 20 trades / 55% / PF 1.2. The recap prints "of 50". Left as is until you pick one.
+- Reviewer noted `unknown` order outcomes have no automatic reconcile-then-resend yet.
