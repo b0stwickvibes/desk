@@ -83,7 +83,7 @@ def reconcile_orders(expected: list[dict[str, Any]], broker_orders: list[Any], *
         elif status != "filled" and after_close:
             issues.append(Issue("error", "still_pending", f"{cid}: {status} after the close (filled {_f(getattr(o, 'filled_qty', 0)):g})"))
         elif status == "filled" and _f(getattr(o, "filled_qty", 0)) != _f(e.get("qty")):
-            issues.append(Issue("warn", "qty_differs", f"{cid}: asked {e.get('qty')}, filled {getattr(o, 'filled_qty', 0)}"))
+            issues.append(Issue("error", "qty_differs", f"{cid}: asked {e.get('qty')}, filled {getattr(o, 'filled_qty', 0)}"))
     for cid in by_id:
         if cid not in seen:
             issues.append(Issue("error", "unexpected_order", f"{cid}: at broker, not in ledger"))
@@ -123,7 +123,7 @@ def fill_vs_close(fills: list[ibs.Fill], closes: dict[str, float], *, limit_pct:
     gaps, missing = [], 0
     for f in fills:
         c = closes.get(f.symbol)
-        if not c or c <= 0:
+        if not isinstance(c, (int, float)) or isinstance(c, bool) or not math.isfinite(c) or c <= 0:
             missing += 1
             continue
         gaps.append(abs(f.price - c) / c * 100)

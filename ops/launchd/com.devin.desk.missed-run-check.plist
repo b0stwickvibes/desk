@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- NOT INSTALLED. Outside missed-run check, weekdays 15:50 and 16:50 local (God must be on America/New_York).
-     Read-only. Install only after Devin's yes: cp to ~/Library/LaunchAgents, launchctl bootstrap gui/$(id -u).
-     Needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY: run through op run, not inline. -->
+<!-- NOT INSTALLED, and not runnable until ops/desk.env.op is filled and the alert path exists.
+     Outside missed-run check. Every 60 s; the script decides from desk/static_calendar.py whether a job is due,
+     so early-close days and holidays need no schedule edits (it exits 0 when nothing is due).
+     Submit grace is 2 min after 15:45 so a miss shows by ~15:48, before the broker's 15:50 closing-order cutoff.
+     Read-only. Exit 1 = missed, 2 = unknown. Alerting on a non-zero exit is NOT built (iMessage send is held).
+     Needs the host clock check: God on America/New_York is not required (script converts to ET).
+     Install only after Devin's yes: cp to ~/Library/LaunchAgents, launchctl bootstrap gui/UID. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.devin.desk.missed-run-check</string>
+  <key>WorkingDirectory</key><string>/Users/devin/claude-os/projects/desk</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/env</string>
-    <string>python3</string>
+    <string>/Users/devin/claude-os/projects/3-points-brain/scripts/op-env.sh</string>
+    <string>--env-file</string>
+    <string>/Users/devin/claude-os/projects/desk/ops/desk.env.op</string>
+    <string>--</string>
+    <string>/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python</string>
     <string>/Users/devin/claude-os/projects/desk/ops/missed_run_check.py</string>
   </array>
-  <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>50</integer></dict>
-    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>50</integer></dict>
-  </array>
+  <key>StartInterval</key><integer>60</integer>
   <key>RunAtLoad</key><false/>
   <key>StandardOutPath</key><string>/tmp/desk-missed-run-check.log</string>
   <key>StandardErrorPath</key><string>/tmp/desk-missed-run-check.log</string>

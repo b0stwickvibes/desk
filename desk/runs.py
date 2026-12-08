@@ -44,7 +44,7 @@ def make_record(job: str, day: date, started: datetime, outcome: str, detail: st
 def expected_runs(day: date, close_et: datetime, *, submit_lead_min: int = 15) -> list[tuple[str, datetime, int]]:
     """(job, due time ET, grace minutes) for a trading day. The submit grace is short: the broker
     refuses closing orders in the last 10 minutes, so a miss must be seen before 15:50."""
-    return [(JOB_SUBMIT, close_et - timedelta(minutes=submit_lead_min), 4),
+    return [(JOB_SUBMIT, close_et - timedelta(minutes=submit_lead_min), 2),
             (JOB_RECAP, close_et + timedelta(minutes=RECAP_AFTER_CLOSE_MIN), GRACE_MIN)]
 
 
