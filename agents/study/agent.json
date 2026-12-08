@@ -1,0 +1,61 @@
+{
+  "id": "desk-study",
+  "status": "draft, not armed",
+  "contract": {
+    "tier": "reporter",
+    "host": "god",
+    "wake": [
+      {
+        "id": "weekly",
+        "type": "launchd",
+        "label": "com.devin.desk.study",
+        "plist": "agents/study/study.plist",
+        "cadence_min": 10080,
+        "installed": false,
+        "runnable": false,
+        "missing": "plist not written"
+      }
+    ],
+    "result": {
+      "where": "agent_runs",
+      "outcomes": [
+        "clean",
+        "drafted",
+        "failed"
+      ],
+      "findings_outcome": "drafted"
+    },
+    "recovery": [
+      {
+        "class": "transient",
+        "move": "retry",
+        "how": "TODO",
+        "armed": "n/a"
+      },
+      {
+        "class": "unknown order or missed run",
+        "move": "escalate_once",
+        "how": "desk/notify.py:send_imessage",
+        "armed": false,
+        "power": "desk.alert"
+      }
+    ],
+    "authority": {
+      "powers": "none yet; paper-only order power declared in executor"
+    },
+    "single_writer": {
+      "lock": "desk_runs.run_key unique"
+    },
+    "observe": {
+      "surface": "desk dashboard Health/Proof (not built)",
+      "alert": {
+        "kind": "imessage",
+        "ref": "desk/notify.py:send_imessage",
+        "tested": null
+      }
+    },
+    "limits": null,
+    "evals": null,
+    "drill": null
+  }
+}

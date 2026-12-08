@@ -1,0 +1,67 @@
+{
+  "id": "desk-executor",
+  "status": "draft, not armed",
+  "contract": {
+    "tier": "operator",
+    "host": "god",
+    "wake": [
+      {
+        "id": "moc",
+        "type": "launchd",
+        "label": "com.devin.desk.executor",
+        "plist": "agents/executor/executor.plist",
+        "cadence_min": 1440,
+        "installed": false,
+        "runnable": false,
+        "missing": "plist not written; not armed"
+      }
+    ],
+    "result": {
+      "where": "agent_runs",
+      "outcomes": [
+        "clean",
+        "fixed",
+        "escalated",
+        "failed"
+      ],
+      "findings_outcome": null
+    },
+    "recovery": [
+      {
+        "class": "transient",
+        "move": "retry",
+        "how": "TODO",
+        "armed": "n/a"
+      },
+      {
+        "class": "unknown order or missed run",
+        "move": "escalate_once",
+        "how": "desk/notify.py:send_imessage",
+        "armed": false,
+        "power": "desk.alert"
+      }
+    ],
+    "authority": {
+      "powers": "none yet; paper-only order power declared in executor"
+    },
+    "single_writer": {
+      "lock": "desk_runs.run_key unique"
+    },
+    "observe": {
+      "surface": "desk dashboard Health/Proof (not built)",
+      "alert": {
+        "kind": "imessage",
+        "ref": "desk/notify.py:send_imessage",
+        "tested": null
+      }
+    },
+    "limits": {
+      "timeout_s": 120,
+      "max_retries": 1,
+      "max_cost_usd": 0,
+      "ref": "desk/orders.py:submit_moc"
+    },
+    "evals": null,
+    "drill": null
+  }
+}

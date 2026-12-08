@@ -8,6 +8,7 @@ Tests: 76 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -
 - Steps 5-6: MOC orders and reconcile. Reviewed, 2 blocking fixed.
 - Step 7: atomic writes, ledger rule, run records, table shapes in `schema/desk.sql` (not applied).
 - Step 8: run records + missed-run logic + `ops/missed_run_check.py` (read-only; not scheduled).
+- Agent-team plan: `AGENT-TEAM.md` (study, harness, auditor, executor mapped to the 8 contract requirements) + draft `agents/*/agent.json` (unarmed, gaps left as gaps).
 - 4:30 recap: `scripts/recap.py`, dry run only; `desk/notify.py` sends nothing unless `send=True` and a recipient.
 
 ## Held (not done, by instruction)
