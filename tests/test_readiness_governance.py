@@ -38,7 +38,26 @@ def test_pause_only_on_enough_dead_trades() -> None:
     assert "Pause" in (governance.pause_reason(dead) or "")
 
 
-def test_apply_pause_calls_latch_only_with_a_reason() -> None:
+def test_apply_pause_passes_reason_once_and_never_blank() -> None:
     calls = []
-    assert governance.apply_pause(None, lambda: calls.append(1)) is False and not calls
-    assert governance.apply_pause("x", lambda: calls.append(1)) is True and calls == [1]
+    assert governance.apply_pause(None, calls.append, already_halted=False) is False
+    assert governance.apply_pause("  ", calls.append, already_halted=False) is False
+    assert governance.apply_pause("dead edge", calls.append, already_halted=True) is False  # already halted / unknown
+    assert not calls
+    assert governance.apply_pause(" dead edge ", calls.append, already_halted=False) is True and calls == ["dead edge"]
+
+
+def test_pause_text_never_says_one_in_zero() -> None:
+    assert "1 in 0" not in (governance.pause_reason(_trades([-1.0] * 30)) or "")
+
+
+def test_review_fixes_readiness() -> None:
+    bar = ibs.pass_bar(_trades([1.0] * 40 + [-0.5] * 10 + [1.0] * 10), slippage_pcts=[0.01], missed_signals_recent=3)
+    assert not bar["passed"] and not readiness.grade(bar, runtime=OK)["go_live_ready"]  # missed signals count
+    good = ibs.pass_bar(_trades([1.0] * 40 + [-0.5] * 10 + [1.0] * 10), slippage_pcts=[0.01], missed_signals_recent=0)
+    assert readiness.grade(good, runtime=OK)["go_live_ready"]
+    assert not readiness.grade(good, runtime={**OK, "paper_only": "no", "halt_readable": 1})["go_live_ready"]
+    assert readiness.grade(good, runtime={**OK, "missed_runs_20d": False})["gates"][2]["status"] == "grey"
+    assert not readiness.grade(good, runtime={**OK, "parity_gap_usd": float("nan")})["go_live_ready"]
+    # the edge monitor can veto: green numbers but an inconsistent live win rate
+    assert not readiness.grade(good, runtime=OK, edge={"verdict": "inconsistent"})["go_live_ready"]
