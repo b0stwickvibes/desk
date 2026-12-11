@@ -77,3 +77,12 @@ def test_alert_labels_and_tail() -> None:
     assert "cannot tell" in a.alert_text(1, "Traceback ... ValueError")
     assert a.alert_text(1, "MISSED: submit").startswith("Desk missed")
     assert "ValueError: boom" in a.alert_text(2, "x" * 500 + "ValueError: boom")
+
+
+def test_flat_row_ignored_and_non_object_input_exit_2(tmp_path) -> None:
+    plan, d = _bad(positions=[{"symbol": "SPY", "qty": 0, "entry_day": "2026-12-01"}])
+    assert {x.symbol: x for x in plan.plan(d)}["SPY"].action in ("none", "buy")
+    f = tmp_path / "x.json"
+    f.write_text("[]")
+    r = subprocess.run(["/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python", str(ROOT / "scripts/plan.py"), "--input", str(f)], capture_output=True, text=True)
+    assert r.returncode == 2

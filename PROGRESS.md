@@ -1,6 +1,6 @@
 # desk progress (updated 2026-12-08)
 
-Tests: 150 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
+Tests: 152 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python -m pytest -q`, run in this folder). `desk/` is about 1,500 lines. Nothing pushed.
 
 ## Done (committed locally)
 - Snapshot of the gap-go keep-list in `from-gapgo/` (`3bc39f1`).

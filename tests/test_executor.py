@@ -79,3 +79,10 @@ def test_review_fixes() -> None:
     assert [i.status for i in r] == ["refused", "would_send"]                                             # refused one doesn't poison
     assert run([buy()], held={"QQQ": -5})[0].status == "refused"
     assert run([buy()], pos={"QQQ": "x"})[0].status == "refused"                                          # TypeError -> refusal
+
+
+def test_first_decision_owns_client_id_and_naive_clock_fails_row() -> None:
+    r = run([buy(qty=5000), buy(qty=1)])
+    assert [i.status for i in r] == ["refused", "refused"]
+    naive = datetime(2026, 12, 8, 20, 45)
+    assert executor.record(DAY, naive, [], [], now=naive).outcome == "failed"

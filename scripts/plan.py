@@ -62,6 +62,8 @@ def _positions(raw: object, day: date) -> dict[str, tuple[int, date]]:
             raise PlanError(f"position symbol {sym!r} is not one of {sorted(SYMBOLS)}")
         if sym in out:
             raise PlanError(f"two position rows for {sym}: merge them first")
+        if p.get("qty") == 0 and not isinstance(p.get("qty"), bool):
+            continue  # flat row: nothing held
         q = _num(p.get("qty"), f"{sym} qty")
         if q != int(q):
             raise PlanError(f"{sym} qty {q} is fractional: the desk trades whole shares")
@@ -116,8 +118,18 @@ def main() -> int:
     g.add_argument("--sample", action="store_true")
     g.add_argument("--input")
     a = ap.parse_args()
-    data = SAMPLE if a.sample else json.loads(Path(a.input).read_text(encoding="utf-8"))
-    print(f"PLAN for {data['day']} (dry run, nothing sent{', SAMPLE DATA' if a.sample else ''})")
+    try:
+        data = SAMPLE if a.sample else json.loads(Path(a.input).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise PlanError("input must be a JSON object")
+        day_label = str(data["day"])
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"NO PLAN: input unreadable ({type(exc).__name__})")
+        return 2
+    except PlanError as exc:
+        print(f"NO PLAN: {exc}")
+        return 2
+    print(f"PLAN for {day_label} (dry run, nothing sent{', SAMPLE DATA' if a.sample else ''})")
     try:
         decisions = plan(data)
     except PlanError as exc:

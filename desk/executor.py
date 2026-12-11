@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Callable
 
 from desk import caps as caps_mod
@@ -59,6 +59,7 @@ def run_dry(decisions: list[Decision], day: date, *, held: dict[str, int], posit
             no("qty must be a whole number of at least 1"); continue
         if cid in seen:
             no("duplicate decision for the same symbol and side"); continue
+        seen.add(cid)  # first valid-looking decision owns the client id, even if a later check refuses it
         h = held.get(sym, 0)
         if not (isinstance(h, int) and not isinstance(h, bool) and h >= 0):
             no(f"held qty {h!r} is not a whole number >= 0"); continue
@@ -77,7 +78,6 @@ def run_dry(decisions: list[Decision], day: date, *, held: dict[str, int], posit
                 no(str(exc)[:200]); continue
             except Exception as exc:  # noqa: BLE001 - any other failure on an entry: refuse, never crash the run
                 no(f"entry check failed ({type(exc).__name__})"); continue
-        seen.add(cid)
         out.append(Intent(cid, sym, d.action, qty, "would_send"))
     return out
 
@@ -93,4 +93,6 @@ def outcome(intents: list[Intent], decisions: list[Decision]) -> tuple[str, str]
 
 def record(day: date, started: datetime, intents: list[Intent], decisions: list[Decision], *, now: datetime) -> runs.RunRecord:
     o, detail = outcome(intents, decisions)
+    if started.tzinfo is None or now.tzinfo is None:  # a clock bug must still leave a failed row, not nothing
+        started, now, o, detail = datetime.now(timezone.utc), datetime.now(timezone.utc), "failed", "naive timestamp passed to record()"
     return runs.make_record(runs.JOB_SUBMIT, day, started, o, "DRY RUN " + detail, now=now)
