@@ -8,35 +8,106 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from desk import ibs  # noqa: E402
+from desk import ibs, static_calendar  # noqa: E402
+
+SYMBOLS = frozenset({"QQQ", "SPY"})
 
 SAMPLE = {"day": "2026-12-08", "equity": 83000.0, "holidays": [],
           "bars": {"QQQ": {"high": 612.0, "low": 600.0, "close": 601.5}, "SPY": {"high": 690.0, "low": 684.0, "close": 688.0}},
           "positions": [{"symbol": "SPY", "qty": 40, "entry_day": "2026-12-03"}]}
 
 
+class PlanError(ValueError):
+    """Input the plan will not act on. Exit 2: no plan beats a wrong plan."""
+
+
+def _num(x: object, what: str, *, positive: bool = True) -> float:
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or (positive and x <= 0):
+        raise PlanError(f"{what} must be a finite positive number, got {x!r}")
+    return float(x)
+
+
+def _bars(raw: object) -> dict[str, dict[str, float]]:
+    if not isinstance(raw, dict):
+        raise PlanError("bars must be an object")
+    out: dict[str, dict[str, float]] = {}
+    for sym, b in raw.items():
+        if sym not in SYMBOLS:
+            raise PlanError(f"unknown bar symbol {sym!r}")
+        if not isinstance(b, dict):
+            raise PlanError(f"{sym} bar must be an object")
+        h, lo, c = (_num(b.get(k), f"{sym} {k}") for k in ("high", "low", "close"))
+        if not (lo <= c <= h):
+            raise PlanError(f"{sym} close {c} is outside the day's range {lo}-{h}")
+        out[sym] = {"high": h, "low": lo, "close": c}
+    return out
+
+
+def _positions(raw: object, day: date) -> dict[str, tuple[int, date]]:
+    if not isinstance(raw, list):
+        raise PlanError("positions must be a list")
+    out: dict[str, tuple[int, date]] = {}
+    for p in raw:
+        if not isinstance(p, dict):
+            raise PlanError("each position must be an object")
+        sym = p.get("symbol")
+        if sym not in SYMBOLS:
+            raise PlanError(f"position symbol {sym!r} is not one of {sorted(SYMBOLS)}")
+        if sym in out:
+            raise PlanError(f"two position rows for {sym}: merge them first")
+        q = _num(p.get("qty"), f"{sym} qty")
+        if q != int(q):
+            raise PlanError(f"{sym} qty {q} is fractional: the desk trades whole shares")
+        try:
+            entry = date.fromisoformat(str(p.get("entry_day")))
+        except ValueError as exc:
+            raise PlanError(f"{sym} entry_day unreadable") from exc
+        if entry > day:
+            raise PlanError(f"{sym} entry_day {entry} is after the plan day")
+        out[sym] = (int(q), entry)
+    return out
+
+
 def plan(data: dict) -> list[ibs.Decision]:
-    day = date.fromisoformat(data["day"])
-    hold = {str(p["symbol"]).upper(): p for p in data.get("positions", [])}
+    try:
+        day = date.fromisoformat(str(data["day"]))
+        equity = _num(data["equity"], "equity")
+        bars = _bars(data["bars"])
+        hold = _positions(data.get("positions", []), day)
+        holidays = {date.fromisoformat(h) for h in data.get("holidays", [])}
+    except (KeyError, ValueError, TypeError) as exc:
+        if isinstance(exc, PlanError):
+            raise
+        raise PlanError(f"bad input: {type(exc).__name__} {exc}") from exc
+    try:
+        if static_calendar.close_time(day) is None:
+            raise PlanError(f"{day} is not a trading session")
+        holidays |= static_calendar.HOLIDAYS_2026
+    except static_calendar.CalendarUnknown:
+        if day.weekday() >= 5:
+            raise PlanError(f"{day} is a weekend") from None
+        if "holidays" not in data:
+            raise PlanError(f"no calendar for {day.year}: pass holidays") from None
+    missing = [s for s in hold if s not in bars]
+    if missing:
+        raise PlanError(f"held {missing} has no bar: buys blocked until prices are back")
     decisions = []
-    for sym in ("QQQ", "SPY"):
-        p = hold.get(sym)
-        qty = float(p["qty"]) if p else 0.0
-        held_days = None
-        if p:
-            held_days = ibs.trading_days_held(date.fromisoformat(p["entry_day"]), day, {date.fromisoformat(h) for h in data.get("holidays", [])})
-        d = ibs.decide(sym, data["bars"].get(sym), held_qty=qty, days_held=held_days)
+    for sym in sorted(SYMBOLS):
+        q, entry = hold.get(sym, (0, None))
+        held_days = ibs.trading_days_held(entry, day, holidays) if entry else None
+        d = ibs.decide(sym, bars.get(sym), held_qty=float(q), days_held=held_days)
         if d.action == "sell":
-            d.qty = int(qty)  # exits the whole position
+            d.qty = q  # exits the whole position
         decisions.append(d)
-    value = {s: float(p["qty"]) * float(data["bars"].get(s, {}).get("close") or 0) for s, p in hold.items()}
-    return ibs.size_buys(decisions, equity=float(data["equity"]), held_value=value)
+    value = {s: q * bars[s]["close"] for s, (q, _) in hold.items()}
+    return ibs.size_buys(decisions, equity=equity, held_value=value)
 
 
 def main() -> int:
@@ -47,7 +118,12 @@ def main() -> int:
     a = ap.parse_args()
     data = SAMPLE if a.sample else json.loads(Path(a.input).read_text(encoding="utf-8"))
     print(f"PLAN for {data['day']} (dry run, nothing sent{', SAMPLE DATA' if a.sample else ''})")
-    for d in plan(data):
+    try:
+        decisions = plan(data)
+    except PlanError as exc:
+        print(f"NO PLAN: {exc}")
+        return 2
+    for d in decisions:
         order = f"  -> would send MOC {d.action} {d.qty} {d.symbol} as desk-{data['day']}-{d.symbol}-{d.action}" if d.action in ("buy", "sell") and d.qty else ""
         print(f"{d.symbol}: {d.action} - {d.reason}{order}")
     return 0
