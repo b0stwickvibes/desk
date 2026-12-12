@@ -42,3 +42,7 @@ Tests: 152 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python 
 - Devin chose a paper-forward test despite the failed holdout (12/8). The gate verdict stays recorded as FAIL; the 50-trade / 56% / PF 1.3 bar decides on live paper results. No parameter changes.
 - `scripts/plan.py` (15:45 plan, dry run, imports no broker/order code; sells the whole position) and `ops/alert_on_exit.py` (wraps the missed-run check, builds the alert text, iMessage dry-run unless `--send`, held). 3 tests. (Dec 11: reviewed, 6 P1 + 6 P2 fixed: plan now fails closed with exit 2 on bad bars, duplicate or fractional or NaN positions, unknown symbols, non-session days, held symbol with no bar; alert wrapper handles timeout, labels crashes as "cannot tell", keeps the tail, non-zero exit when --send is not delivered.) `desk/executor.py` is the DRY-RUN executor (same checks as `submit_moc`, no broker import, run record "DRY RUN"), reviewed, 8 findings fixed. The live path that calls `submit_moc` is NOT built: it waits for Devin go and a paper account.
 
+
+## Dec 11: schema applied (Devin: "All the above")
+- `schema/desk.sql` applied to BrainOS (`tnkximbzdxbjnkscjutm`) as migration `desk_schema_v1`. Five tables in `desk`, `desk_config.halted = true` (fail closed). Public tables untouched.
+- Still Devin's: add `desk` to Settings > API > Exposed schemas (MCP cannot), create the desk 1Password items + a separate Alpaca paper account. Until then the live executor and the Next.js dashboard stay unbuilt: they need keys / the exposed schema to be testable.
