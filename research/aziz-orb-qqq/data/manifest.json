@@ -1,0 +1,18 @@
+{
+  "symbol": "QQQ",
+  "feed": "sip",
+  "adjustment": "raw",
+  "bar_stamp": "bar start, America/New_York",
+  "fetched_utc": "2026-12-23T14:39:18+00:00",
+  "minute_rows_all_hours": 2140825,
+  "minute_rows_0930_1559": 1074190,
+  "minute_first": "2016-01-04",
+  "minute_last": "2026-12-22",
+  "daily_rows": 2759,
+  "daily_first": "2016-01-04",
+  "daily_last": "2026-12-22",
+  "sha256": {
+    "qqq_1min_rth.csv.gz": "6f59840b94582f9532a00e41b325122291dfef8a511aee07604b50e60e1c7bb0",
+    "qqq_daily.csv.gz": "9b4af4a99839b68fd1e869be1930af9df3d1a10537abb686603fa49184d90b3f"
+  }
+}

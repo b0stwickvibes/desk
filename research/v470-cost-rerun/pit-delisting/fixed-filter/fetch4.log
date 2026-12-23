@@ -1,0 +1,10 @@
+/private/tmp/claude-501/s/002369167423/scratchpad/v470run/var/fetch4.py:16: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  actsyms=set(act[~act.name.astype(str).str.contains(bad)].sym)
+active 5289 inactive 1477 total 6273
+chunk 0 6273 7 s kept names 95
+chunk 1500 6273 73 s kept names 1067
+chunk 3000 6273 163 s kept names 1957
+chunk 4500 6273 231 s kept names 2910
+chunk 6000 6273 298 s kept names 3871
+rows 8062856 symbols 3953 ended before 2026-12-01: 409
+FETCH4DONE

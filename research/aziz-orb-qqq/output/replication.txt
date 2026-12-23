@@ -1,0 +1,46 @@
+## replication 2016-01-04..2023-02-17 (authors' sample; fidelity only)
+{"sessions": 1795, "status": {"trade": 1778, "doji": 15, "no_0935": 1, "short_open": 1}, "exit_reasons": {"stop": 1328, "eod": 403, "target": 45, "stop_gap": 2}}
+
+figure                                published       ours  in tolerance
+trades                                     1795       1778  yes
+win rate %                                   24      24.07  yes
+mean account R                             0.13     0.1261  yes
+total return %                              675      603.5  yes
+long share %                                 51      50.79  yes
+max drawdown %                               22      23.26  yes
+Sharpe                                     1.12      1.086  yes
+QQQ buy/hold % (from first open)            169      175.2  NO
+QQQ buy/hold % (from first close)           169        175  NO
+
+FIDELITY: MATCHED (first four lines)
+
+## replication by cost level
+                       gross   comm  comm+1bp  comm+2bp  comm+5bp
+trades                 1,778  1,778     1,778     1,778     1,778
+long_share            0.5079 0.5079    0.5079    0.5079    0.5079
+win_rate              0.2407 0.2407    0.2357    0.2345    0.2244
+mean_R                 0.128 0.1261   0.05649  -0.01297   -0.2167
+avg_trade_pct        0.03633 0.0358    0.0158 -0.004202   -0.0642
+profit_factor          1.197  1.193     1.079    0.9805    0.7551
+profit_factor_R        1.234   1.23     1.094    0.9802    0.7256
+total_return_pct       627.9  603.5     104.2    -40.59    -98.39
+yearly_return_pct      32.14  31.51     10.54     -7.05    -43.98
+max_dd_pct             23.17  23.26     31.06     57.78     98.67
+sharpe                 1.102  1.086    0.4866   -0.1119    -1.939
+unlevered_total_pct    83.74     82     27.55    -10.62    -69.26
+unlevered_max_dd_pct   11.88  11.89     17.78     30.16     70.82
+
+## replication controls at comm+1bp (context only)
+                                  value
+strategy_mean_R                 0.05649
+random_mean_R                  -0.02284
+random_p95_mean_R               0.03188
+strategy_percentile_R             99.05
+strategy_avg_trade_pct           0.0158
+random_avg_trade_pct           -0.00958
+strategy_percentile_unlevered      98.5
+random_median_total_return_pct   -49.23
+always_long_mean_R             0.008136
+always_long_avg_trade_pct      0.002126
+always_long_total_return_pct     -9.431
+independent check of trades_replication.csv: 1778 trades re-derived, 0 mismatches []

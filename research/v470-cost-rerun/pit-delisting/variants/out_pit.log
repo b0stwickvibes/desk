@@ -1,0 +1,74 @@
+/private/tmp/claude-501/s/002369167423/scratchpad/v470run/var/variants.py:23: RuntimeWarning: invalid value encountered in divide
+  dv = c * v; dv20p = shift(rmean(dv, 20), 1); vr = v / rmean(v, 20)
+/private/tmp/claude-501/s/002369167423/scratchpad/v470run/var/variants.py:26: RuntimeWarning: invalid value encountered in divide
+  vol5 = rmean(v, 5); vol60 = rmean(v, 60); vma = vol5 / vol60
+PANEL pit: rows 6565346 symbols 3084 delisted-early 317
+--- gap families (entry at open of gap day, 20bp round trip) ---
+rows56-63 LONG gap>=10% hold0d                             IS n  5742   -110.2bp t -5.77 | OOS n  4235    -82.2bp med -158.8 t -1.88
+rows64-71 SHORT gap>=10% hold0d                            IS n  5742     70.2bp t  3.83 | OOS n  4235     42.2bp med  118.8 t  0.87
+rows56-63 LONG gap>=10% hold5d                             IS n  5742   -157.4bp t -5.48 | OOS n  4235   -189.7bp med -204.7 t -1.07
+rows64-71 SHORT gap>=10% hold5d                            IS n  5742    117.4bp t  4.46 | OOS n  4235    149.7bp med  164.7 t  0.83
+rows56-63 LONG gap>=10% hold10d                            IS n  5742    -78.8bp t -4.22 | OOS n  4235   -462.1bp med -408.2 t -7.62
+rows64-71 SHORT gap>=10% hold10d                           IS n  5742     38.8bp t  3.39 | OOS n  4235    422.1bp med  368.2 t  7.13
+rows56-63 LONG gap>=10% hold20d                            IS n  5742    -22.5bp t -5.08 | OOS n  4235   -617.9bp med -529.9 t-10.85
+rows64-71 SHORT gap>=10% hold20d                           IS n  5742    -17.5bp t  4.39 | OOS n  4235    577.9bp med  489.9 t 10.38
+rows56-63 LONG gap 4-10% hold0d                            IS n 36195      7.1bp t -5.76 | OOS n 20899    -60.0bp med  -75.1 t -4.47
+rows56-63 LONG gap 4-10% hold5d                            IS n 36195     -4.2bp t -1.98 | OOS n 20899    -24.1bp med  -48.4 t -2.83
+rows56-63 LONG gap 4-10% hold10d                           IS n 36195     61.3bp t -1.86 | OOS n 20899    -40.0bp med  -99.0 t -1.87
+rows56-63 LONG gap 4-10% hold20d                           IS n 36195    284.0bp t -0.73 | OOS n 20899     -7.0bp med -100.1 t -1.82
+rows64-71 SHORT gap>=20% hold0d                            IS n  1261    228.8bp t  3.80 | OOS n  1109     81.3bp med  197.7 t  1.33
+rows64-71 SHORT gap>=20% hold5d                            IS n  1261    473.3bp t  5.11 | OOS n  1109    259.4bp med  499.4 t  0.78
+rows64-71 SHORT gap>=20% hold10d                           IS n  1261    342.7bp t  3.95 | OOS n  1109    731.2bp med  754.5 t  5.55
+rows64-71 SHORT gap>=20% hold20d                           IS n  1261    609.8bp t  5.47 | OOS n  1109   1111.0bp med 1190.6 t  8.26
+rows76-87 r76 SHORT liquid px>10 $20M hold5 borrow100%     IS n  3362    -66.9bp t -1.37 | OOS n  2595    -40.8bp med -102.1 t  0.24
+rows76-87 r77 hold10                                       IS n  3362   -294.1bp t -4.78 | OOS n  2595     16.2bp med  -81.0 t  1.48
+rows76-87 r78 large px>20 $50M hold10                      IS n  1710   -234.1bp t -2.85 | OOS n  1452   -133.3bp med -163.1 t  0.66
+rows76-87 r79-87 stress: px>10 $20M hold10 borrow300%      IS n  3362  -1087.8bp t-18.86 | OOS n  2595   -777.4bp med -874.7 t -5.61
+--- 52w / event families (signal at close, buy next open) ---
+rows328-331 52w HIGH long hold5d                           IS n114262    -22.9bp t -2.71 | OOS n 61102    -24.9bp med  -20.6 t -1.14
+rows328-331 52w HIGH long hold20d                          IS n114262    -12.6bp t  2.45 | OOS n 61102     39.7bp med    0.7 t  1.46
+rows328-331 52w LOW long hold5d                            IS n 50170     11.9bp t  2.01 | OOS n 25227     35.4bp med   20.2 t -0.80
+rows328-331 52w LOW long hold20d                           IS n 50170    213.3bp t  1.86 | OOS n 25227     98.1bp med   69.6 t -1.51
+rows339-342 event UP long hold5d                           IS n  6241    -52.5bp t -1.60 | OOS n  3449    -75.0bp med  -91.0 t -0.57
+rows339-342 event UP long hold20d                          IS n  6241    -72.5bp t -1.17 | OOS n  3449   -133.9bp med -147.3 t -4.04
+rows339-342 event DOWN long hold5d                         IS n  6584    -22.9bp t  0.41 | OOS n  3710     -7.8bp med  -39.7 t  0.16
+rows339-342 event DOWN long hold20d                        IS n  6584     24.8bp t  1.24 | OOS n  3710     37.8bp med  -47.4 t  0.63
+--- cross-sectional sort families (equal-weight daily; enter next open) ---
+r228 reversal 5d: long bottom decile (past 5d) hold5       IS days 1909     32.1bp t  2.93 | OOS days  737     17.7bp t  1.18   (gross, per 5d hold)
+r229 reversal 5d: L/S deciles hold5                        IS days 1909     25.0bp t  2.84 | OOS days  737     17.8bp t  1.43   (gross, per 5d hold)
+r230 reversal 1d: long bottom decile hold1                 IS days 1909     -1.1bp t -0.29 | OOS days  737     -7.7bp t -1.22   (gross, per 1d hold)
+r231 reversal 1d: L/S deciles hold1                        IS days 1909      3.7bp t  1.19 | OOS days  737     -3.1bp t -0.57   (gross, per 1d hold)
+r360 residual reversal 1d L/S deciles hold1                IS days 1909      3.7bp t  1.19 | OOS days  737     -3.1bp t -0.57   (gross, per 1d hold)
+r361 residual reversal extreme 2% L/S hold1                IS days 1909     10.4bp t  2.17 | OOS days  737     -6.2bp t -0.73   (gross, per 1d hold)
+r368 volume-MA ratio L/S (long LOW ratio) hold5            IS days 1909     -7.0bp t -1.73 | OOS days  737    -12.6bp t -1.73   (gross, per 5d hold)
+r369 volume-MA extreme 2% L/S (long LOW) hold5             IS days 1909     -6.3bp t -0.74 | OOS days  737    -23.5bp t -1.39   (gross, per 5d hold)
+r373 volume-MA extreme 2% long LOW only hold5              IS days 1909      1.2bp t  0.13 | OOS days  737    -31.0bp t -1.74   (gross, per 5d hold)
+r374 volume-MA extreme 2% long HIGH only hold5             IS days 1909      7.6bp t  0.69 | OOS days  737     -7.5bp t -0.46   (gross, per 5d hold)
+r375 volume-MA decile long HIGH only hold5                 IS days 1909     17.0bp t  2.13 | OOS days  737     18.1bp t  1.72   (gross, per 5d hold)
+r456/471 weekly/Blitz residual reversal <-5% hold5 (per trade) IS n 95877     30.3bp t  1.54 | OOS n 74567      0.0bp med  -18.9 t  1.29
+r456 weekly reversal 5d<-7% above 200SMA hold5 (per trade) IS n 51679     44.1bp t  0.27 | OOS n 42623     34.8bp med   10.7 t -0.15
+r352/370 overnight EW IS: days 1909    4.8bp/day gross t  2.35
+r352/370 overnight EW OOS: days 737    6.1bp/day gross t  2.18
+--- volume premium / sleeve A variants (per trade, cost 2bp round trip like the legacy) ---
+r459 vr>=2.5 ret>1% trend hold5                            IS n 11480    -20.4bp t -1.56 | OOS n  6592      5.6bp med   -3.3 t -1.01
+r460 vr>=4 ret>2% hold5                                    IS n  2771    -24.9bp t  0.28 | OOS n  1404    -70.9bp med  -38.0 t -2.14
+r461 vr>=4 ret>2% hold10                                   IS n  2771    -23.3bp t  0.01 | OOS n  1404   -104.1bp med -107.8 t -2.46
+r462 vr>=2.5 ret>1% NO trend hold5                         IS n 18017    -22.1bp t -1.99 | OOS n  9423      0.7bp med  -16.7 t -0.27
+r463/464 vr>=6 ret>3% hold5                                IS n   918   -101.1bp t -0.34 | OOS n   403   -208.5bp med  -36.5 t -2.21
+r465 vr>=6 ret>3% hold10                                   IS n   918   -120.2bp t -0.39 | OOS n   403   -409.4bp med -203.9 t -2.69
+r466 vr>=6 ret>3% hold3                                    IS n   918    -13.8bp t  0.95 | OOS n   403   -167.2bp med  -55.1 t -1.93
+r468 vr>=8 ret>4% hold5                                    IS n   409   -200.4bp t -0.96 | OOS n   172   -524.1bp med -209.7 t -2.59
+r468 vr>=10 ret>5% hold5                                   IS n   232   -540.9bp t -4.04 | OOS n   106   -474.6bp med -196.3 t -1.58
+r475 A maker entry (limit at signal close) hold5           IS n   789    -61.2bp t  0.19 | OOS n   348   -107.6bp med  -10.9 t -1.07
+--- mean reversion (sleeve B family), per trade, 2bp ---
+r422-444 B: k2.0 limit0.97 maxhold5                        IS n  7798     95.6bp t  2.67 | OOS n  4308    105.7bp med  138.5 t  2.33
+r422-444 B: k2.0 limit0.97 maxhold10                       IS n  7798     95.7bp t  2.22 | OOS n  4308    109.3bp med  160.9 t  2.44
+r422-444 B: k2.0 limit0.99 maxhold5                        IS n 21730     47.4bp t  2.59 | OOS n 12000     54.6bp med   86.7 t  2.02
+r422-444 B: k2.0 limit0.99 maxhold10                       IS n 21730     55.3bp t  2.44 | OOS n 12000     58.3bp med  101.9 t  1.71
+r422-444 B: k2.5 limit0.97 maxhold5                        IS n  2618     96.6bp t  2.27 | OOS n  1293    106.5bp med  160.7 t -0.13
+r422-444 B: k2.5 limit0.97 maxhold10                       IS n  2618    101.6bp t  2.36 | OOS n  1293    111.5bp med  179.0 t  0.05
+r422-444 B: k2.5 limit0.99 maxhold5                        IS n  7063     48.9bp t  1.10 | OOS n  3403     63.7bp med   97.9 t  0.61
+r422-444 B: k2.5 limit0.99 maxhold10                       IS n  7063     56.9bp t  1.58 | OOS n  3403     66.7bp med  108.4 t  1.18
+--- Kullamagi daily proxy (row 89) ---
+r89 Kullamagi daily-proxy breakout (per trade)             IS n  8349    -17.8bp t -2.33 | OOS n  2135      5.1bp med -229.7 t  0.81
+DONE pit

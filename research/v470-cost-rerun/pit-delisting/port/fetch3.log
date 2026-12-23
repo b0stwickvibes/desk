@@ -1,0 +1,8 @@
+active 5095 inactive 1429 total 6043
+chunk 0 6043 7 s kept names 96
+chunk 1500 6043 73 s kept names 1089
+chunk 3000 6043 133 s kept names 2005
+chunk 4500 6043 200 s kept names 2948
+chunk 6000 6043 268 s kept names 3855
+rows 7835487 symbols 3855 ended before 2026-12-01: 402
+FETCH3DONE

@@ -1,0 +1,400 @@
+{
+  "edge": {
+    "E1 mean R > 0 and avg trade > 0": false,
+    "E2 >= p95 of random direction": false,
+    "E3 above always-long": true,
+    "E4 both halves > 0": false,
+    "E5 > 0 without best trade and best year": false
+  },
+  "edge_pass": false,
+  "gate": {
+    "trades 50+": {
+      "value": 960.0,
+      "pass": true
+    },
+    "win 56%+": {
+      "value": 24.583333333333332,
+      "pass": false
+    },
+    "PF 1.3+": {
+      "value": 0.9662751599068818,
+      "pass": false
+    },
+    "avg trade 0.15%+": {
+      "value": -0.006480492003044358,
+      "pass": false
+    },
+    "DD < 15%": {
+      "value": 41.691696690598356,
+      "pass": false
+    }
+  },
+  "by_window": {
+    "five-year": {
+      "gross": {
+        "trades": 1250,
+        "long_share": 0.5024,
+        "win_rate": 0.244,
+        "mean_R": 0.07143495941559257,
+        "avg_trade_pct": 0.022128586637669163,
+        "profit_factor": 1.1080194024773324,
+        "profit_factor_R": 1.1192272127265075,
+        "total_return_pct": 99.69044440000066,
+        "yearly_return_pct": 14.910279218318689,
+        "max_dd_pct": 27.084692705148317,
+        "sharpe": 0.6222226222218363,
+        "unlevered_total_pct": 28.3112254814053,
+        "unlevered_max_dd_pct": 12.332928721130031
+      },
+      "comm": {
+        "trades": 1250,
+        "long_share": 0.5024,
+        "win_rate": 0.244,
+        "mean_R": 0.07074322243862384,
+        "avg_trade_pct": 0.02189451169657617,
+        "profit_factor": 1.1067838281180193,
+        "profit_factor_R": 1.1179481162754548,
+        "total_return_pct": 97.95891320000077,
+        "yearly_return_pct": 14.709349264477067,
+        "max_dd_pct": 27.17204377824405,
+        "sharpe": 0.6160951711742517,
+        "unlevered_total_pct": 27.93642343615832,
+        "unlevered_max_dd_pct": 12.378523519066142
+      },
+      "comm+1bp": {
+        "trades": 1250,
+        "long_share": 0.5024,
+        "win_rate": 0.2424,
+        "mean_R": 0.0036697109775479077,
+        "avg_trade_pct": 0.0018935148900739917,
+        "profit_factor": 1.0086004520799385,
+        "profit_factor_R": 1.0056417748728437,
+        "total_return_pct": -14.367537095839577,
+        "yearly_return_pct": -3.0688810430309132,
+        "max_dd_pct": 45.385548124731336,
+        "sharpe": 0.03198889502079778,
+        "unlevered_total_pct": -0.3623574306275801,
+        "unlevered_max_dd_pct": 19.72550500649548
+      },
+      "comm+2bp": {
+        "trades": 1250,
+        "long_share": 0.5024,
+        "win_rate": 0.24,
+        "mean_R": -0.06334011966151368,
+        "avg_trade_pct": -0.018107481916428192,
+        "profit_factor": 0.9230559465040272,
+        "profit_factor_R": 0.9095840442946249,
+        "total_return_pct": -62.93782579663976,
+        "yearly_return_pct": -18.083069170238897,
+        "max_dd_pct": 72.36681389380817,
+        "sharpe": -0.5530521047261711,
+        "unlevered_total_pct": -22.405495788139472,
+        "unlevered_max_dd_pct": 34.66109272558649
+      },
+      "comm+5bp": {
+        "trades": 1250,
+        "long_share": 0.5024,
+        "win_rate": 0.2272,
+        "mean_R": -0.2542689878841903,
+        "avg_trade_pct": -0.07811047233593472,
+        "profit_factor": 0.7223294636493808,
+        "profit_factor_R": 0.6948170631510444,
+        "total_return_pct": -96.58393855600013,
+        "yearly_return_pct": -49.26568395044168,
+        "max_dd_pct": 96.93305083838544,
+        "sharpe": -2.2600002190900135,
+        "unlevered_total_pct": -63.36272888521667,
+        "unlevered_max_dd_pct": 65.08177656701659
+      }
+    },
+    "5y in-sample": {
+      "gross": {
+        "trades": 290,
+        "long_share": 0.4896551724137931,
+        "win_rate": 0.23103448275862068,
+        "mean_R": 0.10275575636268389,
+        "avg_trade_pct": 0.049945221780900155,
+        "profit_factor": 1.1680271502077428,
+        "profit_factor_R": 1.1463606496749021,
+        "total_return_pct": 26.115295599999634,
+        "yearly_return_pct": 22.33865754812514,
+        "max_dd_pct": 22.300268262233146,
+        "sharpe": 0.7513885530109211,
+        "unlevered_total_pct": 14.053632239631742,
+        "unlevered_max_dd_pct": 10.239803041775108
+      },
+      "comm": {
+        "trades": 290,
+        "long_share": 0.4896551724137931,
+        "win_rate": 0.23103448275862068,
+        "mean_R": 0.10212402963478195,
+        "avg_trade_pct": 0.04961896618450917,
+        "profit_factor": 1.1667892526267192,
+        "profit_factor_R": 1.1453092929256998,
+        "total_return_pct": 25.87923279999964,
+        "yearly_return_pct": 22.139645513608098,
+        "max_dd_pct": 22.33282234831605,
+        "sharpe": 0.7465206809606825,
+        "unlevered_total_pct": 13.945817838435826,
+        "unlevered_max_dd_pct": 10.25892039426508
+      },
+      "comm+1bp": {
+        "trades": 290,
+        "long_share": 0.4896551724137931,
+        "win_rate": 0.23103448275862068,
+        "mean_R": 0.04721448428523855,
+        "avg_trade_pct": 0.029614365294879562,
+        "profit_factor": 1.094651910065556,
+        "profit_factor_R": 1.0632907281659045,
+        "total_return_pct": 7.356019070319664,
+        "yearly_return_pct": 6.362142658042136,
+        "max_dd_pct": 24.906147825425307,
+        "sharpe": 0.3451909104309192,
+        "unlevered_total_pct": 7.525469092995363,
+        "unlevered_max_dd_pct": 11.313529893960517
+      },
+      "comm+2bp": {
+        "trades": 290,
+        "long_share": 0.4896551724137931,
+        "win_rate": 0.23103448275862068,
+        "mean_R": -0.007086553804588512,
+        "avg_trade_pct": 0.009609764405249946,
+        "profit_factor": 1.0292750204398387,
+        "profit_factor_R": 0.9910181476476295,
+        "total_return_pct": -8.296404973760374,
+        "yearly_return_pct": -7.249759336446848,
+        "max_dd_pct": 27.718931541504908,
+        "sharpe": -0.05178065414292217,
+        "unlevered_total_pct": 1.4657017620334445,
+        "unlevered_max_dd_pct": 12.355953587117108
+      },
+      "comm+5bp": {
+        "trades": 290,
+        "long_share": 0.4896551724137931,
+        "win_rate": 0.23103448275862068,
+        "mean_R": -0.17044559720458402,
+        "avg_trade_pct": -0.050404038263638845,
+        "profit_factor": 0.8653748822557149,
+        "profit_factor_R": 0.8143521380521528,
+        "total_return_pct": -42.94599169660035,
+        "yearly_return_pct": -38.59254794428505,
+        "max_dd_pct": 45.99725041993713,
+        "sharpe": -1.2437501978938006,
+        "unlevered_total_pct": -14.746392600217472,
+        "unlevered_max_dd_pct": 16.766309685865266
+      }
+    },
+    "VERDICT": {
+      "gross": {
+        "trades": 960,
+        "long_share": 0.50625,
+        "win_rate": 0.24791666666666667,
+        "mean_R": 0.062083598005028585,
+        "avg_trade_pct": 0.013725644771484807,
+        "profit_factor": 1.0775684473440945,
+        "profit_factor_R": 1.10934715204829,
+        "total_return_pct": 58.518769200000854,
+        "yearly_return_pct": 12.798481020953577,
+        "max_dd_pct": 24.784290735587533,
+        "sharpe": 0.5785436392761195,
+        "unlevered_total_pct": 12.500779643578298,
+        "unlevered_max_dd_pct": 9.194728905207572
+      },
+      "comm": {
+        "trades": 960,
+        "long_share": 0.50625,
+        "win_rate": 0.24791666666666667,
+        "mean_R": 0.06125335245423379,
+        "avg_trade_pct": 0.013519416070013076,
+        "profit_factor": 1.0763353949622185,
+        "profit_factor_R": 1.1077761507591546,
+        "total_return_pct": 57.26701160000063,
+        "yearly_return_pct": 12.564954211246903,
+        "max_dd_pct": 24.908280330705914,
+        "sharpe": 0.5708941608841432,
+        "unlevered_total_pct": 12.27829670550953,
+        "unlevered_max_dd_pct": 9.253589055609613
+      },
+      "comm+1bp": {
+        "trades": 960,
+        "long_share": 0.50625,
+        "win_rate": 0.24583333333333332,
+        "mean_R": -0.009538580912246545,
+        "avg_trade_pct": -0.006480492003044358,
+        "profit_factor": 0.9662751599068818,
+        "profit_factor_R": 0.9846474288571784,
+        "total_return_pct": -20.262511001839243,
+        "yearly_return_pct": -5.747358377511791,
+        "max_dd_pct": 41.691696690598356,
+        "sharpe": -0.08903750298765435,
+        "unlevered_total_pct": -7.335775040238268,
+        "unlevered_max_dd_pct": 16.607216863012443
+      },
+      "comm+2bp": {
+        "trades": 960,
+        "long_share": 0.50625,
+        "win_rate": 0.24270833333333333,
+        "mean_R": -0.08034366491855521,
+        "avg_trade_pct": -0.026480400076101803,
+        "profit_factor": 0.8722370563349393,
+        "profit_factor_R": 0.8807918478585866,
+        "total_return_pct": -59.58813362583927,
+        "yearly_return_pct": -21.089066051838113,
+        "max_dd_pct": 63.12807450388935,
+        "sharpe": -0.7516618840382966,
+        "unlevered_total_pct": -23.52637111420931,
+        "unlevered_max_dd_pct": 25.969270767473816
+      },
+      "comm+5bp": {
+        "trades": 960,
+        "long_share": 0.50625,
+        "win_rate": 0.22604166666666667,
+        "mean_R": -0.28611404607425756,
+        "avg_trade_pct": -0.0864801242952741,
+        "profit_factor": 0.6584288857916349,
+        "profit_factor_R": 0.6519904339552818,
+        "total_return_pct": -94.39516430759963,
+        "yearly_return_pct": -52.91735665303469,
+        "max_dd_pct": 94.65867642359964,
+        "sharpe": -2.7182158485368015,
+        "unlevered_total_pct": -57.02554738478213,
+        "unlevered_max_dd_pct": 58.047969156242395
+      }
+    },
+    "after 2023-04-24": {
+      "gross": {
+        "trades": 916,
+        "long_share": 0.50764192139738,
+        "win_rate": 0.25,
+        "mean_R": 0.06356659497208744,
+        "avg_trade_pct": 0.014587841299234716,
+        "profit_factor": 1.0826264266501338,
+        "profit_factor_R": 1.1124507512142099,
+        "total_return_pct": 57.47275600000095,
+        "yearly_return_pct": 13.244505334193413,
+        "max_dd_pct": 24.81207888544197,
+        "sharpe": 0.5944112323303047,
+        "unlevered_total_pct": 12.776268770085863,
+        "unlevered_max_dd_pct": 9.19472890520765
+      },
+      "comm": {
+        "trades": 916,
+        "long_share": 0.50764192139738,
+        "win_rate": 0.25,
+        "mean_R": 0.06306508820430846,
+        "avg_trade_pct": 0.014387402303099902,
+        "profit_factor": 1.081421177697666,
+        "profit_factor_R": 1.1114794168077398,
+        "total_return_pct": 56.74710880000098,
+        "yearly_return_pct": 13.101326831651129,
+        "max_dd_pct": 24.84754273769011,
+        "sharpe": 0.5896584416770501,
+        "unlevered_total_pct": 12.569425909256694,
+        "unlevered_max_dd_pct": 9.253589055609535
+      },
+      "comm+1bp": {
+        "trades": 916,
+        "long_share": 0.50764192139738,
+        "win_rate": 0.24781659388646288,
+        "mean_R": -0.008093498759813468,
+        "avg_trade_pct": -0.00561213398559913,
+        "profit_factor": 0.9707266276202765,
+        "profit_factor_R": 0.9869180386020533,
+        "total_return_pct": -18.282034305359353,
+        "yearly_return_pct": -5.380067836949342,
+        "max_dd_pct": 41.76908151690712,
+        "sharpe": -0.07580959618240389,
+        "unlevered_total_pct": -6.273882880494563,
+        "unlevered_max_dd_pct": 16.60721686301234
+      },
+      "comm+2bp": {
+        "trades": 916,
+        "long_share": 0.50764192139738,
+        "win_rate": 0.2445414847161572,
+        "mean_R": -0.07852729604756396,
+        "avg_trade_pct": -0.025611670274298157,
+        "profit_factor": 0.8761405541221295,
+        "profit_factor_R": 0.8830068672893202,
+        "total_return_pct": -57.137100196159054,
+        "yearly_return_pct": -20.709284407699137,
+        "max_dd_pct": 63.1515491580373,
+        "sharpe": -0.7365753975809456,
+        "unlevered_total_pct": -21.965817583263757,
+        "unlevered_max_dd_pct": 25.96927076747396
+      },
+      "comm+5bp": {
+        "trades": 916,
+        "long_share": 0.50764192139738,
+        "win_rate": 0.22816593886462883,
+        "mean_R": -0.28756438820815217,
+        "avg_trade_pct": -0.08561027914039523,
+        "profit_factor": 0.6610470409663509,
+        "profit_factor_R": 0.6497843581826255,
+        "total_return_pct": -93.68052443259943,
+        "yearly_return_pct": -53.065640740896704,
+        "max_dd_pct": 93.95082306459943,
+        "sharpe": -2.745708304978336,
+        "unlevered_total_pct": -54.97413063924365,
+        "unlevered_max_dd_pct": 56.04535845744421
+      }
+    }
+  },
+  "controls": {
+    "five-year": {
+      "strategy_mean_R": 0.0036697109775479077,
+      "random_mean_R": -0.029516786279680036,
+      "random_p95_mean_R": 0.03724828382944932,
+      "strategy_percentile_R": 79.43,
+      "strategy_avg_trade_pct": 0.0018935148900739917,
+      "random_avg_trade_pct": -0.005915351693806631,
+      "strategy_percentile_unlevered": 69.93,
+      "random_median_total_return_pct": -43.767752560199725,
+      "always_long_mean_R": -0.0008524178461304814,
+      "always_long_avg_trade_pct": 0.009137378198390004,
+      "always_long_total_return_pct": -18.76466272336138
+    },
+    "5y in-sample": {
+      "strategy_mean_R": 0.04721448428523855,
+      "random_mean_R": 0.07813895093340985,
+      "random_p95_mean_R": 0.251131769599586,
+      "strategy_percentile_R": 38.39,
+      "strategy_avg_trade_pct": 0.029614365294879562,
+      "random_avg_trade_pct": 0.03357113881026353,
+      "strategy_percentile_unlevered": 46.87,
+      "random_median_total_return_pct": 16.78885198850024,
+      "always_long_mean_R": 0.09814975165964003,
+      "always_long_avg_trade_pct": 0.058583265049886375,
+      "always_long_total_return_pct": 24.019877061279615
+    },
+    "VERDICT": {
+      "strategy_mean_R": -0.009538580912246545,
+      "random_mean_R": -0.06308044404876359,
+      "random_p95_mean_R": 0.006721062266301594,
+      "strategy_percentile_R": 89.68,
+      "strategy_avg_trade_pct": -0.006480492003044358,
+      "random_avg_trade_pct": -0.018152127237186996,
+      "strategy_percentile_unlevered": 80.5,
+      "random_median_total_return_pct": -51.901707278260155,
+      "always_long_mean_R": -0.0309956301916482,
+      "always_long_avg_trade_pct": -0.005799400121332861,
+      "always_long_total_return_pct": -34.62898669624086
+    },
+    "after 2023-04-24": {
+      "strategy_mean_R": -0.008093498759813468,
+      "random_mean_R": -0.05980748143191725,
+      "random_p95_mean_R": 0.011184461584248646,
+      "strategy_percentile_R": 88.29,
+      "strategy_avg_trade_pct": -0.00561213398559913,
+      "random_avg_trade_pct": -0.016706859710153156,
+      "strategy_percentile_unlevered": 77.81,
+      "random_median_total_return_pct": -48.89027125442081,
+      "always_long_mean_R": -0.038518436096887626,
+      "always_long_avg_trade_pct": -0.008153230782604555,
+      "always_long_total_return_pct": -37.605436968281026
+    }
+  },
+  "breakeven_bp": {
+    "as_published": 0.8652589291089624,
+    "unlevered": 0.6759739105113961
+  }
+}

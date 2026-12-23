@@ -1,0 +1,18 @@
+rows 4346309 syms 1795 range 16804 20802
+vol-premium signals: 22462
+vol-premium: IS   144.7% t= 1.45 | OOS   614.5% t= 2.01
+  control(120): median 70.9% p99 293.8% | strat 100.0th pct
+short-sleeve signals: 454
+short vol-spike: IS    26.3% t=0.74 | OOS    38.7% t=1.33
+control(300): median 0.5% p99 37.9% | strat 99.0th pct
+IS: 3-sleeve    463.7% t=2.91  (A t=1.71 B t=2.51 C t=0.74)
+OOS: 3-sleeve    441.7% t=3.05  (A t=2.40 B t=1.58 C t=1.33)
+control(400): median 33.4% p99 100.5% | strat 441.7% = 100.0th pct
+short-sleeve signals: 454
+short vol-spike: IS    26.3% t=0.74 | OOS    38.7% t=1.33
+control(300): median 0.5% p99 37.9% | strat 99.0th pct
+split-half: H1   224.6% t=2.48 | H2    68.2% t=1.83
+cost 2x:   433.1% t=3.02
+cost 4x:   416.2% t=2.97
+600 more draws: p99 97.7% | strat 441.7% pct-in-batch 100.0
+ALLDONE

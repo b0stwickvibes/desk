@@ -1,0 +1,56 @@
+PANEL /private/tmp/claude-501/s/002369167423/scratchpad/v470run/pit3 rows 7609591 eligibility includes signal day | eligible rows 3824783 | signal rows A/B/C 1354 66980 360
+
+===== 2bp  (fee 2bp, open pen 0bp, B buffer 0bp, borrow 0%, skipC False)
+  B holding (trading days): strategy 3.24, rule-exit control 2.93
+  [  A] OOS net    -77.5% t -1.15 (legacy    -77.5% t -0.37) | IS net    -15.2% t  0.39 (legacy    -15.1% t  0.67) | matched ctl pct   0.0  median    11.9%  p99   100.9%
+        trades OOS   367 (IS 799) | mean  -157.6bp (IS   33.0) | R=IS mean loss 864bp -> expectancy -0.18R | PF 0.78 | OOS years positive 1/3 | all years positive 4/11
+        by year: 2016:-7% 2017:+52% 2018:-16% 2019:+35% 2020:-38% 2021:-42% 2022:-10% 2023:+65% 2024:-31% 2025:-74% 2026:+25%
+  [469] OOS net    -50.5% t -0.98 (legacy    -40.2% t -0.20) | IS net     73.1% t  1.11 (legacy    118.4% t  1.24) | matched ctl pct   0.0  median    52.6%  p99   211.7% | B-rule ctl pct   0.0 p99  163.3%
+        trades OOS  1201 (IS 2394) | mean   -49.6bp (IS   35.5) | R=IS mean loss 651bp -> expectancy -0.08R | PF 0.88 | OOS years positive 1/3 | all years positive 6/11
+        by year: 2016:+3% 2017:+47% 2018:-15% 2019:+21% 2020:-11% 2021:+1% 2022:-12% 2023:+42% 2024:-14% 2025:-56% 2026:+30%
+  [470] OOS net    -28.2% t -0.72 (legacy    -14.2% t -0.01) | IS net     73.5% t  1.40 (legacy    119.1% t  1.46) | matched ctl pct   0.0  median    40.2%  p99   133.9% | B-rule ctl pct   0.1 p99  105.7%
+        trades OOS  1301 (IS 2648) | mean   -34.3bp (IS   39.1) | R=IS mean loss 627bp -> expectancy -0.05R | PF 0.91 | OOS years positive 1/3 | all years positive 6/11
+        by year: 2016:+3% 2017:+31% 2018:-4% 2019:+15% 2020:-5% 2021:+4% 2022:-5% 2023:+25% 2024:-8% 2025:-38% 2026:+25%
+  [  B] OOS net    -17.2% t -0.05 (legacy    -17.2% t  0.20) | IS net    139.1% t  1.53 (legacy    139.1% t  1.35) | matched ctl pct   3.9  median    86.2%  p99   617.9% | B-rule ctl pct   3.4 p99  418.2%
+        trades OOS   834 (IS 1595) | mean    -2.0bp (IS   36.8) | R=IS mean loss 522bp -> expectancy -0.00R | PF 0.99 | OOS years positive 2/3 | all years positive 8/11
+        by year: 2016:+12% 2017:+41% 2018:-16% 2019:+7% 2020:+18% 2021:+48% 2022:-17% 2023:+17% 2024:+0% 2025:-33% 2026:+23%
+  [  C] OOS net     32.5% t  1.38 (legacy     32.5% t  1.10) | IS net     40.3% t  1.36 (legacy     40.3% t  1.04) | matched ctl pct  92.0  median     9.8%  p99    53.6%
+        trades OOS   100 (IS 254) | mean   149.6bp (IS   73.2) | R=IS mean loss 426bp -> expectancy +0.35R | PF 1.74 | OOS years positive 3/3 | all years positive 9/11
+        by year: 2016:+2% 2017:+3% 2018:+20% 2019:+4% 2020:+4% 2021:-0% 2022:+9% 2023:-4% 2024:+2% 2025:+16% 2026:+12%
+
+===== base  (fee 20bp, open pen 10bp, B buffer 15bp, borrow 3%, skipC True)
+  B holding (trading days): strategy 3.23, rule-exit control 2.93
+  [  A] OOS net    -79.9% t -1.28 (legacy    -79.9% t -0.46) | IS net    -45.9% t -0.00 (legacy    -45.7% t  0.41) | matched ctl pct   0.0  median    -7.4%  p99    69.6%
+        trades OOS   365 (IS 799) | mean  -174.5bp (IS    5.0) | R=IS mean loss 837bp -> expectancy -0.21R | PF 0.76 | OOS years positive 1/3 | all years positive 4/11
+        by year: 2016:-7% 2017:+45% 2018:-21% 2019:+28% 2020:-43% 2021:-49% 2022:-14% 2023:+58% 2024:-35% 2025:-73% 2026:+16%
+  [469] OOS net    -67.3% t -1.75 (legacy    -60.6% t -0.75) | IS net    -12.7% t  0.16 (legacy     10.6% t  0.60) | matched ctl pct   0.0  median     6.3%  p99   115.6% | B-rule ctl pct   0.0 p99   96.1%
+        trades OOS  1180 (IS 2342) | mean   -86.0bp (IS    7.3) | R=IS mean loss 647bp -> expectancy -0.13R | PF 0.80 | OOS years positive 1/3 | all years positive 5/11
+        by year: 2016:+1% 2017:+36% 2018:-24% 2019:+12% 2020:-24% 2021:-9% 2022:-18% 2023:+32% 2024:-26% 2025:-56% 2026:+1%
+  [470] OOS net    -51.3% t -1.78 (legacy    -42.6% t -0.75) | IS net      0.3% t  0.24 (legacy     25.9% t  0.67) | matched ctl pct   0.0  median     5.6%  p99    68.2% | B-rule ctl pct   0.0 p99   60.1%
+        trades OOS  1234 (IS 2510) | mean   -83.4bp (IS    9.0) | R=IS mean loss 627bp -> expectancy -0.13R | PF 0.80 | OOS years positive 1/3 | all years positive 5/11
+        by year: 2016:+1% 2017:+23% 2018:-15% 2019:+9% 2020:-18% 2021:-3% 2022:-10% 2023:+21% 2024:-18% 2025:-42% 2026:+3%
+  [  B] OOS net    -59.3% t -1.34 (legacy    -59.3% t -0.69) | IS net     -5.2% t  0.31 (legacy     -5.2% t  0.52) | matched ctl pct   1.4  median    11.1%  p99   265.1% | B-rule ctl pct   0.7 p99  216.7%
+        trades OOS   815 (IS 1543) | mean   -46.4bp (IS    8.5) | R=IS mean loss 526bp -> expectancy -0.09R | PF 0.84 | OOS years positive 0/3 | all years positive 4/11
+        by year: 2016:+9% 2017:+26% 2018:-30% 2019:-4% 2020:-6% 2021:+35% 2022:-24% 2023:+5% 2024:-20% 2025:-37% 2026:-19%
+  [  C] OOS net     -3.3% t -0.19 (legacy     -3.3% t -0.10) | IS net     10.3% t  0.68 (legacy     10.3% t  0.51) | matched ctl pct  45.1  median    -2.2%  p99    24.9%
+        trades OOS    54 (IS 168) | mean   -26.3bp (IS   33.6) | R=IS mean loss 386bp -> expectancy -0.07R | PF 0.87 | OOS years positive 1/3 | all years positive 6/11
+        by year: 2016:+3% 2017:-1% 2018:+7% 2019:+3% 2020:-9% 2021:+2% 2022:+6% 2023:-0% 2024:-1% 2025:-3% 2026:+1%
+
+===== stress  (fee 50bp, open pen 20bp, B buffer 25bp, borrow 15%, skipC True)
+  B holding (trading days): strategy 3.24, rule-exit control 2.93
+  [  A] OOS net    -83.2% t -1.44 (legacy    -83.2% t -0.55) | IS net    -71.8% t -0.57 (legacy    -71.8% t  0.03) | matched ctl pct   0.0  median   -31.5%  p99    18.3%
+        trades OOS   363 (IS 793) | mean  -200.1bp (IS  -36.3) | R=IS mean loss 807bp -> expectancy -0.25R | PF 0.73 | OOS years positive 1/3 | all years positive 4/11
+        by year: 2016:-8% 2017:+35% 2018:-27% 2019:+19% 2020:-50% 2021:-57% 2022:-17% 2023:+46% 2024:-41% 2025:-73% 2026:+6%
+  [469] OOS net    -75.8% t -2.31 (legacy    -70.4% t -1.13) | IS net    -62.9% t -1.01 (legacy    -53.0% t -0.20) | matched ctl pct   0.0  median   -30.0%  p99    34.2% | B-rule ctl pct   0.0 p99   21.1%
+        trades OOS  1145 (IS 2298) | mean  -115.1bp (IS  -29.8) | R=IS mean loss 637bp -> expectancy -0.18R | PF 0.74 | OOS years positive 0/3 | all years positive 3/11
+        by year: 2016:-0% 2017:+22% 2018:-32% 2019:+1% 2020:-35% 2021:-23% 2022:-23% 2023:+15% 2024:-35% 2025:-59% 2026:-9%
+  [470] OOS net    -61.1% t -2.40 (legacy    -53.8% t -1.18) | IS net    -47.2% t -1.09 (legacy    -33.7% t -0.24) | matched ctl pct   0.0  median   -22.4%  p99    23.4% | B-rule ctl pct   0.0 p99   13.1%
+        trades OOS  1199 (IS 2466) | mean  -114.0bp (IS  -29.9) | R=IS mean loss 620bp -> expectancy -0.18R | PF 0.74 | OOS years positive 0/3 | all years positive 4/11
+        by year: 2016:+0% 2017:+13% 2018:-21% 2019:+1% 2020:-27% 2021:-15% 2022:-15% 2023:+10% 2024:-26% 2025:-45% 2026:-6%
+  [  B] OOS net    -73.4% t -2.23 (legacy    -73.4% t -1.30) | IS net    -66.9% t -1.07 (legacy    -66.9% t -0.43) | matched ctl pct   3.6  median   -35.7%  p99   112.9% | B-rule ctl pct   1.7 p99   71.3%
+        trades OOS   782 (IS 1505) | mean   -75.7bp (IS  -26.5) | R=IS mean loss 526bp -> expectancy -0.14R | PF 0.75 | OOS years positive 0/3 | all years positive 3/11
+        by year: 2016:+8% 2017:+9% 2018:-37% 2019:-15% 2020:-23% 2021:+15% 2022:-31% 2023:-14% 2024:-33% 2025:-44% 2026:-28%
+  [  C] OOS net     -9.7% t -0.73 (legacy     -9.7% t -0.49) | IS net    -11.0% t -0.62 (legacy    -11.0% t -0.32) | matched ctl pct  43.6  median    -8.6%  p99    16.5%
+        trades OOS    54 (IS 168) | mean   -90.1bp (IS  -30.3) | R=IS mean loss 413bp -> expectancy -0.22R | PF 0.62 | OOS years positive 0/3 | all years positive 4/11
+        by year: 2016:+2% 2017:-4% 2018:+4% 2019:+0% 2020:-12% 2021:-3% 2022:+5% 2023:-2% 2024:-4% 2025:-5% 2026:-1%
+MATCHEDDONE

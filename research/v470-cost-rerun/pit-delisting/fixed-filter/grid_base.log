@@ -1,0 +1,29 @@
+SECTION levels
+L0 legacy 2bp
+  A: OOS net    -77.5% t -0.37 | IS net    -15.1% t  0.67
+  B: OOS net    -17.2% t  0.20 | IS net    139.1% t  1.35
+  C: OOS net     32.5% t  1.10 | IS net     40.3% t  1.04
+  BOOK: OOS net    -14.2% t -0.01 | IS net    119.1% t  1.46 | control(200) pct   1.0 p99   79.9%
+L1 base 20bp +10bp open, B buf15, borrow3%, skipC
+  A: OOS net    -79.9% t -0.46 | IS net    -45.7% t  0.41
+  B: OOS net    -59.3% t -0.69 | IS net     -5.2% t  0.52
+  C: OOS net     -3.3% t -0.10 | IS net     10.3% t  0.51
+  BOOK: OOS net    -42.6% t -0.75 | IS net     25.9% t  0.67 | control(200) pct   0.0 p99   38.1%
+L2 stress 50bp +20bp open, B buf25, borrow15%, skipC
+  A: OOS net    -83.2% t -0.55 | IS net    -71.8% t  0.03
+  B: OOS net    -73.4% t -1.30 | IS net    -66.9% t -0.43
+  C: OOS net     -9.7% t -0.49 | IS net    -11.0% t -0.32
+  BOOK: OOS net    -53.8% t -1.18 | IS net    -33.7% t -0.24 | control(200) pct   4.0 p99  -10.0%
+SECTION fee sweep (fee only, no extras), OOS t per sleeve / book
+     2bp  A -0.37  B  0.20  C  1.10  BOOK -0.01  (net A -77% B -17% C 33% book -14%)
+     5bp  A -0.45  B  0.15  C  1.08  BOOK -0.11  (net A -80% B -21% C 32% book -19%)
+    10bp  A -0.47  B  0.05  C  1.04  BOOK -0.19  (net A -81% B -28% C 30% book -22%)
+    15bp  A -0.40  B -0.05  C  1.01  BOOK -0.19  (net A -80% B -33% C 29% book -23%)
+    20bp  A -0.43  B -0.15  C  0.98  BOOK -0.27  (net A -81% B -39% C 28% book -26%)
+    30bp  A -0.46  B -0.34  C  0.91  BOOK -0.41  (net A -80% B -48% C 25% book -31%)
+    40bp  A -0.52  B -0.53  C  0.84  BOOK -0.57  (net A -81% B -56% C 23% book -37%)
+    50bp  A -0.55  B -0.72  C  0.78  BOOK -0.71  (net A -82% B -63% C 20% book -41%)
+    75bp  A -0.70  B -1.29  C  0.61  BOOK -1.16  (net A -86% B -77% C 15% book -54%)
+   100bp  A -0.77  B -1.84  C  0.44  BOOK -1.51  (net A -87% B -84% C 9% book -62%)
+   150bp  A -1.03  B -2.72  C  0.10  BOOK -2.13  (net A -91% B -90% C -1% book -73%)
+GRIDDONE

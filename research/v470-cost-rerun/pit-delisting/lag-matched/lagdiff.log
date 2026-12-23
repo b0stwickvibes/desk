@@ -1,0 +1,6 @@
+IS  A signals kept by both                 n  713  mean     34.9bp  median      1.2bp  worst -67%
+IS  A signals only via signal-day volume   n  223  mean   -249.3bp  median   -115.7bp  worst -57%
+IS  A signals added by lag                 n    1  mean   -301.5bp  median   -301.5bp  worst -3%
+OOS A signals kept by both                 n  284  mean     22.0bp  median     15.2bp  worst -71%
+OOS A signals only via signal-day volume   n  130  mean   -748.8bp  median   -485.6bp  worst -67%
+OOS A signals added by lag                 n    3  mean    -44.5bp  median    752.7bp  worst -17%

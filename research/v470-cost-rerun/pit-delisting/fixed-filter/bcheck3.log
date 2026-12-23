@@ -1,0 +1,18 @@
+<string>:23: RuntimeWarning: invalid value encountered in divide
+<string>:26: RuntimeWarning: invalid value encountered in divide
+PANEL pit: rows 7609591 symbols 3687 delisted-early 396
+B k2.0 lim97 mh5 touch-fill, 2bp (as before)               IS n  7976     93.9bp t  2.63 | OOS n  4397    104.1bp med  137.7 t  2.27
+B same, 20bp cost                                          IS n  7976     75.9bp t  1.53 | OOS n  4397     86.1bp med  119.7 t  1.39
+B 20bp cost + fill needs 15bp through limit                IS n  7432     63.5bp t  0.55 | OOS n  4107     76.3bp med  105.0 t  0.47
+B 50bp cost + fill needs 25bp through limit                IS n  7087     29.7bp t -1.74 | OOS n  3941     39.8bp med   65.2 t -1.19
+     2016: n  109 mean    13.9bp day-clustered t  1.69
+     2017: n  378 mean    10.6bp day-clustered t -0.99
+     2018: n 1245 mean    -1.5bp day-clustered t -1.91
+     2019: n  563 mean     1.6bp day-clustered t -0.76
+     2020: n 1325 mean   -68.0bp day-clustered t -1.17
+     2021: n 1883 mean   231.5bp day-clustered t  0.40
+     2022: n  828 mean   -95.6bp day-clustered t -2.00
+     2023: n  756 mean   -80.3bp day-clustered t  0.38
+     2024: n  838 mean    73.7bp day-clustered t  0.04
+     2025: n 1416 mean    43.8bp day-clustered t -0.92
+     2026: n 1731 mean    12.7bp day-clustered t -1.42

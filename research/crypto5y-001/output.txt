@@ -1,0 +1,12 @@
+rows exact 120/120
+Saturday gross 1.73  net2 -0.27  net20 -18.27  t 0.19  positive 38/60
+matched (Sat - Wed) 6.73  t 0.34  positive 37/60  late half -20.91
+leave-best matched -4.89 (drops 2022-05: Sat -6.2, Wed -698.9)
+leave-worst matched 18.81 (drops 2026-12: Sat -492.1, Wed 213.5)
+without 2026-12 (Sat -492.1): gross 10.10  net2 8.10  net20 -9.90  matched 18.81 t 1.16  late half matched 2.71
+2-sigma detectable mean, Saturday: 18.5 bp
+52w context: missing-hour counts 120/120, values 78/78; blank rows 42, max missing 13 h, fillable at <=24h 42
+2026-12-05: Coinbase BTC-USD -493.4 bp | Binance BTCUSDT -492.1 bp
+2026-12-09: Coinbase BTC-USD 213.5 bp | Binance BTCUSDT 213.5 bp
+2022-05-11: Coinbase BTC-USD -722.9 bp | Binance BTCUSDT -698.9 bp
+2026-02-07: Coinbase BTC-USD 153.4 bp | Binance BTCUSDT 154.8 bp

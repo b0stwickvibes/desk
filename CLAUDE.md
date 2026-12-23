@@ -4,7 +4,7 @@ Restart of gap-go-v2 (Dec 7 2026). Plan: QQQ/SPY IBS dip-buyer, Mac mini launchd
 Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `desk/` in build order, see MANIFEST.md).
 
 ## Never again (from gap-go-v2)
-- Alpaca free data is IEX-only: pass `feed=DataFeed.IEX` on every snapshot/bars request or get empty data (SIP 403s).
+- Alpaca free data: snapshots and recent bars are IEX-only, so pass `feed=DataFeed.IEX` there (SIP 403s). Historical SIP bars ending 20+ min ago do load: daily and 1-minute back to 2016 (checked 2026-12-23 with the gap-go-v2 keys; desk paper keys not tested).
 - Paper key env names are `ALPACA_PAPER_API_KEY` + `ALPACA_PAPER_SECRET` (not `ALPACA_API_KEY`). Wrong names fail silently.
 - Refuse to run if a "paper" key points at a live account; the desk uses its OWN paper account, never the main key.
 - A missing table blocked every order 10/9–11/17 while logging "broker rejected". Distinguish infra failure from broker rejection.

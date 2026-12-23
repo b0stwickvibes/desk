@@ -5,3 +5,10 @@ __pycache__/
 !.env.example
 node_modules/
 .next/
+
+# research: downloaded price data (re-fetch, never commit)
+research/**/btcusdt_1h.json
+research/**/trades_*.csv
+*.csv.gz
+*.parquet
+*.pkl

@@ -1,0 +1,10 @@
+[gross] mean R 0.0621, avg trade 0.0137% -> E1 pass
+[gross] percentile of random 89.7 (needs 95) -> E2 fail
+[gross] always-long mean R 0.0407 -> E3 pass
+[gross] halves 0.1093 / 0.0140 -> E4 pass
+[gross] without best trade 0.0518, without best year 2024 0.0399 -> E5 pass
+[comm] mean R 0.0613, avg trade 0.0135% -> E1 pass
+[comm] percentile of random 89.7 (needs 95) -> E2 fail
+[comm] always-long mean R 0.0402 -> E3 pass
+[comm] halves 0.1086 / 0.0136 -> E4 pass
+[comm] without best trade 0.0509, without best year 2024 0.0392 -> E5 pass
