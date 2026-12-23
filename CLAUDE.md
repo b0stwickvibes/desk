@@ -22,3 +22,5 @@ Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `
 - Paper research only: no orders of any kind, market-data requests only, paper key only.
 - The strategy workbook is read-only. Frozen rule cards, protocols and saved results are not edited.
 - Never print, log or commit a key value.
+- The research scripts read `ALPACA_API_KEY` and `ALPACA_SECRET_KEY`, holding a paper key. Do not rename them; the
+  `ALPACA_PAPER_*` names above belong to the harvested bench code.

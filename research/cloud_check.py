@@ -12,6 +12,17 @@ if key:
     ok &= kind == "paper"
 ok &= bool(key and secret)
 
+from importlib import import_module
+from importlib.metadata import version
+for dist, module, pin in (("alpaca-py", "alpaca", "0.43.4"), ("numpy", "numpy", "2.4.6"), ("pandas", "pandas", "3.0.3")):
+    try:
+        import_module(module)
+        have = version(dist)
+        ok &= have == pin
+        print(f"{dist}: {have}" if have == pin else f"{dist}: {have} -> FAIL: need {pin}")
+    except Exception as e:
+        ok = False; print(f"{dist}: FAIL ({type(e).__name__}; run the setup script with this python3)")
+
 def probe(name, url, headers=None):
     global ok
     try:
@@ -22,8 +33,20 @@ def probe(name, url, headers=None):
     except Exception as e:
         ok = False; print(f"{name}: FAIL ({type(e).__name__}; add the host to Allowed domains)")
 
-probe("data.alpaca.markets", "https://data.alpaca.markets/v2/stocks/QQQ/bars?timeframe=1Day&start=2026-12-01&end=2026-12-05&feed=sip&limit=1",
-      {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret})
+# same client and certificate path the research uses
+try:
+    from datetime import datetime, timezone
+    from alpaca.data.enums import DataFeed
+    from alpaca.data.historical import StockHistoricalDataClient
+    from alpaca.data.requests import StockBarsRequest
+    from alpaca.data.timeframe import TimeFrame
+    bars = StockHistoricalDataClient(key, secret).get_stock_bars(StockBarsRequest(
+        symbol_or_symbols="QQQ", timeframe=TimeFrame.Day, feed=DataFeed.SIP,
+        start=datetime(2026, 12, 1, tzinfo=timezone.utc), end=datetime(2026, 12, 5, tzinfo=timezone.utc))).df
+    ok &= len(bars) > 0
+    print(f"data.alpaca.markets: ok ({len(bars)} daily bars)" if len(bars) else "data.alpaca.markets: FAIL (no bars)")
+except Exception as e:
+    ok = False; print(f"data.alpaca.markets: FAIL ({type(e).__name__}; missing library, blocked host or rejected key)")
 probe("data-api.binance.vision", "https://data-api.binance.vision/api/v3/ping")
 probe("api.exchange.coinbase.com", "https://api.exchange.coinbase.com/time")
 print("ALL GOOD" if ok else "NOT READY")
