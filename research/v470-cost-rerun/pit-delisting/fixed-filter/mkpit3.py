@@ -1,5 +1,6 @@
+import os
 import pandas as pd
-R = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+R = os.environ["V470_RUN"].rstrip("/") + "/"
 df = pd.read_csv(R + "var/liq_hist4.csv", header=None, names=list("sdohlcv")).dropna(subset=["s"]).sort_values(["s", "d"])
 ratio = df.c / df.groupby("s").c.shift(1)
 bad = set(df.s[(ratio > 5) | (ratio < 0.2)])

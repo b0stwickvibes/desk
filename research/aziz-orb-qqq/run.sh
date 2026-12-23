@@ -3,11 +3,12 @@
 # Uses the cached bars; fetches them (read-only, market data only) if they are absent.
 set -eu
 cd "$(dirname "$0")"
-PY="${PY:-/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python}"
+PY="${PY:-python3}"
 export PYTHONDONTWRITEBYTECODE=1
 mkdir -p output
 [ -f data/qqq_1min_rth.csv.gz ] || "$PY" fetch.py
-shasum -a 256 -c data.sha256 || echo "WARNING: bars differ from the pull the results were computed on"
+if command -v shasum >/dev/null 2>&1; then SUM="shasum -a 256"; else SUM="sha256sum"; fi
+$SUM -c data.sha256 || echo "WARNING: bars differ from the pull the results were computed on"
 "$PY" test_rules.py
 "$PY" coverage.py > output/coverage.txt
 "$PY" backtest.py replication > output/replication.txt

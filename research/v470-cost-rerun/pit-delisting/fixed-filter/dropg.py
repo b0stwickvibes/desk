@@ -1,4 +1,5 @@
-R = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+import os
+R = os.environ["V470_RUN"].rstrip("/") + "/"
 bad = set(open(R + "pit3/excluded_symbols.txt").read().split())
 p = R + "base3/inputs/liq_hist.csv"
 rows = open(p).readlines()

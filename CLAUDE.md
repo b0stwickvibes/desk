@@ -17,3 +17,8 @@ Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `
 - Never delete BrainOS tables; the desk writes only to `desk.*`.
 - Never accept a standing build error. No sprawl: desk under ~2,500 lines, bench ~600.
 - Edge gate (Devin, 2026-12-08): 50+ trades, win 56%+, PF 1.3+, avg trade 0.15%+, fills within 0.05% of close, DD <15%. Fail any line, stop; no tuning to rescue. Pace: QQQ+SPY give ~56 entries/yr (28 each) but 63% land the same day, so ~38 independent signal days/yr: 50 fills is ~11 months, not 3. Counts from public daily bars 2014-2026, 1bp/side.
+
+## Research in the cloud (setup: `research/CLOUD.md`)
+- Paper research only: no orders of any kind, market-data requests only, paper key only.
+- The strategy workbook is read-only. Frozen rule cards, protocols and saved results are not edited.
+- Never print, log or commit a key value.

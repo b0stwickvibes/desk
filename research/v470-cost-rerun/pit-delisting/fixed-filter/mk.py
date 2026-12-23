@@ -1,5 +1,6 @@
+import os
 import re
-V = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/var/"
+V = os.environ["V470_RUN"].rstrip("/") + "/" + "var/"
 s = open(V + "fetch3.py").read()
 new = r'bad=re.compile(r"\b(warrants?|rights?|units?|preferred|depositary|notes?|debentures?|ETF|ETN|funds?|first trust|portfolio|index|ishares|proshares|direxion|spdr|wisdomtree|invesco|vaneck|leveraged|bull|bear)\b|% ",re.I)'
 s, n = re.subn(r'bad=re\.compile\(r".*?",re\.I\)', lambda m: new, s)

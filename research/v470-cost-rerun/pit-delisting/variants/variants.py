@@ -1,7 +1,7 @@
 """Per-trade rerun of daily-universe variants (Instinct sheet rows) on a given panel. usage: variants.py <paneldir> <fs|pit>"""
 import sys, numpy as np, pandas as pd, datetime as dt, json
 PD, MODE = sys.argv[1], sys.argv[2]
-z = np.load(PD + '/d.npz', allow_pickle=True)
+z = np.load(PD + '/d.npz', allow_pickle=False)
 codes = z['codes']; dnum = z['dnum']; o = z['open_'].astype('float64'); c = z['close'].astype('float64')
 sma200 = z['sma200']; m20 = z['m20']; sd20 = z['sd20']; mom150 = z['mom150']; rsi2 = z['rsi2']; nopen = z['nopen'].astype('float64'); nlow = z['nlow'].astype('float64')
 df = pd.read_csv(PD + '/inputs/liq_hist.csv', header=None, names=['s','d','o','h','l','c','v'], parse_dates=['d']).sort_values(['s','d']).reset_index(drop=True)

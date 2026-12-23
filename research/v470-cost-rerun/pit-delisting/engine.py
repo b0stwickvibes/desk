@@ -1,5 +1,5 @@
 import numpy as np, pickle
-z=np.load('d.npz',allow_pickle=True)
+z=np.load('d.npz',allow_pickle=False)
 codes=z['codes']; dnum=z['dnum']; opn=z['open_']; cls=z['close']
 sma200=z['sma200']; m20=z['m20']; sd20=z['sd20']; mom150=z['mom150']; rsi2=z['rsi2']
 nopen=z['nopen']; nlow=z['nlow']; ndate=z['ndate']; spyreg=z['spyreg']; syms=z['syms']

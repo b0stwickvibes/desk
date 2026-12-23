@@ -1,23 +1,25 @@
-set -e
-R=/private/tmp/claude-501/s/002369167423/scratchpad/v470run
-P=/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python
-mkdir -p $R/pit3/inputs
-cp $R/pit2/prep2.py $R/pit2/b89.py $R/pit2/b92.py $R/pit2/engine.py $R/pit2/grid.py $R/pit2/gridA.py $R/pit3/
-cd $R/var
-$P mk.py
-set -a; . /Users/devin/claude-os/projects/gap-go-v2/.env; set +a
-$P fetch4.py > fetch4.log 2>&1
-unset ALPACA_API_KEY ALPACA_SECRET_KEY
-$P mkpit3.py > mkpit3.log 2>&1
-$P port.py $R/var/liq_hist4.csv > port_out4.log 2>&1
-cd $R/pit3
-$P prep2.py > prep2.log 2>&1
-$P b89.py > b89.log 2>&1
-$P grid.py 200 base > grid_base.log 2>&1 &
+#!/bin/sh
+# Data lives in V470_RUN (a private folder you own); code runs from the repo. Keys come from the environment.
+set -eu
+R="${V470_RUN:?set V470_RUN to a private work folder you own}"
+{ [ -d "$R" ] && [ -O "$R" ]; } || { echo "V470_RUN must be an existing folder that you own" >&2; exit 1; }
+export V470_RUN="$R" PYTHONDONTWRITEBYTECODE=1
+HERE="$(cd "$(dirname "$0")" && pwd)"
+P="${PY:-python3}"
+PD="$HERE/.."
+mkdir -p "$R/pit3/inputs" "$R/var"
+cd "$R/var"
+"$P" "$HERE/fetch4.py" > fetch4.log 2>&1
+"$P" "$HERE/mkpit3.py" > mkpit3.log 2>&1
+"$P" "$PD/port/port.py" "$R/var/liq_hist4.csv" > port_out4.log 2>&1
+cd "$R/pit3"
+"$P" "$PD/prep2.py" > prep2.log 2>&1
+"$P" "$PD/b89.py" > b89.log 2>&1
+"$P" "$PD/grid.py" 200 base > grid_base.log 2>&1 &
 a=$!
-$P grid.py 200 stress > grid_stress.log 2>&1 &
+"$P" "$PD/grid.py" 200 stress > grid_stress.log 2>&1 &
 b=$!
-$P gridA.py 200 base > gridA_base.log 2>&1 &
+"$P" "$PD/gridA.py" 200 base > gridA_base.log 2>&1 &
 c=$!
 wait $a
 wait $b

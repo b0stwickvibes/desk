@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -20,21 +21,15 @@ from alpaca.data.timeframe import TimeFrame
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
-ENV = Path("/Users/devin/claude-os/projects/gap-go-v2/.env")
 FIRST, LAST = "2016-01-01", "2026-12-22"  # last closed session when the study was run
 
 
 def load_keys() -> tuple[str, str]:
-    want = {"ALPACA_API_KEY": None, "ALPACA_SECRET_KEY": None}
-    for line in ENV.read_text().splitlines():
-        line = line.strip().removeprefix("export ").strip()
-        name, sep, value = line.partition("=")
-        if sep and name.strip() in want:
-            want[name.strip()] = value.strip().strip('"').strip("'")
-    missing = [n for n, v in want.items() if not v]
+    key, secret = os.environ.get("ALPACA_API_KEY"), os.environ.get("ALPACA_SECRET_KEY")
+    missing = [n for n, v in (("ALPACA_API_KEY", key), ("ALPACA_SECRET_KEY", secret)) if not v]
     if missing:
         sys.exit(f"BLOCKED: key variable(s) not set: {missing}")
-    return want["ALPACA_API_KEY"], want["ALPACA_SECRET_KEY"]
+    return key, secret
 
 
 def pull(client: StockHistoricalDataClient, timeframe: TimeFrame, start: datetime, end: datetime) -> pd.DataFrame:

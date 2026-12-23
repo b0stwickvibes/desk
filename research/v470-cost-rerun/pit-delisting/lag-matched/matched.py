@@ -5,7 +5,11 @@ from collections import defaultdict
 import numpy as np, pandas as pd
 
 panel, LAG = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'lag') == 'lag'
-os.chdir(panel); sys.path.insert(0, panel)
+HERE = os.path.dirname(os.path.abspath(__file__))
+panel = os.path.abspath(panel)
+# code comes from the repo, never from the data folder; only the point-in-time panel has elig.npy
+CODE = os.path.join(HERE, '..') if os.path.exists(os.path.join(panel, 'elig.npy')) else os.path.join(HERE, '..', '..')
+os.chdir(panel); sys.path.insert(0, os.path.abspath(CODE))
 import engine
 from engine import codes, dnum, opn, cls, sma200, mom150, rsi2, nopen, nlow, ndate, bounds, syms, IS0, IS1, OOS0, OOS1
 vr = np.load('vratio.npy'); ret1 = np.load('ret1.npy')

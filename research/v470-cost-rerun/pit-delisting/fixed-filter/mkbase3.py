@@ -1,5 +1,6 @@
+import os
 import pandas as pd
-R = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+R = os.environ["V470_RUN"].rstrip("/") + "/"
 df = pd.read_csv(R + "var/liq_hist4.csv", header=None, names=list("sdohlcv"), parse_dates=["d"]).dropna(subset=["s"]).sort_values(["s", "d"])
 w = df[df.d >= "2023-06-01"]
 g = w.assign(dv=w.c * w.v).groupby("s").agg(n=("c", "size"), mdv=("dv", "mean"), last=("d", "max"))

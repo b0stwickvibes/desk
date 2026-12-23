@@ -3,6 +3,7 @@ df = pd.read_csv('inputs/liq_hist.csv', header=None, names=['sym','date','open',
                  dtype={'open':'float32','high':'float32','low':'float32','close':'float32','vol':'float32'}, parse_dates=['date'])
 df = df.sort_values(['sym','date']).reset_index(drop=True)
 syms, codes = np.unique(df['sym'].values, return_inverse=True)
+syms = syms.astype(str)  # unicode, so d.npz loads without pickle
 epoch = pd.Timestamp('1970-01-01')
 dnum = ((df['date'] - epoch).dt.days).values.astype('int32')
 o = df['open'].values; c = df['close'].values; lo_ = df['low'].values

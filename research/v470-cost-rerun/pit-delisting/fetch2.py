@@ -6,7 +6,7 @@ from alpaca.data.requests import StockBarsRequest
 from alpaca.data.timeframe import TimeFrame
 from alpaca.data.enums import Adjustment, DataFeed
 from datetime import datetime, timezone
-D="/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+D = os.environ["V470_RUN"].rstrip("/") + "/"
 bad=re.compile(r"warrant|right|unit|preferred|depositary|notes|debenture|\bETF\b|\bETN\b|fund|trust|% |portfolio|index|ishares|proshares|direxion|spdr|wisdomtree|invesco|vaneck|leveraged|bull|bear",re.I)
 na=pd.read_csv(D+"nasdaqlisted.txt",sep="|"); na=na[~na["Symbol"].astype(str).str.startswith("File")]
 ot=pd.read_csv(D+"otherlisted.txt",sep="|"); ot=ot[~ot["ACT Symbol"].astype(str).str.startswith("File")]

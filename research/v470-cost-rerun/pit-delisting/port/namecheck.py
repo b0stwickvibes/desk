@@ -1,5 +1,6 @@
+import os
 import re, collections, pandas as pd
-D = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+D = os.environ["V470_RUN"].rstrip("/") + "/"
 src = open(D + "var/fetch3.py").read()
 bad = re.compile(re.search(r'bad=re.compile\(r"(.*?)",re.I\)', src).group(1), re.I)
 na = pd.read_csv(D + "nasdaqlisted.txt", sep="|"); na = na[~na["Symbol"].astype(str).str.startswith("File")]

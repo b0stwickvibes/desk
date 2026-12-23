@@ -1,15 +1,20 @@
-set -e
-R=/private/tmp/claude-501/s/002369167423/scratchpad/v470run
-P=/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python
-mkdir -p $R/base3/inputs
-cp $R/base/prep2.py $R/base/b89.py $R/base/b92.py $R/base/engine.py $R/base/grid.py $R/base/gridA.py $R/base3/
-$P $R/var/mkbase3.py
-cd $R/base3
-$P prep2.py > prep2.log 2>&1
-$P b89.py > b89.log 2>&1
-$P grid.py 200 base > grid.log 2>&1 &
+#!/bin/sh
+# Data lives in V470_RUN (a private folder you own); code runs from the repo. Keys come from the environment.
+set -eu
+R="${V470_RUN:?set V470_RUN to a private work folder you own}"
+{ [ -d "$R" ] && [ -O "$R" ]; } || { echo "V470_RUN must be an existing folder that you own" >&2; exit 1; }
+export V470_RUN="$R" PYTHONDONTWRITEBYTECODE=1
+HERE="$(cd "$(dirname "$0")" && pwd)"
+P="${PY:-python3}"
+V="$HERE/../.."
+mkdir -p "$R/base3/inputs"
+"$P" "$HERE/mkbase3.py"
+cd "$R/base3"
+"$P" "$V/prep2.py" > prep2.log 2>&1
+"$P" "$V/b89.py" > b89.log 2>&1
+"$P" "$V/grid.py" 200 base > grid.log 2>&1 &
 a=$!
-$P gridA.py 200 base > gridA.log 2>&1 &
+"$P" "$V/gridA.py" 200 base > gridA.log 2>&1 &
 c=$!
 wait $a
 wait $c

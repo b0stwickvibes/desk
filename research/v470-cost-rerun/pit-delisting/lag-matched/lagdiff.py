@@ -1,6 +1,7 @@
 import numpy as np, pandas as pd, os, sys
-P = '/private/tmp/claude-501/s/002369167423/scratchpad/v470run/pit3/'
-os.chdir(P); sys.path.insert(0, P)
+P = os.environ['V470_RUN'].rstrip('/') + '/pit3/'
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(P); sys.path.insert(0, os.path.join(HERE, '..'))
 import engine
 from engine import cls, sma200, nopen, ndate, dnum, codes, OOS0, OOS1, IS0, IS1, bounds
 vr = np.load('vratio.npy'); ret1 = np.load('ret1.npy'); inc = engine.elig; lag = np.load('../var/pit3lag/elig.npy')

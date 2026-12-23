@@ -5,6 +5,9 @@ btcusdt_1h.json (Binance public 1h klines, data-api.binance.vision), ledger.json
 import json, sys, os, statistics as st, datetime as dt, urllib.request
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 u = dt.timezone.utc
+if not os.path.exists('btcusdt_1h.json'):
+    import subprocess
+    subprocess.run([sys.executable, 'fetch.py'], check=True)
 k = {r[0] // 1000: [float(x) for x in r[1:5]] for r in json.load(open('btcusdt_1h.json'))}
 led = json.load(open('ledger.json'))
 t0 = lambda d: int(dt.datetime(d.year, d.month, d.day, 12, tzinfo=u).timestamp())

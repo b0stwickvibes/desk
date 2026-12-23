@@ -9,7 +9,7 @@ from alpaca.trading.client import TradingClient
 from alpaca.trading.requests import GetAssetsRequest
 from alpaca.trading.enums import AssetStatus, AssetClass
 from datetime import datetime, timezone
-OUT = "/private/tmp/claude-501/s/002369167423/scratchpad/v470run/"
+OUT = os.environ["V470_RUN"].rstrip("/") + "/"
 k, s = os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"]
 import re
 na = pd.read_csv(OUT + "nasdaqlisted.txt", sep="|"); na = na[~na["Symbol"].astype(str).str.startswith("File")]
