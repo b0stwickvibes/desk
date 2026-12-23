@@ -1,8 +1,9 @@
+import os
 # Cost grid on the legacy 470 mechanics. Labeled version: legacy engine + cost fix on all sleeves + optional execution extras.
 import numpy as np, time, sys
 import engine
 from engine import codes,dnum,opn,cls,sma200,mom150,rsi2,nopen,nlow,ndate,bounds,sim,IS0,IS1,OOS0,OOS1
-src=open('b92.py').read(); exec(src[:src.index('sigC=')])   # defines sim_short (cost kwarg), dr
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'b92.py')).read(); exec(src[:src.index('sigC=')])   # defines sim_short (cost kwarg), dr
 vr=np.load('vratio.npy'); ret1=np.load('ret1.npy')
 base=(cls>sma200)&(nopen>0)&(ndate>0)
 idxA=np.where(base&(vr>=6.0)&(ret1>0.03))[0]

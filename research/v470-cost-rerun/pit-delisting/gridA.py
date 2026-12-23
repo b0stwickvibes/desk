@@ -1,5 +1,6 @@
+import os
 import numpy as np, sys, datetime as dt
-src=open('grid.py').read(); exec(src[:src.index('LEVELS=')])
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'grid.py')).read(); exec(src[:src.index('LEVELS=')])
 def dn(y,m,d): return (dt.date(y,m,d)-dt.date(1970,1,1)).days
 def ctlA(fee,pen,n,seed):
     rng=np.random.default_rng(seed); pm=engine.elig&(cls>sma200)&(nopen>0)&(ndate>=OOS0)&(ndate<=OOS1); pidx=np.where(pm)[0]
