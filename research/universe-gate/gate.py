@@ -86,7 +86,7 @@ def directory(files, receipts, session, full_sessions, min_rows=MIN_ROWS):
     return classify([r for n in SPEC for r in parsed[n][0]])
 
 OTHER = re.compile(r"\b(warrants?|rights?|units?|preferred|preference|notes?|debentures?|bonds?|depositary|receipts?|ads|adr)\b|%", re.I)
-FUND = re.compile(r"\b(funds?|trust|portfolio|etf|etn|index|lp|l\.p\.|partners(hip)?)\b", re.I)
+FUND = re.compile(r"\b(funds?|trust|portfolio|etf|etn|index|lp|partners(hip)?)\b|\bl\.p\.", re.I)
 COMMON = re.compile(r"\bcommon stock\b", re.I)
 FOREIGN = re.compile(r"\b(ordinary shares?|common shares?)\b", re.I)
 

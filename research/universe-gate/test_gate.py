@@ -89,7 +89,7 @@ def test_row_floor():
 @pytest.mark.parametrize("title,state", [
     ("Foo Inc. - Class A Common Stock", "INCLUDED"), ("Foo Inc. - Warrant", "EXCLUDED"), ("Foo PLC - Ordinary Shares", "EXCLUDED"),
     ("Foo Fund, Inc. Common Stock", "UNRESOLVED"), ("Foo - Unit, one share of Common Stock and one Right", "UNRESOLVED"),
-    ("Foo Holdings", "UNRESOLVED"), ("Foo Trust Corp Common Stock", "UNRESOLVED"), ("Foo - American Depositary Shares", "EXCLUDED")])
+    ("Foo Holdings", "UNRESOLVED"), ("Foo Group L.P. Common Stock", "UNRESOLVED"), ("Foo LP Common Stock", "UNRESOLVED"), ("Foo Trust Corp Common Stock", "UNRESOLVED"), ("Foo - American Depositary Shares", "EXCLUDED")])
 def test_titles(title, state):
     assert gate.classify([dict(symbol="X", title=title, venue="NASDAQ", etf="N", test="N")])[0]["state"] == state
 
