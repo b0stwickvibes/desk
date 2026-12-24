@@ -4,7 +4,13 @@ import hashlib, json
 import pytest, gate
 from gate import Reject
 
-T, FULL = date(2030, 1, 15), {date(2030, 1, 15), date(2030, 7, 16)}
+T = date(2030, 1, 15)
+CLOSED = {date(2029, 12, 25), date(2030, 1, 1), date(2030, 1, 16)}                      # Jan 16 is an invented closure
+EARLY = {date(2029, 12, 24)}
+WEEKDAYS = [d for i in range(250) if (d := date(2029, 12, 3) + timedelta(i)).weekday() < 5]
+CAL = dict(publisher="Invented Exchange", document_url="https://example.invalid/calendar", document_sha256="cd" * 32,
+           covers_from=WEEKDAYS[0], covers_to=WEEKDAYS[-1], full=set(WEEKDAYS) - CLOSED - EARLY, early=EARLY, closed=CLOSED, reviewed_by="test")
+SHIPPED_CALENDARS = dict(gate.CALENDARS)
 N, O = "nasdaqlisted.txt", "otherlisted.txt"
 U = timezone.utc
 
@@ -23,6 +29,7 @@ SYNTH = {"synthetic-et": ENTRY}
 @pytest.fixture(autouse=True)
 def invented_clock(monkeypatch):
     monkeypatch.setattr(gate, "CLOCK_AUTHORITIES", dict(SYNTH))
+    monkeypatch.setattr(gate, "CALENDARS", {"synthetic": CAL})
 
 def rec(name, body, headers=None, **k):
     h = {"Date": "Tue, 15 Jan 2030 14:05:02 GMT", "Last-Modified": "Tue, 15 Jan 2030 13:01:20 GMT", "Content-Length": str(len(body))}
@@ -38,7 +45,7 @@ def run(n=None, o=None, kn=None, ko=None, session=T, change=None, after_seal=Non
     if change: change(f, r)
     sealed = gate.seal(r)
     if after_seal: after_seal(f, r)
-    return gate.directory(f, r, sealed, session, FULL, min_rows=1)
+    return gate.directory(f, r, sealed, session, "synthetic", min_rows=1)
 
 def at(start, end, day="15"):
     """Both times and a matching server Date, so only the window can object."""
@@ -152,7 +159,7 @@ def test_bytes_are_checked_before_parsing(monkeypatch):
 
 def test_receipts_survive_a_save_and_reload():
     f = {N: nas(), O: oth()}; r = {n: rec(n, f[n]) for n in f}
-    assert gate.directory(f, json.loads(json.dumps(r, indent=2)), gate.seal(r), T, FULL, min_rows=1)
+    assert gate.directory(f, json.loads(json.dumps(r, indent=2)), gate.seal(r), T, "synthetic", min_rows=1)
 
 G = "AAA|Aaa Inc. - Common Stock|Q|N|N|100|N|N"
 @pytest.mark.parametrize("body,why", [
@@ -177,24 +184,161 @@ def test_row_floor():
     ("Foo Fund, Inc. Common Stock", "UNRESOLVED"), ("Foo - Unit, one share of Common Stock and one Right", "UNRESOLVED"),
     ("Foo Holdings", "UNRESOLVED"), ("Foo Group L.P. Common Stock", "UNRESOLVED"), ("Foo LP Common Stock", "UNRESOLVED"), ("Foo Trust Corp Common Stock", "UNRESOLVED"), ("Foo - American Depositary Shares", "EXCLUDED")])
 def test_titles(title, state):
-    assert gate.classify([dict(symbol="X", title=title, venue="NASDAQ", etf="N", test="N")])[0]["state"] == state
+    assert gate.classify([dict(symbol="X", title=title, venue="NASDAQ", etf="N", test="N", nextshares="N")])[0]["state"] == state
 
-P = [date(2029, 12, 1) + timedelta(i) for i in range(15)]
+def row(**k): return {**dict(symbol="X", title="Foo Inc. Common Stock", venue="N", etf="N", test="N", nextshares=None), **k}
+
+SCOPE_ROWS = {
+    "NYSE main": (row(), "INCLUDED", "common-stock title"),
+    "Nasdaq, NextShares N": (row(venue="NASDAQ", nextshares="N"), "INCLUDED", "common-stock title"),
+    "NYSE American": (row(venue="A"), "EXCLUDED", "venue"),
+    **{f"venue code {v}": (row(venue=v), "EXCLUDED", "venue") for v in "PZVFM"},
+    "NextShares Y with a common-stock title": (row(venue="NASDAQ", nextshares="Y"), "EXCLUDED", "NextShares"),
+    "Nasdaq row, NextShares flag missing": (row(venue="NASDAQ"), "UNRESOLVED", "NextShares flag missing"),
+    "Nasdaq row, NextShares flag blank": (row(venue="NASDAQ", nextshares=""), "UNRESOLVED", "NextShares flag missing"),
+}
+
+@pytest.mark.parametrize("name", SCOPE_ROWS)
+def test_scope(name):
+    r, state, why = SCOPE_ROWS[name]; c = gate.classify([r])[0]
+    assert (c["state"], c["reason"]) == (state, why)
+
+def test_flags_survive_parsing_and_scope_is_labeled():
+    d = run(nas(rows=("AAA|Aaa Inc. - Common Stock|Q|N|N|100|N|Y",)), oth(rows=("BBB|Bbb Co. Common Stock|A|BBB|N|100|N|BBB",)))
+    assert [r["reason"] for r in d["rows"]] == ["NextShares", "venue"]
+    assert d["scope"] == gate.SCOPE and "not verified" in gate.SCOPE and "American" not in gate.SCOPE
+
+P = [date(2029, 12, 21), date(2029, 12, 24), *(date(2029, 12, d) for d in (26, 27, 28, 31)), *(date(2030, 1, d) for d in (2, 3, 4, 7, 8, 9, 10, 11, 14))]
+
+def test_prior_sessions_written_out_by_hand():
+    assert len(P) == 15 and gate.prior_sessions("synthetic", T) == P        # skips weekends, Dec 25 and Jan 1; keeps the Dec 24 early close
+
+def cal(**k): return {**CAL, **k}
+BAD_CALENDARS = {
+    "not reviewed": (None, "not on the reviewed list"),
+    "a session left out": (cal(full=CAL["full"] - {date(2030, 1, 10)}), "every weekday"),
+    "a holiday also listed as a session": (cal(full=CAL["full"] | {date(2030, 1, 1)}), "every weekday"),
+    "a weekend day listed as a session": (cal(full=CAL["full"] | {date(2030, 1, 12)}), "every weekday"),
+    "ends before the session": (cal(covers_to=date(2030, 1, 14)), "every weekday"),
+    "starts too late to reach back 15": (cal(covers_from=date(2029, 12, 24), full={d for d in CAL["full"] if d > date(2029, 12, 24)}), "far enough"),
+    "session is an early close": (cal(full=CAL["full"] - {T}, early=EARLY | {T}), "not a listed full session"),
+    "session is a closure": (cal(full=CAL["full"] - {T}, closed=CLOSED | {T}), "not a listed full session"),
+    "no source hash": (cal(document_sha256="todo"), "incomplete"),
+    "no reviewer": (cal(reviewed_by=""), "incomplete"),
+    "dates given as text": (cal(closed={"2030-01-01"}), "bad date"),
+}
+
+def calendar_case(name):
+    entry = BAD_CALENDARS[name][0]; saved = gate.CALENDARS
+    gate.CALENDARS = {"synthetic": entry} if entry else {}
+    try: return gate.screen([nm("X")], daily("X"), T, "synthetic")
+    finally: gate.CALENDARS = saved
+
+@pytest.mark.parametrize("name", BAD_CALENDARS)
+def test_bad_calendar(name):
+    with pytest.raises(Reject, match=BAD_CALENDARS[name][1]): calendar_case(name)
+
+def test_shipped_code_has_no_calendar(monkeypatch):
+    assert SHIPPED_CALENDARS == {}
+    monkeypatch.setattr(gate, "CALENDARS", SHIPPED_CALENDARS)
+    with pytest.raises(Reject, match="not on the reviewed list"): run()
+
 def nm(s, state="INCLUDED"): return dict(symbol=s, state=state)
-def bars(v=2e6, c=20.0, rng=1.0, dates=P): return {d: (c + rng / 2, c - rng / 2, c, v) for d in dates}
+def midnight(d): return datetime(d.year, d.month, d.day, tzinfo=gate.ET)
+def daily(sym, v=2e6, c=20.0, rng=1.0, dates=P):
+    return [dict(symbol=sym, feed="sip", timeframe="1Day", adjustment="raw", timestamp=midnight(d), open=c, high=c + rng / 2, low=c - rng / 2, close=c, volume=v) for d in dates]
+def scr(names, recs): return gate.screen(names, recs, T, "synthetic")
+def one(recs): return scr([nm("X")], recs)["states"]["X"]
 
 def test_screen_keeps_missing_names():
     names = [nm("OK"), nm("GAP"), nm("NONE"), nm("THIN"), nm("CHEAP"), nm("CALM"), nm("ODD", "UNRESOLVED"), nm("ODDTHIN", "UNRESOLVED"), nm("ETF", "EXCLUDED")]
-    b = dict(OK=bars(), GAP=bars(dates=P[1:]), THIN=bars(v=10), CHEAP=bars(c=4.0), CALM=bars(rng=.1), ODD=bars(), ODDTHIN=bars(v=10))
-    assert gate.screen(names, b, P, T) == dict(OK="LIQUID", GAP="UNRESOLVED", NONE="UNRESOLVED", THIN="NOT_LIQUID", CHEAP="NOT_LIQUID",
-                                               CALM="NOT_LIQUID", ODD="UNRESOLVED", ODDTHIN="NOT_LIQUID")
+    b = daily("OK") + daily("GAP", dates=P[1:]) + daily("THIN", v=10) + daily("CHEAP", c=4.0) + daily("CALM", rng=.1) + daily("ODD") + daily("ODDTHIN", v=10)
+    r = scr(names, b[::-1])
+    assert r["states"] == dict(OK="LIQUID", GAP="UNRESOLVED", NONE="UNRESOLVED", THIN="NOT_LIQUID", CHEAP="NOT_LIQUID",
+                               CALM="NOT_LIQUID", ODD="UNRESOLVED", ODDTHIN="NOT_LIQUID")
+    assert r["faults"] == dict(GAP="missing bar", NONE="no bars") and r["sessions"] == P
 
-def test_screen_rejects_session_bar():
-    with pytest.raises(Reject, match="or later"): gate.screen([nm("OK")], {"OK": bars(dates=P + [T])}, P, T)
+def test_limits_are_inclusive_and_oldest_bar_gives_only_a_close():
+    assert one(daily("X", v=1_000_000, c=5.0, rng=0.5)) == "LIQUID"
+    assert [one(daily("X", v=999_999)), one(daily("X", c=4.99)), one(daily("X", rng=0.499))] == ["NOT_LIQUID"] * 3
+    b = daily("X", v=1_000_000); b[0]["volume"] = 1; assert one(b) == "LIQUID"       # oldest volume is not averaged
+    b = daily("X", v=1_000_000); b[1]["volume"] = 1; assert one(b) == "NOT_LIQUID"
+    b = daily("X", c=20.0, rng=0.1); b[0].update(open=30.0, high=30.0, low=30.0, close=30.0); assert one(b) == "LIQUID"   # the gap from the oldest close counts
 
-def test_nan_bar_is_unresolved():
-    b = bars(); b[P[3]] = (float("nan"), 1, 1, 1)
-    assert gate.screen([nm("X")], {"X": b}, P, T) == {"X": "UNRESOLVED"}
+def dfix(i, **k): return lambda r: r[i].update(k)
+def early_dropped(r): del r[1]
+def holiday(r): r[2]["timestamp"] = midnight(date(2029, 12, 25))
+def weekend(r): r[-1]["timestamp"] = midnight(date(2030, 1, 12))
+def stale(r):
+    for b, d in zip(r, [WEEKDAYS[0] + timedelta(i) for i in range(15)]): b["timestamp"] = midnight(d)
+def skip_last(r): r.pop(); r.insert(0, dict(r[0], timestamp=midnight(date(2029, 12, 20))))
+def utc_midnight(r):
+    for b in r: b["timestamp"] = b["timestamp"].replace(tzinfo=U)
+def naive(r): r[3]["timestamp"] = r[3]["timestamp"].replace(tzinfo=None)
+def huge(r):
+    for b in r: b["volume"] = 1.7e308
+
+BAD_DAILY = {
+    "no bars": (lambda r: r.clear(), "no bars"),
+    "newest session missing": (lambda r: r.pop(), "missing bar"),
+    "oldest session missing": (lambda r: r.pop(0), "missing bar"),
+    "early-close session missing": (early_dropped, "missing bar"),
+    "T-1 skipped, one older added": (skip_last, "wrong timestamp"),
+    "a whole older window": (stale, "wrong timestamp"),
+    "extra older session": (lambda r: r.append(dict(r[0], timestamp=midnight(date(2029, 12, 20)))), "wrong timestamp"),
+    "bar on a holiday": (holiday, "wrong timestamp"),
+    "bar on a Saturday": (weekend, "wrong timestamp"),
+    "exact duplicate": (lambda r: r.append(dict(r[4])), "duplicate bar"),
+    "conflicting duplicate": (lambda r: r.append(dict(r[4], volume=9e6)), "duplicate bar"),
+    "midnight UTC, not New York": (utc_midnight, "wrong timestamp"),
+    "timestamp without zone": (naive, "timestamp has no zone"),
+    "one IEX bar": (dfix(3, feed="iex"), "wrong feed"),
+    "minute bar": (dfix(3, timeframe="1Min"), "wrong timeframe"),
+    "split-adjusted bar": (dfix(3, adjustment="split"), "wrong adjustment"),
+    "adjustment label missing": (lambda r: r[3].pop("adjustment"), "wrong adjustment"),
+    "NaN close": (dfix(3, close=float("nan")), "missing or non-finite value"),
+    "infinite volume": (dfix(3, volume=float("inf")), "missing or non-finite value"),
+    "infinite high": (dfix(3, high=float("inf")), "missing or non-finite value"),
+    "volume too large for a float": (dfix(3, volume=10 ** 400), "missing or non-finite value"),
+    "price as text": (dfix(3, close="20.0"), "missing or non-finite value"),
+    "true as volume": (dfix(3, volume=True), "missing or non-finite value"),
+    "open missing": (lambda r: r[3].pop("open"), "missing or non-finite value"),
+    "zero volume": (dfix(3, volume=0), "non-positive price or volume"),
+    "negative volume": (dfix(3, volume=-5), "non-positive price or volume"),
+    "zero low": (dfix(3, low=0), "non-positive price or volume"),
+    "close above high": (dfix(3, close=30.0), "incoherent prices"),
+    "open below low": (dfix(3, open=10.0), "incoherent prices"),
+    "high below low": (dfix(3, high=19.0, low=21.0), "incoherent prices"),
+    "volumes that overflow when added": (huge, "sums overflow"),
+}
+
+def bad_daily(name):
+    """GOOD is clean, BAD has the fault, and both have perfect opening bars. Returns (screen result, coverage result)."""
+    recs = daily("BAD"); BAD_DAILY[name][0](recs)
+    r = scr([nm("GOOD"), nm("BAD")], daily("GOOD") + recs)
+    return r, cover(r["states"], opening("GOOD") + opening("BAD"))
+
+@pytest.mark.parametrize("name", BAD_DAILY)
+def test_bad_daily_bars_are_unresolved_and_stay_in_the_count(name):
+    r, c = bad_daily(name)
+    assert r["states"] == {"GOOD": "LIQUID", "BAD": "UNRESOLVED"} and r["faults"] == {"BAD": BAD_DAILY[name][1]}
+    assert (c["counted"], c["denominator"], c["passed"]) == (1, 2, False)
+
+LATE = {
+    "bar dated the session itself": dict(timestamp=midnight(T)),
+    "bar dated after the session": dict(timestamp=midnight(date(2030, 1, 17))),
+    "session bar hidden behind a wrong feed label": dict(timestamp=midnight(T), feed="iex"),
+    "session bar without a zone": dict(timestamp=datetime(2030, 1, 15)),
+}
+@pytest.mark.parametrize("name", LATE)
+def test_later_bar_rejects_the_day(name):
+    with pytest.raises(Reject, match="or later"): one(daily("X") + [dict(daily("X")[0], **LATE[name])])
+
+@pytest.mark.parametrize("names,recs,why", [
+    ([nm("X")], daily("X") + daily("x"), "outside the screen"), ([nm("X"), nm("E", "EXCLUDED")], daily("X") + daily("E"), "outside the screen"),
+    ([nm("X"), nm("X")], daily("X"), "repeated name"), ([nm("X", "included")], daily("X"), "unknown state"), ([nm("X")], {"X": daily("X")}, "daily bar records")])
+def test_screen_input_shape(names, recs, why):
+    with pytest.raises(Reject, match=why): scr(names, recs)
 
 def opening(sym, session=T):
     return [dict(symbol=sym, feed="sip", timeframe="1Min", timestamp=m, open=20.0, high=20.5, low=19.5, close=20.1, volume=900)
@@ -254,6 +398,7 @@ BAD = {
     "price as text": (edit(2, open="20.0"), "missing or non-finite value"),
     "true as volume": (edit(2, volume=True), "missing or non-finite value"),
     "open missing": (drop(2, "open"), "missing or non-finite value"),
+    "volume too large for a float": (edit(2, volume=10 ** 400), "missing or non-finite value"),
     "zero volume": (edit(2, volume=0), "non-positive price or volume"),
     "zero low": (edit(2, low=0.0), "non-positive price or volume"),
     "high below close": (edit(2, high=20.05), "incoherent prices"),

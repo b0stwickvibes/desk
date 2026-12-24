@@ -1,5 +1,6 @@
 """Receipt for byte binding, acquisition window and footer clock. Invented files, headers and clock authority only."""
 import gate, test_gate as t
+gate.CALENDARS = {"synthetic": t.CAL}
 print("shipped clock authorities:", gate.CLOCK_AUTHORITIES)
 try: t.run(); print("valid day with shipped code: ACCEPTED   <-- WRONG")
 except gate.Reject as e: print("valid synthetic day, shipped code: REJECTED -", e)

@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 import re
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
@@ -51,7 +51,8 @@ def parse(name, body, min_rows=MIN_ROWS):
         need(sym and sym == sym.strip() and sym not in seen, f"{name}:{i}: blank or duplicate symbol")
         for k, ok in spec["codes"].items():
             need(r[k] in ok, f"{name}:{i}: unknown {k} {r[k]!r}")
-        seen.add(sym); rows.append(dict(symbol=sym, title=f[1].strip(), venue=r.get("Exchange", "NASDAQ"), etf=r["ETF"], test=r["Test Issue"]))
+        seen.add(sym); rows.append(dict(symbol=sym, title=f[1].strip(), venue=r.get("Exchange", "NASDAQ"), etf=r["ETF"], test=r["Test Issue"],
+                                              nextshares=r.get("NextShares")))
     need(len(rows) >= min_rows, f"{name}: only {len(rows)} rows")
     return rows, stamp
 
@@ -63,6 +64,31 @@ OPEN, CLOSE = time(9, 0), time(9, 15)          # acquisition window, New York: s
 RECEIPT_KEYS = {"schema", "file", "requested_url", "final_url", "status", "headers", "started_utc", "completed_utc",
                 "body_sha256", "body_bytes", "clock_authority"}
 HEX64 = re.compile(r"[0-9a-f]{64}")
+
+# Reviewed exchange calendars, by id. EMPTY ON PURPOSE, same rule as the clocks: no published calendar has been reviewed.
+# full, early and closed must account for every weekday from covers_from to covers_to, so a session cannot go missing quietly.
+CALENDARS = {}
+CALENDAR_KEYS = {"publisher", "document_url", "document_sha256", "covers_from", "covers_to", "full", "early", "closed", "reviewed_by"}
+
+def calendar(calendar_id):
+    e = CALENDARS.get(calendar_id) if isinstance(calendar_id, str) else None
+    need(e is not None, f"exchange calendar {calendar_id!r} is not on the reviewed list")
+    need(set(e) == CALENDAR_KEYS and all(e[k] for k in CALENDAR_KEYS - {"early", "closed"}) and HEX64.fullmatch(e["document_sha256"]),
+         "exchange calendar entry is incomplete")
+    a, b = e["covers_from"], e["covers_to"]
+    days = [*e["full"], *e["early"], *e["closed"]]
+    need(all(type(d) is date for d in (a, b, *days)) and a <= b, "exchange calendar has a bad date")
+    weekdays = [d for i in range((b - a).days + 1) if (d := a + timedelta(i)).weekday() < 5]
+    need(sorted(days) == weekdays, "exchange calendar does not account for every weekday exactly once")
+    return e
+
+def prior_sessions(calendar_id, session, n=15):
+    """The n exchange sessions immediately before a full session, oldest first. Early closes are sessions."""
+    e = calendar(calendar_id)
+    need(session in e["full"], f"{session}: not a listed full session")
+    before = sorted(d for d in (*e["full"], *e["early"]) if d < session)
+    need(len(before) >= n, "exchange calendar does not reach back far enough")
+    return before[-n:]
 
 def seal(receipts):
     """Fingerprint of both receipts. Record it somewhere separate at capture time; without that it proves nothing."""
@@ -131,12 +157,12 @@ def corroborate(name, headers, made):
     need(gap <= timedelta(minutes=5), f"{name}: Last-Modified contradicts the documented footer clock")
     return "agrees"
 
-def directory(files, receipts, sealed, session, full_sessions, min_rows=MIN_ROWS):
+def directory(files, receipts, sealed, session, calendar_id, min_rows=MIN_ROWS):
     """files: name -> exact saved bytes. sealed: seal(receipts) recorded separately at capture."""
     need(set(files) == set(SPEC), "both files are required")
     need(isinstance(receipts, dict) and set(receipts) == set(SPEC), "no receipt for both files")
     need(seal(receipts) == sealed, "receipts differ from the recorded seal")
-    need(session in full_sessions, f"{session}: not a listed full session")
+    prior_sessions(calendar_id, session)
     heads = {n: bind(n, files[n], receipts[n]) for n in SPEC}
     done = {n: window(n, receipts[n], heads[n], session) for n in SPEC}
     rows, made, notes = [], {}, {}
@@ -148,12 +174,15 @@ def directory(files, receipts, sealed, session, full_sessions, min_rows=MIN_ROWS
         notes[n] = corroborate(n, heads[n], made[n]); rows += part
     a, b = made.values()
     need(abs(a - b) <= timedelta(minutes=60), "file footers over 60 minutes apart")
-    return dict(rows=classify(rows), last_modified=notes)
+    return dict(scope=SCOPE, rows=classify(rows), last_modified=notes)
 
 OTHER = re.compile(r"\b(warrants?|rights?|units?|preferred|preference|notes?|debentures?|bonds?|depositary|receipts?|ads|adr)\b|%", re.I)
 FUND = re.compile(r"\b(funds?|trust|portfolio|etf|etn|index|lp|partners(hip)?)\b|\bl\.p\.", re.I)
 COMMON = re.compile(r"\bcommon stock\b", re.I)
 FOREIGN = re.compile(r"\b(ordinary shares?|common shares?)\b", re.I)
+
+SCOPE = "Common-stock-titled subset of Nasdaq and NYSE main listings. Screened by name; share type not verified."
+VENUES = ("NASDAQ", "N")            # N is NYSE main. NYSE American (A), Arca (P) and every other code are outside the scope
 
 def classify(rows):
     out, seen = [], set()
@@ -161,7 +190,9 @@ def classify(rows):
         t = r["title"]
         if r["test"] == "Y": s = ("EXCLUDED", "test issue")
         elif r["etf"] == "Y": s = ("EXCLUDED", "ETF")
-        elif r["venue"] not in ("NASDAQ", "N", "A"): s = ("EXCLUDED", "venue")
+        elif r["venue"] not in VENUES: s = ("EXCLUDED", "venue")
+        elif r["nextshares"] == "Y": s = ("EXCLUDED", "NextShares")
+        elif r["nextshares"] != "N" and r["venue"] == "NASDAQ": s = ("UNRESOLVED", "NextShares flag missing")
         elif COMMON.search(t) and not OTHER.search(t) and not FUND.search(t): s = ("INCLUDED", "common-stock title")
         elif COMMON.search(t): s = ("UNRESOLVED", "common stock plus another security or fund word")
         elif OTHER.search(t): s = ("EXCLUDED", "other security title")
@@ -172,25 +203,61 @@ def classify(rows):
     need(len(out) == len(rows), "rows lost")
     return out
 
-def screen(names, bars, prior14, session):
-    """bars: symbol -> {date: (high, low, close, volume)}. True range needs the close before the window, so
-    15 sessions are read and prior14 is given as 15 dates, oldest first. -> symbol -> state"""
-    need(len(prior14) == 15 and prior14 == sorted(set(prior14)) and prior14[-1] < session, "bad prior sessions")
-    out = {}
+def daily_fault(records, prior):
+    """Why a name's liquidity window cannot be used, or None for exactly one valid bar on each prior session."""
+    if not records: return "no bars"
+    for b in records:
+        if b.get("feed") != "sip": return "wrong feed"
+        if b.get("timeframe") != "1Day": return "wrong timeframe"
+        if b.get("adjustment") != "raw": return "wrong adjustment"
+        t = b.get("timestamp")
+        if not isinstance(t, datetime) or t.tzinfo is None: return "timestamp has no zone"
+        t = t.astimezone(ET)
+        if t.time() != time(0) or t.date() not in prior: return "wrong timestamp"
+        why = value_fault(b)
+        if why: return why
+    got = [b["timestamp"].astimezone(ET).date() for b in records]
+    if len(set(got)) != len(got): return "duplicate bar"
+    if set(got) != set(prior): return "missing bar"
+    return None
+
+def liquid(records):
+    """Limits on the 14 sessions before T; the 15th, oldest, supplies only the first previous close. None if the sums overflow."""
+    w = sorted(records, key=lambda b: b["timestamp"])
+    day = [{k: float(b[k]) for k in ("high", "low", "close", "volume")} for b in w]
+    tr = [max(b["high"], a["close"]) - min(b["low"], a["close"]) for a, b in zip(day, day[1:])]
+    try:
+        volume, atr = math.fsum(b["volume"] for b in day[1:]) / 14, math.fsum(tr) / 14
+    except OverflowError:
+        return None
+    return day[-1]["close"] >= 5 and volume >= 1_000_000 and atr >= 0.50
+
+def screen(names, records, session, calendar_id):
+    """names: classify() output. records: raw daily bar dicts. The sessions come from the reviewed calendar, never the caller.
+    -> dict(sessions, states, faults). Any bar dated T or later rejects the day, whatever else is wrong with it."""
+    prior = prior_sessions(calendar_id, session)
+    keep = {}
     for r in names:
-        if r["state"] == "EXCLUDED":
+        need(r["state"] in ("INCLUDED", "EXCLUDED", "UNRESOLVED") and r["symbol"] not in keep, f"{r['symbol']}: repeated name or unknown state")
+        keep[r["symbol"]] = r["state"]
+    need(isinstance(records, list) and all(isinstance(b, dict) for b in records), "the screen needs daily bar records")
+    by = {}
+    for b in records:
+        s, t = b.get("symbol"), b.get("timestamp")
+        need(isinstance(s, str) and keep.get(s, "EXCLUDED") != "EXCLUDED", f"{s!r}: bar for a name outside the screen")
+        need(not (isinstance(t, datetime) and (t.astimezone(ET) if t.tzinfo else t).date() >= session), f"{s}: bar dated {session} or later in the screen")
+        by.setdefault(s, []).append(b)
+    states, faults = {}, {}
+    for s, state in keep.items():
+        if state == "EXCLUDED":
             continue
-        b = bars.get(r["symbol"], {})
-        need(all(d < session for d in b), f"{r['symbol']}: bar dated {session} or later in the screen")
-        if any(d not in b for d in prior14):
-            out[r["symbol"]] = "UNRESOLVED"; continue
-        w = [b[d] for d in prior14]
-        if not all(x == x and x > 0 for q in w for x in q[:3]) or not all(q[3] == q[3] and q[3] >= 0 and q[0] >= q[1] for q in w):
-            out[r["symbol"]] = "UNRESOLVED"; continue
-        tr = [max(h, w[i][2]) - min(l, w[i][2]) for i, (h, l, _, _) in enumerate(w[1:])]
-        ok = w[-1][2] >= 5 and sum(q[3] for q in w[1:]) / 14 >= 1_000_000 and sum(tr) / 14 >= 0.50
-        out[r["symbol"]] = "NOT_LIQUID" if not ok else ("LIQUID" if r["state"] == "INCLUDED" else "UNRESOLVED")
-    return out
+        why = daily_fault(by.get(s, []), prior)
+        ok = None if why else liquid(by[s])
+        if ok is None:
+            states[s], faults[s] = "UNRESOLVED", why or "sums overflow"
+        else:
+            states[s] = "NOT_LIQUID" if not ok else ("LIQUID" if state == "INCLUDED" else "UNRESOLVED")
+    return dict(sessions=prior, states=states, faults=faults)
 
 STATES = {"LIQUID", "NOT_LIQUID", "UNRESOLVED"}
 
@@ -204,7 +271,17 @@ def opening_minutes(session):
     return [first + timedelta(minutes=i) for i in range(5)]
 
 def number(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    try:
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    except OverflowError:                   # a whole number too large for a float
+        return False
+
+def value_fault(b):
+    o, h, l, c, v = (b.get(k) for k in ("open", "high", "low", "close", "volume"))
+    if not all(map(number, (o, h, l, c, v))): return "missing or non-finite value"
+    if l <= 0 or v <= 0: return "non-positive price or volume"
+    if h < max(o, c) or l > min(o, c): return "incoherent prices"
+    return None
 
 def bar_fault(b, want):
     """Why one record cannot count, or None. Every record supplied for a name must be clean."""
@@ -213,11 +290,7 @@ def bar_fault(b, want):
     t = b.get("timestamp")
     if not isinstance(t, datetime) or t.tzinfo is None: return "timestamp has no zone"
     if t.astimezone(UTC) not in want: return "wrong timestamp"
-    o, h, l, c, v = (b.get(k) for k in ("open", "high", "low", "close", "volume"))
-    if not all(map(number, (o, h, l, c, v))): return "missing or non-finite value"
-    if l <= 0 or v <= 0: return "non-positive price or volume"
-    if h < max(o, c) or l > min(o, c): return "incoherent prices"
-    return None
+    return value_fault(b)
 
 def opening_fault(records, session):
     """Why a name's opening range cannot count, or None for exactly one valid bar at each of 09:30..09:34 ET."""
