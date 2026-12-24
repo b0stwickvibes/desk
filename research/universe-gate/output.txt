@@ -1,0 +1,46 @@
+$ python3 -m pytest -q test_gate.py
+...........................................                              [100%]
+43 passed in 0.04s
+$ python3 snapshot_check.py
+nasdaqlisted.txt: 5590 rows, footer 2026-12-17 12:11:00 (zone unproven), sha256 0f69fe168444
+otherlisted.txt: 7729 rows, footer 2026-12-17 12:11:00 (zone unproven), sha256 0fe3ab6755c3
+GATE: REJECTED - nasdaqlisted.txt: no HTTP receipt, clock unverified
+rows 13319 states {'EXCLUDED': 9021, 'INCLUDED': 3842, 'UNRESOLVED': 456} sum ok True
+   5887  EXCLUDED   ETF
+   3842  INCLUDED   common-stock title
+   1791  EXCLUDED   other security title
+   1272  EXCLUDED   ordinary or common shares title, outside the subset
+    229  UNRESOLVED title gives no share type
+    227  UNRESOLVED common stock plus another security or fund word
+     38  EXCLUDED   test issue
+     33  EXCLUDED   venue
+INCLUDED sample:
+    REI | Ring Energy, Inc. Common Stock
+    PAL | Proficient Auto Logistics, Inc. - Common Stock
+    LAD | Lithia Motors, Inc. Common Stock
+    TKO | TKO Group Holdings, Inc. Class A Common Stock
+    QUBT | Quantum Computing Inc. - Common Stock
+    ARAY | Accuray Incorporated - Common Stock
+    INDB | Independent Bank Corp. - Common Stock
+    TSGB | Treasure Global Inc. - Common Stock
+    STTK | Shattuck Labs, Inc. - Common Stock
+    PPC | Pilgrim's Pride Corporation - Common Stock
+    VTS | Vitesse Energy, Inc. Common Stock
+    MOS | Mosaic Company (The) Common Stock
+    PLNT | Planet Fitness, Inc. Common Stock
+    LOAN | Manhattan Bridge Capital, Inc - Common Stock
+UNRESOLVED sample:
+    HR | Healthcare Realty Trust Incorporated Common Stock
+    EOS | Eaton Vance Enhance Equity Income Fund II Common Stock
+    MSIF | MSC Income Fund, Inc. Common Stock
+    BAC$L | Bank of America Corporation Non Cumulative Perpetual Conv Pfd Ser L
+    IRS | IRSA Inversiones Y Representaciones S.A. Global Depositary Shares (Each representing ten s
+    SGRY | Surgery Partners, Inc. - Common Stock
+    CEV | Eaton Vance California Municipal Income Trust Shares of Beneficial Interest
+    RHP | Ryman Hospitality Properties, Inc. (REIT)
+    NTRS | Northern Trust Corporation - Common Stock
+    NCA | Nuveen California Municipal Income Fund Common Stock
+    SPXX | Nuveen S&P 500 Dynamic Overwrite Fund
+    BN | Brookfield Corporation Ltd. Class A Limited Voting Shares
+    KODK | Eastman Kodak Company Common New
+    PFN | PIMCO Income Strategy Fund II
