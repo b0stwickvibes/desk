@@ -1,0 +1,35 @@
+$ python3 score.py dev.pkl
+rule                         VS-1
+days                         1411
+active                       0.182
+gross_bp                     0.227
+net_bp                       -0.402
+t                            -0.948
+sharpe                       -0.407
+shift_pctile                 76.89
+above_p95                    False
+half1_bp                     -0.414
+half2_bp                     -0.39
+spy_bp                       -0.535
+qqq_bp                       -0.268
+maxdd                        0.092
+ex_crisis_bp                 -0.546
+heavy_gross_bp_per_trade     0.616
+normal_gross_bp_per_trade    -0.374
+diff_bp                      0.946
+diff_t                       0.717
+upper95_bp                   0.295
+net_at_2bp_side              -1.03
+heavy_trades                 1039
+gates                        {'1 net>0 and t>=2.54': False, '2 above 95th shift': False, '3 both halves, both symbols': False, '4 positive without the 2020 crash': False, '5 heavy beats normal volume': False}
+verdict                      NOT WORTH TRADING
+
+$ python3 recheck.py dev.pkl
+diff_bp                      recheck 0.946492  score 0.946492  match
+diff_t                       recheck 0.716702  score 0.716702  match
+days                         recheck 1411.000000  score 1411.000000  match
+heavy_trades                 recheck 1039.000000  score 1039.000000  match
+net_bp                       recheck -0.401680  score -0.401680  match
+t                            recheck -0.947995  score -0.947995  match
+heavy_gross_bp_per_trade     recheck 0.616420  score 0.616420  match
+normal_gross_bp_per_trade    recheck -0.374266  score -0.374266  match
