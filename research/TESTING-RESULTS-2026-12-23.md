@@ -59,3 +59,21 @@ Neither missed run is `NO_SIGNAL`. No market-data request, state advance, recons
 ## Handoff boundary
 
 Closed and frozen results stay closed. Any new paper research is a separate test with a distinct hypothesis, frozen sampling/decision/execution conditions, and a receipt stating data and provenance limits. No order permissions, spend, deployments, observer changes, or assumptions about missing files are implied by this handoff.
+
+## Evening test results | December 23, through 21:00 ET checkpoint
+
+### Historical tests scored by Claude
+
+| Test | Result | Limits |
+| --- | --- | --- |
+| VM1, SPY/QQQ daily volatility targeting | Failed the locked timing test. Placebo ranks were 78th (SPY) and 89th (QQQ), below the above-95th requirement. | Daily sizing from the prior 22 daily returns, with overnight exposure. December 23, 2021 to December 31, 2024 pilot; 796/796 sessions per symbol including warmup. Matching average exposure does not establish an intraday edge. Prior SPY volatility-targeting work materially overlaps. |
+| SPY/QQQ same-day development tournament | 0/8 rules met the locked development gate, t ≥ 2. Highest t was 1.64 (+1.38 bp/day); long/short noise band returned +1.61 bp/day, t 1.61. | 1,411 scored sessions, May 2, 2016 to December 22, 2021; assumed 1 bp per side and modeled bar-open fills. The later five-year exam was not opened by this run. Prior work and published results overlap that calendar, so it is not an untouched holdout. No verified executable fills, quote costs or borrow. |
+| VS-1, abnormal-volume half-hour reversal | Actual historical discovery test: −0.40 bp/day net, t −0.95, 0/5 gates. Closed without retuning. | Reused the tournament's previously viewed 1,411-session SPY/QQQ minute sample (same scored dates); not blind. Compared high- and normal-volume moves with size adjustment, not one-to-one matched trades. Next-minute-or-later modeled entry and 1 bp/side are assumptions, not executed fills. Separate source/result receipts inspected; no independent market replay. |
+
+VM1, tournament and VS-1 strategy code and result commits remained local to the testing session in the reviewed receipts. Only this documentation records their outcomes here. The three outcomes stay closed; none changes the 137-lane frozen desk ledger. Source: [private evening score and gate checkpoints](https://docs.google.com/spreadsheets/d/15IGnRLS01Bx0kWC3dUf9Vayjd32f-C5XzyObQWIwctM/edit?gid=1682202669#gid=1682202669&range=A77:F94).
+
+### Input and control checks: fixtures only, not market evidence
+
+- **Prospective listed-stock opening gate:** independent synthetic checks passed V1 45/45, V2 86/86 plus its separate 32-fault receipt replay, V3 120/120 and V4 185/185. These are successive versions, not additive samples. The final design includes prior early-close sessions in its lookback; it was not adopted for a live run. No historical listed-and-tradable universe ready to use, authoritative pre-open lock/calendar clock, trusted raw feed/capture lineage, or split/share-type handling proved. Lane not activated; no score.
+- **SW-1 fixed-stock input witness:** independently passed 45/45 original synthetic validator tests, including 38 bad captures, and 41/41 later harness tests, including all 32 terminal cases. The default dry run made zero requests and read no credentials or wrote files; fixture terminal faults stop without retry or fallback. Calendar checks pin 45 name-dates and 15,930 expected minute labels, not observed bars. Five dates are in 2021; four full sessions and one early close. No actual data witness, verified feed, exact raw basis, real pagination, completeness, custody or edge.
+- **Raw data clearance remains blocked.** The old ten-stock 2024–26 cached files did not survive; only their historical inventory and loader lineage were recovered. No verified compatible substitute or current account-specific terms clearing raw retention, approved durable copies, or third-party cloud processing. No raw market request, storage or transfer for SW-1. A non-reconstructible receipt-only check would have to be approved separately and cannot restore exact bytes or pass the frozen raw witness. Both frozen SPY/QQQ observers still not run; no routing, hold, schedule or spend change.
