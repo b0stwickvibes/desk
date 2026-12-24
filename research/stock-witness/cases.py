@@ -41,7 +41,6 @@ def oversize(pg): a, b = find(pg, D[0], 3), find(pg, D[0], 4); a[2]["bars"].upda
 def edit(i, **k): return lambda m, b: m["pages"][i].update(k)
 def url(a, z): return lambda m, b: m["pages"][0].update(url=m["pages"][0]["url"].replace(a, z))
 def byte(m, b): n = m["pages"][0]["body_file"]; b[n] = b[n].replace(b'"v":1000', b'"v":1001', 1)
-def fail(status, n=1): return lambda m, b: m["failed_attempts"].extend(dict(date=D[0], page=1, status=status, request_id=f"SYNTHETIC-F{i}", at_utc="2030-01-15T14:59:00+00:00") for i in range(n))
 def swap(m, b): p = m["pages"]; x, y = p[1], p[2]; [x.__setitem__(k, v) or y.__setitem__(k, u) for k, u, v in [(k, x[k], y[k]) for k in ("body_file", "body_bytes", "body_sha256")]]
 
 INCOMPLETE = {
@@ -58,8 +57,8 @@ PROVENANCE = {
     "adjusted prices requested": (url("adjustment=raw", "adjustment=all"), "differs from the plan"), "a name dropped from the request": (url("%2CUNP", ""), "differs from the plan"),
     "page fetched with the wrong token": (lambda m, b: m["pages"][2].update(url=m["pages"][1]["url"]), "previous page's token"), "two pages swapped": (swap, "previous page's token|more pages|name-dates|out-of-order|pages continue|outside"),
     "request id repeated": (edit(1, request_id="SYNTHETIC-0000"), "request ids"), "request id missing": (edit(1, request_id=""), "request ids"), "times run backward": (edit(1, started_utc="2030-01-15T14:00:00+00:00"), "run backward"),
-    "ran over 10 minutes": (edit(-1, completed_utc="2030-01-15T15:10:01+00:00"), "time limit"), "carried on after 403": (fail(403), "must stop"), "four retries on one page": (fail(429, 4), "too many retries"),
-    "over 30 requests": (fail(429, 13), "request limit"), "different plan": (lambda m, b: m.update(plan_sha256="0" * 64), "different plan"), "key header saved": (lambda m, b: m["pages"][0].update(request_id="APCA-API-KEY-ID"), "credential"),
+    "ran over 10 minutes": (edit(-1, completed_utc="2030-01-15T15:10:01+00:00"), "time limit"), "a retry recorded": (lambda m, b: m.update(failed_attempts=[{"status": 429}]), "manifest fields"),
+    "over 30 requests": (lambda m, b: m.update(pages=m["pages"] * 2), "request limit"), "different plan": (lambda m, b: m.update(plan_sha256="0" * 64), "different plan"), "key header saved": (lambda m, b: m["pages"][0].update(request_id="APCA-API-KEY-ID"), "credential"),
     "extra file in the folder": (lambda m, b: b.update({"notes.txt": b"x"}), "files on disk")}
 
 def capture(folder, name=None):

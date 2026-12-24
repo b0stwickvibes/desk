@@ -14,8 +14,7 @@ DATES = {"2021-07-19": 390, "2021-07-20": 390, "2021-11-05": 390, "2021-11-08": 
 KEY_MINUTES = ("09:30", "09:59", "10:01", "11:00")       # what the later question reads; no name may lack one
 SPLIT = ("NVDA", "2021-07-19", "2021-07-20", 4)          # 4-for-1, first split-basis session is the second date
 URL = "https://data.alpaca.markets/v2/stocks/bars"
-LIMIT, MAX_ATTEMPTS, MAX_FAILS_PER_PAGE, MAX_MINUTES = 1000, 30, 3, 10
-RETRY = {429, 500, 502, 503, 504}
+LIMIT, MAX_REQUESTS, MAX_MINUTES = 1000, 30, 10         # no retries: any answer other than a clean 200 ends the run
 
 def minutes(day):
     d = date.fromisoformat(day); a = datetime(d.year, d.month, d.day, 9, 30, tzinfo=ET).astimezone(UTC)
@@ -28,7 +27,7 @@ def params(day, token=None):
 
 def plan():
     return dict(study="SW-1", sectors=SECTORS, dates=DATES, key_minutes=list(KEY_MINUTES), split=list(SPLIT), first_requests=[f"{URL}?{urlencode(params(d))}" for d in DATES],
-                max_attempts=MAX_ATTEMPTS, max_failures_per_page=MAX_FAILS_PER_PAGE, max_minutes=MAX_MINUTES, retry_statuses=sorted(RETRY),
+                max_requests=MAX_REQUESTS, max_minutes=MAX_MINUTES, retries=0,
                 cells=len(SYMBOLS) * len(DATES), full_bars=len(SYMBOLS) * sum(DATES.values()))
 
 def plan_sha(): return hashlib.sha256(json.dumps(plan(), sort_keys=True).encode()).hexdigest()
@@ -49,9 +48,8 @@ def when(t, what):
     except (TypeError, ValueError): raise Reject(f"{what}: unreadable time")
     need(d.utcoffset() == timedelta(0), f"{what}: time is not explicit UTC"); return d
 
-TOP = {"schema", "study", "plan_sha256", "synthetic", "pages", "failed_attempts"}
+TOP = {"schema", "study", "plan_sha256", "synthetic", "pages"}
 PAGE = {"date", "page", "url", "status", "request_id", "started_utc", "completed_utc", "body_file", "body_bytes", "body_sha256"}
-FAILED = {"date", "page", "status", "request_id", "at_utc"}
 SECRET = re.compile(rb"APCA|authorization|secret|\b[PAC]K[A-Z0-9]{16,}\b", re.I)
 
 def check_bar(b, what):
@@ -67,12 +65,11 @@ def load(folder, manifest_sha):
     need(hashlib.sha256(raw).hexdigest() == manifest_sha, "manifest differs from the hash recorded at capture")
     need(not SECRET.search(raw), "manifest contains something that looks like a credential")
     m = strict_json(raw, "manifest")
-    need(isinstance(m, dict) and set(m) == TOP and m["schema"] == 1 and m["study"] == "SW-1" and type(m["synthetic"]) is bool, "manifest fields")
+    need(isinstance(m, dict) and set(m) == TOP and m["schema"] == 2 and m["study"] == "SW-1" and type(m["synthetic"]) is bool, "manifest fields")
     need(m["plan_sha256"] == plan_sha(), "capture was made under a different plan")
-    pages, fails = m["pages"], m["failed_attempts"]
-    need(isinstance(pages, list) and isinstance(fails, list) and all(isinstance(p, dict) and set(p) == PAGE for p in pages) and all(isinstance(f, dict) and set(f) == FAILED for f in fails), "page record fields")
-    need(len(pages) + len(fails) <= MAX_ATTEMPTS, "over the request limit")
-    need(all(f["status"] in RETRY for f in fails), "continued after a status that must stop the run")
+    pages = m["pages"]
+    need(isinstance(pages, list) and pages and all(isinstance(p, dict) and set(p) == PAGE for p in pages), "page record fields")
+    need(len(pages) <= MAX_REQUESTS, "over the request limit")
     ids = [p["request_id"] for p in pages]
     need(all(isinstance(i, str) and i for i in ids) and len(set(ids)) == len(ids), "request ids missing or repeated")
     need({p.name for p in folder.iterdir()} == {"manifest.json"} | {p["body_file"] for p in pages} and len({p["body_file"] for p in pages}) == len(pages), "files on disk differ from the manifest")
@@ -85,7 +82,6 @@ def load(folder, manifest_sha):
             what = f"{day} page {p['page']}"
             need(p["status"] == 200, f"{what}: status {p['status']}")
             need(p["url"] == f"{URL}?{urlencode(params(day, token))}", f"{what}: request differs from the plan or the previous page's token")
-            need(sum((f["date"], f["page"]) == (day, p["page"]) for f in fails) <= MAX_FAILS_PER_PAGE, f"{what}: too many retries")
             a, b = when(p["started_utc"], what), when(p["completed_utc"], what)
             need(a <= b and (clock is None or a >= clock), f"{what}: times overlap or run backward"); clock = b
             need(b - when(pages[0]["started_utc"], what) <= timedelta(minutes=MAX_MINUTES), f"{what}: over the time limit")
@@ -105,7 +101,6 @@ def load(folder, manifest_sha):
             token = r["next_page_token"]
             need(token is None or (isinstance(token, str) and token), f"{what}: bad next_page_token")
             need((token is None) == (p is mine[-1]), f"{what}: " + ("more pages exist but were not saved" if token else "pages continue after the end"))
-    for f in fails: when(f["at_utc"], "failed attempt")
     return m, data
 
 def cells(data):
@@ -149,7 +144,7 @@ if __name__ == "__main__":
         p = plan(); print("DRY RUN: nothing is sent. Later pages repeat the request with page_token added.\nplan sha256", plan_sha())
         for d, u in zip(DATES, p["first_requests"]):
             print(f"\n{d} {date.fromisoformat(d):%A}, {DATES[d]} minutes x {len(SYMBOLS)} names = {DATES[d] * len(SYMBOLS)} bars, {-(-DATES[d] * len(SYMBOLS) // LIMIT)} pages\n  GET {u}")
-        print(f"\n{p['cells']} name-dates, {p['full_bars']} bars if complete, {sum(-(-n * len(SYMBOLS) // LIMIT) for n in DATES.values())} pages expected, hard stop at {MAX_ATTEMPTS} requests")
+        print(f"\n{p['cells']} name-dates, {p['full_bars']} bars if complete, {sum(-(-n * len(SYMBOLS) // LIMIT) for n in DATES.values())} pages expected, hard stop at {MAX_REQUESTS} requests or {MAX_MINUTES} minutes, no retries")
     elif len(sys.argv) == 5 and sys.argv[1] == "check":
         r = validate(*sys.argv[2:]); print(r["verdict"], r["why"] or "", "(SYNTHETIC)" if r["synthetic"] else ""); sys.exit(r["verdict"] != "PASS")
     else: sys.exit(__doc__)

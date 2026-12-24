@@ -21,9 +21,6 @@ def test_small_single_gaps_are_listed_not_filled(tmp_path):
     pg = synth.pages(synth.rows()); cases.drop(pg, "2021-11-08", "CAT", [100, 120, 140]); r = w.validate(*synth.save(tmp_path / "x", *synth.build(pg)))
     c = next(c for c in r["cells"] if c["symbol"] == "CAT" and c["date"] == "2021-11-08"); assert r["verdict"] == "PASS" and (c["state"], c["have"], len(c["missing"])) == ("GAPS LISTED", 387, 3)
 
-def test_allowed_retries_are_recorded_and_accepted(tmp_path):
-    m, b = synth.build(synth.pages(synth.rows())); cases.fail(429, 3)(m, b); assert w.validate(*synth.save(tmp_path / "x", m, b))["verdict"] == "PASS"
-
 def test_second_copy_and_recorded_hash(tmp_path):
     a, h, b = cases.capture(tmp_path / "x")
     assert "second copy" in w.validate(a, h)["why"] and "second copy" in w.validate(a, h, a)["why"]
@@ -38,6 +35,6 @@ def test_plan_dates_clocks_and_saved_plan():
     assert json.loads((Path(w.__file__).parent / "plan.json").read_text()) == json.loads(json.dumps(w.plan())) and len(w.SYMBOLS) == 9
 
 def test_no_networking_code():
-    for f in ("witness.py", "synth.py", "cases.py"):
+    for f in ("witness.py", "synth.py", "cases.py", "harness.py", "fixtures.py"):
         t = ast.parse((Path(w.__file__).parent / f).read_text()); mods = {a.name for n in ast.walk(t) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(t) if isinstance(n, ast.ImportFrom)}
         assert not {x for x in mods if x.split(".")[0] in ("requests", "socket", "http", "alpaca", "urllib3", "subprocess", "os") or x == "urllib.request"}

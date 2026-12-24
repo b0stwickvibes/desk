@@ -1,5 +1,8 @@
 # SW-1: named-stock input witness. DRY RUN ONLY, no real response has been requested
 
+GATE: NOT PASSED. Open: exchange calendar, split and raw basis, right to store and process raw bars, approved destination
+for two copies. The validator's PASS on invented data does not close any of them. See HARNESS.md.
+
 An input check: can we fetch, prove and keep complete minute bars for nine named stocks on five fixed dates?
 It is not a strategy score, a whole-market census, sector history or live timing.
 
@@ -30,11 +33,12 @@ Enough because it hits the input failures most likely to spoil a study (pages, c
 |---|---|---|
 | Historical SIP minute bars free, about 2016 on, older than 15 min | repo `CLAUDE.md` and `research/published-rules/00-INDEX.md` | Loaded for SPY and QQQ here on 2026-12-23. These nine names: unverified |
 | 10,000 bars a page at most | installed alpaca-py 0.43.4, `common/constants.py` | plan uses 1,000 to exercise paging |
-| 200 requests a minute on the free plan | my memory | not checked against the provider's page; plan needs 18, stops at 30 |
+| 200 requests a minute on the free plan | my memory | not checked against the provider's page; plan needs 18, stops at 30, no retries |
 | Terms for storing the data | none read | unverified; keep private, do not redistribute |
 
 alpaca-py joins pages, discards per-page details and treats `limit` as a cap on the whole result. A real run must save raw
-HTTP bodies itself. That downloader is not written.
+HTTP bodies itself. harness.py does that against invented
+responses only; it has no real transport.
 
 ## Provenance saved per page
 Exact address (including page token), status, provider request id, UTC start and finish, byte count, SHA-256 and the exact
@@ -47,11 +51,11 @@ The manifest's own hash is recorded separately at capture. This detects changes;
 - FAIL: anything else. One FAIL rejects the capture. Gaps are listed and never filled; a bar can be absent because nobody traded.
 
 ## Stop rules for a real run
-One attempt. Stop at 30 requests, 10 minutes, or 4 failures on a page. Retry only 429, 500, 502, 503, 504. Any other status
-(401 and 403 included) stops the run. No second feed, date, name or later top-up. A failed capture is kept and reported.
+One attempt, no retries. Stop at 30 requests, 10 minutes, or the first answer that is not a clean 200 (401, 403 and 429
+included). This replaces the retries allowed in the first version, so the plan hash changed; the five starts did not. No second feed, date, name or later top-up. A failed capture is kept and reported.
 
 ## Storage and retention
 About 2 MB (estimate). Two copies outside this temporary container, both read back and byte-identical, before it counts as
-saved. Keep both, with the manifest hash, for as long as any result cites them and at least two years after. Location is Devin's call.
+saved. No destination is approved: not this session, the Git repo or the work-shared Drive. If one is approved, keep both, with the manifest hash, for as long as any result cites them and at least two years after.
 
 The limits above are judgment calls, fixed before any real response.

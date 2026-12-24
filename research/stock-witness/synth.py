@@ -37,7 +37,7 @@ def build(pg):
         recs.append(dict(date=day, page=n, url=f"{w.URL}?{urlencode(w.params(day, token))}", status=200, request_id=f"SYNTHETIC-{i:04}", started_utc=t.isoformat(),
                          completed_utc=(t + timedelta(seconds=1)).isoformat(), body_file=name, body_bytes=len(body), body_sha256=hashlib.sha256(body).hexdigest()))
         t += timedelta(seconds=2); token = resp.get("next_page_token") if isinstance(resp, dict) else None
-    return dict(schema=1, study="SW-1", plan_sha256=w.plan_sha(), synthetic=True, pages=recs, failed_attempts=[]), bodies
+    return dict(schema=2, study="SW-1", plan_sha256=w.plan_sha(), synthetic=True, pages=recs), bodies
 
 def save(folder, manifest, bodies):
     folder = Path(folder); a, b = folder / "a", folder / "b"; a.mkdir(parents=True)
