@@ -1,5 +1,6 @@
 """Invented files, headers and bars only."""
 from datetime import date, datetime, timedelta, timezone
+import hashlib, json
 import pytest, gate
 from gate import Reject
 
@@ -13,60 +14,145 @@ def nas(foot="0115203008:01", rows=("AAA|Aaa Inc. - Common Stock|Q|N|N|100|N|N",
 def oth(foot="0115203008:01", rows=("BBB|Bbb Co. Common Stock|N|BBB|N|100|N|BBB",)):
     return "\r\n".join(["|".join(gate.SPEC[O]["cols"]), *rows, f"File Creation Time: {foot}||||||", ""]).encode()
 
-def rec(name, **k):
-    h = {"Date": "Tue, 15 Jan 2030 13:10:00 GMT", "Last-Modified": "Tue, 15 Jan 2030 13:01:20 GMT"}
-    h.update(k.pop("headers", {})); h = {a: b for a, b in h.items() if b is not None}
-    r = dict(status=200, requested_url=gate.BASE + name, final_url=gate.BASE + name, headers=h,
-             retrieved_utc=datetime(2030, 1, 15, 13, 10, 5, tzinfo=U)); r.update(k); return r
+SHIPPED = dict(gate.CLOCK_AUTHORITIES)
+ENTRY = dict(publisher="Invented Exchange", document_url="https://example.invalid/clock", document_sha256="ab" * 32,
+             statement="Invented: footer times are New York time.", zone="America/New_York", files={N, O},
+             effective_from=date(2030, 1, 1), reviewed_by="test")
+SYNTH = {"synthetic-et": ENTRY}
 
-def run(n=None, o=None, rn=None, ro=None, session=T):
-    return gate.directory({N: n or nas(), O: o or oth()}, {N: rn or rec(N), O: ro or rec(O)}, session, FULL, min_rows=1)
+@pytest.fixture(autouse=True)
+def invented_clock(monkeypatch):
+    monkeypatch.setattr(gate, "CLOCK_AUTHORITIES", dict(SYNTH))
+
+def rec(name, body, headers=None, **k):
+    h = {"Date": "Tue, 15 Jan 2030 14:05:02 GMT", "Last-Modified": "Tue, 15 Jan 2030 13:01:20 GMT", "Content-Length": str(len(body))}
+    h.update(headers or {}); h = {a: b for a, b in h.items() if b is not None}
+    return {**dict(schema=1, file=name, requested_url=gate.BASE + name, final_url=gate.BASE + name, status=200, headers=h,
+                   started_utc="2030-01-15T14:05:00+00:00", completed_utc="2030-01-15T14:05:03+00:00",
+                   body_sha256=hashlib.sha256(body).hexdigest(), body_bytes=len(body), clock_authority="synthetic-et"), **k}
+
+def run(n=None, o=None, kn=None, ko=None, session=T, change=None, after_seal=None):
+    """Build a day, optionally damage it before or after the receipts are sealed, then run the gate."""
+    f = {N: n or nas(), O: o or oth()}
+    r = {N: rec(N, f[N], **(kn or {})), O: rec(O, f[O], **(ko or {}))}
+    if change: change(f, r)
+    sealed = gate.seal(r)
+    if after_seal: after_seal(f, r)
+    return gate.directory(f, r, sealed, session, FULL, min_rows=1)
+
+def at(start, end, day="15"):
+    """Both times and a matching server Date, so only the window can object."""
+    return dict(started_utc=f"2030-01-{day}T{start}+00:00", completed_utc=f"2030-01-{day}T{end}+00:00",
+                headers={"Date": f"{'Mon' if day == '14' else 'Tue'}, {day} Jan 2030 {end[:8]} GMT"})
+
+def flip(f, r): f[N] = f[N].replace(b"Aaa", b"Aab")
+def newline(f, r): f[N] = f[N].replace(b"\r\n", b"\n")
+def swap(f, r): r[N], r[O] = r[O], r[N]
+def swap_relabeled(f, r):
+    swap(f, r)
+    for n in (N, O): r[n].update(file=n, requested_url=gate.BASE + n, final_url=gate.BASE + n)
+def one_for_both(f, r): r[O] = r[N]
+def swap_bodies(f, r): f[N], f[O] = f[O], f[N]
+def setk(**k):
+    def g(f, r): r[N].update(k)
+    return g
+def popk(key):
+    def g(f, r): r[N].pop(key)
+    return g
+def reseal_all(f, r): flip(f, r); r[N].update(body_sha256=hashlib.sha256(f[N]).hexdigest())
+
+# name -> (group, keyword arguments for run, expected reason)
+DAYS = {
+    "one letter changed after capture": ("bytes", dict(after_seal=flip), "bytes do not match"),
+    "same, before the seal": ("bytes", dict(change=flip), "bytes do not match"),
+    "line endings rewritten": ("bytes", dict(after_seal=newline), "byte count"),
+    "file cut short": ("bytes", dict(after_seal=lambda f, r: f.update({N: f[N][:-5]})), "byte count"),
+    "bytes and receipt hash both rewritten": ("bytes", dict(after_seal=reseal_all), "recorded seal"),
+    "receipt time edited after the seal": ("bytes", dict(after_seal=setk(completed_utc="2030-01-15T14:05:01+00:00")), "recorded seal"),
+    "Content-Length disagrees": ("bytes", dict(kn=dict(headers={"Content-Length": "1"})), "Content-Length"),
+    "compressed response": ("bytes", dict(kn=dict(headers={"Content-Encoding": "gzip"})), "encoded body"),
+    "receipts swapped": ("swap", dict(change=swap), "receipt is for"),
+    "receipts swapped and relabeled": ("swap", dict(change=swap_relabeled), "byte count|do not match"),
+    "one receipt used for both files": ("swap", dict(change=one_for_both), "receipt is for"),
+    "file contents swapped": ("swap", dict(change=swap_bodies), "byte count|do not match"),
+    "receipt missing": ("swap", dict(change=lambda f, r: r.pop(O)), "no receipt for both"),
+    "receipt field missing": ("swap", dict(change=popk("body_sha256")), "wrong fields"),
+    "no clock authority": ("clock", dict(kn=dict(clock_authority=None)), "no clock authority"),
+    "blank clock authority": ("clock", dict(kn=dict(clock_authority="")), "no clock authority"),
+    "unknown clock authority": ("clock", dict(kn=dict(clock_authority="nasdaq-et")), "not on the reviewed list"),
+    "zone name given as authority": ("clock", dict(kn=dict(clock_authority="America/New_York")), "not on the reviewed list"),
+    "Last-Modified aligns, no authority": ("clock", dict(kn=dict(clock_authority=None), ko=dict(clock_authority=None)), "no clock authority"),
+    "Last-Modified contradicts the clock": ("clock", dict(kn=dict(headers={"Last-Modified": "Tue, 15 Jan 2030 08:01:20 GMT"})), "contradicts"),
+    "started 08:59:59.999999": ("window", dict(kn=at("13:59:59.999999", "14:00:02")), "outside the 09:00"),
+    "completed 09:15:00": ("window", dict(kn=at("14:14:58", "14:15:00")), "outside the 09:00"),
+    "after the open": ("window", dict(kn=at("14:31:00", "14:31:02")), "outside the 09:00"),
+    "previous day, right clock time": ("window", dict(kn=at("14:05:00", "14:05:03", "14")), "outside the 09:00"),
+    "completed before it started": ("window", dict(kn=at("14:05:03", "14:05:00")), "before it started"),
+    "time without a zone": ("window", dict(kn=dict(started_utc="2030-01-15T14:05:00")), "not explicit UTC"),
+    "New York time in the UTC field": ("window", dict(kn=dict(started_utc="2030-01-15T09:05:00+00:00")), "outside the 09:00"),
+    "server Date missing": ("window", dict(kn=dict(headers={"Date": None})), "no usable Date"),
+    "server Date 3 minutes off": ("window", dict(kn=dict(headers={"Date": "Tue, 15 Jan 2030 14:08:10 GMT"})), "disagree"),
+    "cached copy": ("other", dict(kn=dict(headers={"Age": "30"})), "cache"),
+    "status 304": ("other", dict(kn=dict(status=304)), "status"),
+    "redirected": ("other", dict(kn=dict(final_url="https://example.com/x")), "redirect"),
+    "yesterday's footer": ("other", dict(n=nas("0114203008:01"), kn=dict(headers={"Last-Modified": None})), "footer date"),
+    "footer after retrieval": ("other", dict(n=nas("0115203009:06"), kn=dict(headers={"Last-Modified": None})), "after retrieval"),
+    "footers 71 minutes apart": ("other", dict(n=nas("0115203006:50"), kn=dict(headers={"Last-Modified": None})), "60 minutes"),
+    "not a listed session": ("other", dict(session=date(2030, 1, 16)), "full session"),
+}
+
+@pytest.mark.parametrize("name", DAYS)
+def test_bad_day_is_rejected(name):
+    _, k, why = DAYS[name]
+    with pytest.raises(Reject, match=why): run(**k)
 
 def test_good_day():
-    assert [r["state"] for r in run()] == ["INCLUDED", "INCLUDED"]
+    d = run()
+    assert [r["state"] for r in d["rows"]] == ["INCLUDED", "INCLUDED"] and set(d["last_modified"].values()) == {"agrees"}
 
-def test_summer_offset():
-    h = {"Date": "Tue, 16 Jul 2030 12:10:00 GMT", "Last-Modified": "Tue, 16 Jul 2030 12:01:20 GMT"}
-    k = dict(headers=h, retrieved_utc=datetime(2030, 7, 16, 12, 10, 5, tzinfo=U)); f = "0716203008:01"
-    assert len(run(nas(f), oth(f), rec(N, **k), rec(O, **k), date(2030, 7, 16))) == 2
+def test_last_modified_is_optional_and_only_a_note():
+    d = run(kn=dict(headers={"Last-Modified": None}), ko=dict(headers={"Last-Modified": "garbage"}))
+    assert d["last_modified"] == {N: "absent", O: "unreadable"}
+
+def test_window_edges_accepted():
+    assert run(kn=at("14:00:00", "14:00:01"), ko=at("14:14:58", "14:14:59.999999"))
+
+def test_summer_window():
+    k = dict(started_utc="2030-07-16T13:05:00+00:00", completed_utc="2030-07-16T13:05:03+00:00",
+             headers={"Date": "Tue, 16 Jul 2030 13:05:02 GMT", "Last-Modified": "Tue, 16 Jul 2030 12:01:20 GMT"})
+    f = "0716203008:01"
+    assert run(nas(f), oth(f), k, k, date(2030, 7, 16))
+    with pytest.raises(Reject, match="outside the 09:00"):
+        run(nas(f), oth(f), {**k, "started_utc": "2030-07-16T14:05:00+00:00", "completed_utc": "2030-07-16T14:05:03+00:00"}, k, date(2030, 7, 16))
+
+def test_shipped_code_has_no_clock_authority(monkeypatch):
+    assert SHIPPED == {}
+    monkeypatch.setattr(gate, "CLOCK_AUTHORITIES", SHIPPED)
+    with pytest.raises(Reject, match="not on the reviewed list"): run()
 
 @pytest.mark.parametrize("k,why", [
-    (dict(headers={"Last-Modified": None}), "clock unverified"),
-    (dict(headers={"Last-Modified": "garbage"}), "clock unverified"),
-    (dict(headers={"Last-Modified": "Tue, 15 Jan 2030 08:01:20 GMT"}), "not New York"),      # footer was GMT
-    (dict(headers={"Last-Modified": "Tue, 15 Jan 2030 14:01:20 GMT"}), "not New York"),      # footer was Central
-    (dict(headers={"Last-Modified": "Tue, 15 Jan 2030 13:07:00 GMT"}), "not New York"),      # 6 minutes off
-    (dict(headers={"Age": "30"}), "cache"),
-    (dict(headers={"Date": "Tue, 15 Jan 2030 13:20:00 GMT"}), "disagree"),
-    (dict(status=304), "status"),
-    (dict(final_url="https://example.com/x"), "redirect"),
-    (dict(retrieved_utc=datetime(2030, 1, 15, 14, 30, tzinfo=U), headers={"Date": "Tue, 15 Jan 2030 14:30:00 GMT"}), "09:30"),
-])
-def test_bad_receipt(k, why):
-    with pytest.raises(Reject, match=why): run(rn=rec(N, **k))
+    (dict(statement=""), "incomplete"), (dict(document_sha256="todo"), "incomplete"), (dict(reviewed_by=None), "incomplete"),
+    (dict(files={O}), "does not cover"), (dict(effective_from=date(2030, 1, 16)), "does not cover"), (dict(zone="Mars/Base"), "unknown zone")])
+def test_weak_authority_entry(monkeypatch, k, why):
+    monkeypatch.setattr(gate, "CLOCK_AUTHORITIES", {"synthetic-et": {**ENTRY, **k}})
+    with pytest.raises(Reject, match=why): run()
 
-def test_last_second_before_open_is_ok():
-    k = dict(retrieved_utc=datetime(2030, 1, 15, 14, 29, 59, tzinfo=U), headers={"Date": "Tue, 15 Jan 2030 14:29:58 GMT"})
-    assert run(rn=rec(N, **k))
+def test_documented_zone_is_used_not_assumed(monkeypatch):
+    monkeypatch.setattr(gate, "CLOCK_AUTHORITIES", {"synthetic-et": {**ENTRY, "zone": "UTC"}})
+    with pytest.raises(Reject, match="contradicts"): run()                  # 08:01 UTC against Last-Modified 13:01 GMT
+    assert run(kn=dict(headers={"Last-Modified": None}), ko=dict(headers={"Last-Modified": None}))
 
-def test_no_receipt():
-    with pytest.raises(Reject, match="no HTTP receipt"):
-        gate.directory({N: nas(), O: oth()}, {}, T, FULL, min_rows=1)
+@pytest.mark.parametrize("stamp", [datetime(2030, 3, 10, 2, 30), datetime(2030, 11, 3, 1, 30)])
+def test_skipped_or_ambiguous_footer_hour(stamp):
+    with pytest.raises(Reject, match="skipped or ambiguous"): gate.footer_time(N, stamp, "synthetic-et", stamp.date())
 
-def test_yesterdays_file():
-    k = dict(headers={"Last-Modified": "Mon, 14 Jan 2030 13:01:20 GMT"})
-    with pytest.raises(Reject, match="footer date"): run(nas("0114203008:01"), rn=rec(N, **k))
+def test_bytes_are_checked_before_parsing(monkeypatch):
+    monkeypatch.setattr(gate, "parse", lambda *a: pytest.fail("parsed unbound bytes"))
+    with pytest.raises(Reject, match="do not match"): run(change=flip)
 
-def test_footer_after_retrieval():
-    k = dict(headers={"Last-Modified": "Tue, 15 Jan 2030 13:14:00 GMT"})
-    with pytest.raises(Reject, match="after retrieval"): run(nas("0115203008:14"), rn=rec(N, **k))
-
-def test_files_far_apart():
-    k = dict(headers={"Last-Modified": "Tue, 15 Jan 2030 11:50:00 GMT"})
-    with pytest.raises(Reject, match="60 minutes"): run(nas("0115203006:50"), rn=rec(N, **k))
-
-def test_not_a_session():
-    with pytest.raises(Reject, match="full session"): run(session=date(2030, 1, 16))
+def test_receipts_survive_a_save_and_reload():
+    f = {N: nas(), O: oth()}; r = {n: rec(n, f[n]) for n in f}
+    assert gate.directory(f, json.loads(json.dumps(r, indent=2)), gate.seal(r), T, FULL, min_rows=1)
 
 G = "AAA|Aaa Inc. - Common Stock|Q|N|N|100|N|N"
 @pytest.mark.parametrize("body,why", [

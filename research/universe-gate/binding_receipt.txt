@@ -1,0 +1,51 @@
+shipped clock authorities: {}
+valid synthetic day, shipped code: REJECTED - nasdaqlisted.txt: clock authority 'synthetic-et' is not on the reviewed list
+valid synthetic day, invented authority: ACCEPTED, 2 rows, Last-Modified {'nasdaqlisted.txt': 'agrees', 'otherlisted.txt': 'agrees'}
+
+[bytes]
+  one letter changed after capture       REJECTED - nasdaqlisted.txt: bytes do not match the receipt hash
+  same, before the seal                  REJECTED - nasdaqlisted.txt: bytes do not match the receipt hash
+  line endings rewritten                 REJECTED - nasdaqlisted.txt: byte count differs from the receipt
+  file cut short                         REJECTED - nasdaqlisted.txt: byte count differs from the receipt
+  bytes and receipt hash both rewritten  REJECTED - receipts differ from the recorded seal
+  receipt time edited after the seal     REJECTED - receipts differ from the recorded seal
+  Content-Length disagrees               REJECTED - nasdaqlisted.txt: Content-Length differs from the saved bytes
+  compressed response                    REJECTED - nasdaqlisted.txt: encoded body, saved bytes are not the text
+
+[swap]
+  receipts swapped                       REJECTED - nasdaqlisted.txt: receipt is for 'otherlisted.txt'
+  receipts swapped and relabeled         REJECTED - nasdaqlisted.txt: byte count differs from the receipt
+  one receipt used for both files        REJECTED - otherlisted.txt: receipt is for 'nasdaqlisted.txt'
+  file contents swapped                  REJECTED - nasdaqlisted.txt: byte count differs from the receipt
+  receipt missing                        REJECTED - no receipt for both files
+  receipt field missing                  REJECTED - nasdaqlisted.txt: receipt missing or wrong fields
+
+[clock]
+  no clock authority                     REJECTED - nasdaqlisted.txt: no clock authority, footer zone unknown
+  blank clock authority                  REJECTED - nasdaqlisted.txt: no clock authority, footer zone unknown
+  unknown clock authority                REJECTED - nasdaqlisted.txt: clock authority 'nasdaq-et' is not on the reviewed list
+  zone name given as authority           REJECTED - nasdaqlisted.txt: clock authority 'America/New_York' is not on the reviewed list
+  Last-Modified aligns, no authority     REJECTED - nasdaqlisted.txt: no clock authority, footer zone unknown
+  Last-Modified contradicts the clock    REJECTED - nasdaqlisted.txt: Last-Modified contradicts the documented footer clock
+
+[window]
+  started 08:59:59.999999                REJECTED - nasdaqlisted.txt: outside the 09:00-09:15 ET window
+  completed 09:15:00                     REJECTED - nasdaqlisted.txt: outside the 09:00-09:15 ET window
+  after the open                         REJECTED - nasdaqlisted.txt: outside the 09:00-09:15 ET window
+  previous day, right clock time         REJECTED - nasdaqlisted.txt: outside the 09:00-09:15 ET window
+  completed before it started            REJECTED - nasdaqlisted.txt: completed before it started
+  time without a zone                    REJECTED - nasdaqlisted.txt start: time is not explicit UTC
+  New York time in the UTC field         REJECTED - nasdaqlisted.txt: outside the 09:00-09:15 ET window
+  server Date missing                    REJECTED - nasdaqlisted.txt: no usable Date header
+  server Date 3 minutes off              REJECTED - nasdaqlisted.txt: our clock and the server disagree
+
+[other]
+  cached copy                            REJECTED - nasdaqlisted.txt: served from a cache
+  status 304                             REJECTED - nasdaqlisted.txt: status, address or redirect
+  redirected                             REJECTED - nasdaqlisted.txt: status, address or redirect
+  yesterday's footer                     REJECTED - nasdaqlisted.txt: footer date is not 2030-01-15
+  footer after retrieval                 REJECTED - nasdaqlisted.txt: footer is after retrieval
+  footers 71 minutes apart               REJECTED - file footers over 60 minutes apart
+  not a listed session                   REJECTED - 2030-01-16: not a listed full session
+
+36 bad days, 0 wrongly accepted

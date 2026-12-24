@@ -1,8 +1,9 @@
 """Implements RULES.md. Pure functions: no network, no broker, no clock reads."""
 import hashlib
+import json
 import math
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
@@ -54,38 +55,100 @@ def parse(name, body, min_rows=MIN_ROWS):
     need(len(rows) >= min_rows, f"{name}: only {len(rows)} rows")
     return rows, stamp
 
-def http_time(headers, key, name):
+# Documented footer clocks, by id. EMPTY ON PURPOSE: no provider statement of the footer's zone has been reviewed,
+# so every real file is rejected. An entry needs all of AUTHORITY_KEYS. Alignment with a header is not a reason to add one.
+CLOCK_AUTHORITIES = {}
+AUTHORITY_KEYS = {"publisher", "document_url", "document_sha256", "statement", "zone", "files", "effective_from", "reviewed_by"}
+OPEN, CLOSE = time(9, 0), time(9, 15)          # acquisition window, New York: start >= OPEN, complete < CLOSE
+RECEIPT_KEYS = {"schema", "file", "requested_url", "final_url", "status", "headers", "started_utc", "completed_utc",
+                "body_sha256", "body_bytes", "clock_authority"}
+HEX64 = re.compile(r"[0-9a-f]{64}")
+
+def seal(receipts):
+    """Fingerprint of both receipts. Record it somewhere separate at capture time; without that it proves nothing."""
+    return hashlib.sha256(json.dumps(receipts, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+def utc(text, what):
     try:
-        t = parsedate_to_datetime(headers[key])
+        t = datetime.fromisoformat(text)
+    except (TypeError, ValueError):
+        raise Reject(f"{what}: unreadable time")
+    need(t.utcoffset() == timedelta(0), f"{what}: time is not explicit UTC")
+    return t
+
+def bind(name, body, r):
+    """The receipt must describe exactly these bytes for exactly this file. Runs before anything is parsed."""
+    need(isinstance(r, dict) and set(r) == RECEIPT_KEYS and r["schema"] == 1, f"{name}: receipt missing or wrong fields")
+    need(r["file"] == name, f"{name}: receipt is for {r['file']!r}")
+    need(r["requested_url"] == r["final_url"] == BASE + name and type(r["status"]) is int and r["status"] == 200, f"{name}: status, address or redirect")
+    need(isinstance(body, bytes) and type(r["body_bytes"]) is int and r["body_bytes"] == len(body), f"{name}: byte count differs from the receipt")
+    need(r["body_sha256"] == hashlib.sha256(body).hexdigest(), f"{name}: bytes do not match the receipt hash")
+    h = r["headers"]
+    need(isinstance(h, dict) and all(isinstance(x, str) for kv in h.items() for x in kv), f"{name}: headers malformed")
+    low = {k.lower(): v for k, v in h.items()}
+    need(len(low) == len(h), f"{name}: repeated header")
+    need(low.get("content-encoding", "identity") == "identity", f"{name}: encoded body, saved bytes are not the text")
+    need(low.get("content-length", str(len(body))) == str(len(body)), f"{name}: Content-Length differs from the saved bytes")
+    need(low.get("age", "0") == "0", f"{name}: served from a cache")
+    return low
+
+def window(name, r, headers, session):
+    a, b = utc(r["started_utc"], f"{name} start"), utc(r["completed_utc"], f"{name} completion")
+    need(a <= b, f"{name}: completed before it started")
+    la, lb = a.astimezone(ET), b.astimezone(ET)
+    need(la.date() == lb.date() == session and la.time() >= OPEN and lb.time() < CLOSE, f"{name}: outside the 09:00-09:15 ET window")
+    try:
+        d = parsedate_to_datetime(headers["date"])
     except (KeyError, TypeError, ValueError):
-        raise Reject(f"{name}: no usable {key} header, clock unverified")
-    need(t.tzinfo is not None, f"{name}: {key} has no zone")
+        raise Reject(f"{name}: no usable Date header")
+    need(d.tzinfo is not None and a - timedelta(seconds=120) <= d <= b + timedelta(seconds=120), f"{name}: our clock and the server disagree")
+    return b
+
+def footer_time(name, stamp, authority_id, session):
+    """Footer -> UTC, only through a documented clock. Never inferred."""
+    need(authority_id, f"{name}: no clock authority, footer zone unknown")
+    e = CLOCK_AUTHORITIES.get(authority_id) if isinstance(authority_id, str) else None
+    need(e is not None, f"{name}: clock authority {authority_id!r} is not on the reviewed list")
+    need(set(e) == AUTHORITY_KEYS and all(e.values()) and HEX64.fullmatch(e["document_sha256"]), f"{name}: clock authority entry is incomplete")
+    need(name in e["files"] and e["effective_from"] <= session, f"{name}: clock authority does not cover this file or date")
+    try:
+        z = ZoneInfo(e["zone"])
+    except Exception:
+        raise Reject(f"{name}: clock authority has an unknown zone")
+    t = stamp.replace(tzinfo=z)
+    need(t.astimezone(UTC).astimezone(z).replace(tzinfo=None) == stamp and t.utcoffset() == t.replace(fold=1).utcoffset(), f"{name}: footer time is skipped or ambiguous")
     return t.astimezone(UTC)
 
-def check_receipt(name, stamp, rec, session, full_sessions):
-    """Proves the footer zone and freshness from this response alone. -> footer in UTC"""
-    need(rec, f"{name}: no HTTP receipt, clock unverified")
-    need(session in full_sessions, f"{session}: not a listed full session")
-    need(rec["status"] == 200 and rec["requested_url"] == rec["final_url"] == BASE + name, f"{name}: status, address or redirect")
-    h = {k.lower(): v for k, v in rec["headers"].items()}
-    need(h.get("age", "0") == "0", f"{name}: served from a cache")
-    done = rec["retrieved_utc"]
-    need(done.tzinfo is not None, f"{name}: retrieval time has no zone")
-    need(abs(http_time(h, "date", name) - done) <= timedelta(seconds=120), f"{name}: our clock and the server disagree")
-    made = stamp.replace(tzinfo=ET).astimezone(UTC)
-    need(abs(http_time(h, "last-modified", name) - made) <= timedelta(minutes=5), f"{name}: footer is not New York time per Last-Modified")
-    need(stamp.date() == session, f"{name}: footer date {stamp.date()} is not {session}")
-    need(made <= done, f"{name}: footer is after retrieval")
-    local = done.astimezone(ET)
-    need(local.date() == session and (local.hour, local.minute) < (9, 30), f"{name}: not finished before 09:30 ET")
-    return made
+def corroborate(name, headers, made):
+    """Last-Modified can contradict the documented clock, which rejects. Agreement or absence never grants anything."""
+    if "last-modified" not in headers:
+        return "absent"
+    try:
+        t = parsedate_to_datetime(headers["last-modified"])
+        gap = abs(t - made)
+    except (TypeError, ValueError):
+        return "unreadable"
+    need(gap <= timedelta(minutes=5), f"{name}: Last-Modified contradicts the documented footer clock")
+    return "agrees"
 
-def directory(files, receipts, session, full_sessions, min_rows=MIN_ROWS):
+def directory(files, receipts, sealed, session, full_sessions, min_rows=MIN_ROWS):
+    """files: name -> exact saved bytes. sealed: seal(receipts) recorded separately at capture."""
     need(set(files) == set(SPEC), "both files are required")
-    parsed = {n: parse(n, files[n], min_rows) for n in SPEC}
-    made = [check_receipt(n, parsed[n][1], receipts.get(n), session, full_sessions) for n in SPEC]
-    need(abs(made[0] - made[1]) <= timedelta(minutes=60), "file footers over 60 minutes apart")
-    return classify([r for n in SPEC for r in parsed[n][0]])
+    need(isinstance(receipts, dict) and set(receipts) == set(SPEC), "no receipt for both files")
+    need(seal(receipts) == sealed, "receipts differ from the recorded seal")
+    need(session in full_sessions, f"{session}: not a listed full session")
+    heads = {n: bind(n, files[n], receipts[n]) for n in SPEC}
+    done = {n: window(n, receipts[n], heads[n], session) for n in SPEC}
+    rows, made, notes = [], {}, {}
+    for n in SPEC:
+        part, stamp = parse(n, files[n], min_rows)
+        made[n] = footer_time(n, stamp, receipts[n]["clock_authority"], session)
+        need(made[n].astimezone(ET).date() == session, f"{n}: footer date is not {session}")
+        need(made[n] <= done[n], f"{n}: footer is after retrieval")
+        notes[n] = corroborate(n, heads[n], made[n]); rows += part
+    a, b = made.values()
+    need(abs(a - b) <= timedelta(minutes=60), "file footers over 60 minutes apart")
+    return dict(rows=classify(rows), last_modified=notes)
 
 OTHER = re.compile(r"\b(warrants?|rights?|units?|preferred|preference|notes?|debentures?|bonds?|depositary|receipts?|ads|adr)\b|%", re.I)
 FUND = re.compile(r"\b(funds?|trust|portfolio|etf|etn|index|lp|partners(hip)?)\b|\bl\.p\.", re.I)

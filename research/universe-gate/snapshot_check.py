@@ -10,7 +10,7 @@ for n, b in files.items():
     r, stamp = gate.parse(n, b); rows += r
     print(f"{n}: {len(r)} rows, footer {stamp} (zone unproven), sha256 {hashlib.sha256(b).hexdigest()[:12]}")
 try:
-    gate.directory(files, {}, date(2026, 12, 17), {date(2026, 12, 17)}); print("GATE: ACCEPTED")
+    gate.directory(files, {}, gate.seal({}), date(2026, 12, 17), {date(2026, 12, 17)}); print("GATE: ACCEPTED")
 except gate.Reject as e:
     print("GATE: REJECTED -", e)
 c = gate.classify(rows)

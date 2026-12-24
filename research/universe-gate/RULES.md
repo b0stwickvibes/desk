@@ -7,15 +7,21 @@ Produces no score. Nothing here downloads anything or schedules anything.
 "Common-stock-titled subset of Nasdaq, NYSE and NYSE American listings." NOT all common shares: the files have no
 share-type field. ADRs, ordinary shares, "common shares" titles and every unclear title are outside it, and counted.
 
-## 1. Footer clock
-The footer has no timezone. It is accepted as New York time only if the same HTTP response proves it:
-footer read as New York time is within 5 minutes of that response's Last-Modified (always GMT), for BOTH files.
-No Last-Modified, or any other offset: REJECT. A match proves that day's file only; it is re-proved every day.
+## 1. Saved bytes and receipts
+One receipt per file: file name, address, status, headers, UTC start and completion, byte count, SHA-256 of the exact
+saved bytes, and the clock authority relied on. Name, count and hash are checked before a byte is parsed.
+Both receipts are then covered by one seal, recorded separately at capture. Someone who can rewrite the files, the
+receipts AND the recorded seal can still fool this; it detects changes, it does not prove who made the capture.
 
-## 2. Freshness, wrong dates and fallbacks
-Status 200, exact HTTPS address, no redirect, no Age header above 0; server Date within 120 s of our clock;
-footer date = session date; footer not after retrieval; retrieval finished before 09:30:00 ET; file footers within
-60 minutes of each other; session on the supplied list of full sessions. No earlier copy may stand in.
+## 2. Window, footer clock and freshness
+Acquisition window: started at or after 09:00:00 and completed before 09:15:00 New York time on the session date, for
+both files. The server's Date must fall within 120 s of that span.
+The footer has no timezone. It is read only through an entry in CLOCK_AUTHORITIES: a provider document that states the
+footer's zone, with its address, hash, quoted statement, files, effective date and reviewer. The list ships EMPTY, so
+every real file is rejected. A zone is never inferred. Last-Modified cannot qualify a file: if present it may only
+contradict the documented clock (over 5 minutes apart), which rejects.
+Footer date = session date; footer not after completion; the two footers within 60 minutes; no redirect, cache or
+encoded body; no earlier copy may stand in.
 
 ## 3. Malformed data
 Exact header, exact field count, known codes, unique non-blank symbols, one footer as the last line, at least 3,000
@@ -38,4 +44,4 @@ Pass needs >= 98%, and UNRESOLVED <= 0.5% of the denominator. An empty denominat
 The sip label is the caller's claim until records are bound to a saved response (not built). Bars fetched later show
 what the record holds, not what was visible at 09:35.
 
-The limits (5 min, 120 s, 60 min, 3,000 rows, 98%, 0.5%) are judgment calls, fixed here before any use.
+The limits (09:00-09:15 window, 5 min, 120 s, 60 min, 3,000 rows, 98%, 0.5%) are judgment calls, fixed here before any use.
