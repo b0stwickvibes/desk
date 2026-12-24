@@ -1,0 +1,41 @@
+BEFORE, code at 0af6ab5: a bare set of names, no bars at all
+{'denominator': 2, 'liquid': 2, 'unresolved': [], 'missing': [], 'passed': True}
+
+AFTER: bare set of names
+  REJECTED - coverage needs bar records, not names
+clean control: counted 1/1 passed True
+
+no bars                            counted 1/2 passed False reason: no bars
+missing 09:30                      counted 1/2 passed False reason: missing bar
+missing 09:31                      counted 1/2 passed False reason: missing bar
+missing 09:32                      counted 1/2 passed False reason: missing bar
+missing 09:33                      counted 1/2 passed False reason: missing bar
+missing 09:34                      counted 1/2 passed False reason: missing bar
+exact duplicate 09:32              counted 1/2 passed False reason: duplicate bar
+conflicting duplicate 09:32        counted 1/2 passed False reason: duplicate bar
+five bars, 09:33 twice, no 09:34   counted 1/2 passed False reason: duplicate bar
+extra 09:35 bar                    counted 1/2 passed False reason: wrong timestamp
+09:31 stamped 30 s late            counted 1/2 passed False reason: wrong timestamp
+right-labeled bars                 counted 1/2 passed False reason: wrong timestamp
+previous day                       counted 1/2 passed False reason: wrong timestamp
+New York clock labeled UTC         counted 1/2 passed False reason: wrong timestamp
+timestamp without zone             counted 1/2 passed False reason: timestamp has no zone
+timestamp as text                  counted 1/2 passed False reason: timestamp has no zone
+one IEX bar                        counted 1/2 passed False reason: wrong feed
+feed label missing                 counted 1/2 passed False reason: wrong feed
+extra IEX copy                     counted 1/2 passed False reason: wrong feed
+5-minute bar                       counted 1/2 passed False reason: wrong timeframe
+NaN close                          counted 1/2 passed False reason: missing or non-finite value
+infinite high                      counted 1/2 passed False reason: missing or non-finite value
+NaN volume                         counted 1/2 passed False reason: missing or non-finite value
+price as text                      counted 1/2 passed False reason: missing or non-finite value
+true as volume                     counted 1/2 passed False reason: missing or non-finite value
+open missing                       counted 1/2 passed False reason: missing or non-finite value
+zero volume                        counted 1/2 passed False reason: non-positive price or volume
+zero low                           counted 1/2 passed False reason: non-positive price or volume
+high below close                   counted 1/2 passed False reason: incoherent prices
+high below open                    counted 1/2 passed False reason: incoherent prices
+low above open                     counted 1/2 passed False reason: incoherent prices
+low above close                    counted 1/2 passed False reason: incoherent prices
+
+32 faulty cases, 0 wrongly handled

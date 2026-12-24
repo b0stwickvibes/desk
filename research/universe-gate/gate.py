@@ -1,4 +1,6 @@
 """Implements RULES.md. Pure functions: no network, no broker, no clock reads."""
+import hashlib
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -127,12 +129,59 @@ def screen(names, bars, prior14, session):
         out[r["symbol"]] = "NOT_LIQUID" if not ok else ("LIQUID" if r["state"] == "INCLUDED" else "UNRESOLVED")
     return out
 
-def coverage(screened, opening):
-    """opening: symbols with a 09:30-09:35 bar on session T."""
+STATES = {"LIQUID", "NOT_LIQUID", "UNRESOLVED"}
+
+def freeze(screened):
+    """Fingerprint of every screened name and state. Taken before any session-T bar is read."""
+    need(set(screened.values()) <= STATES, "unknown screen state")
+    return hashlib.sha256("\n".join(f"{s}|{v}" for s, v in sorted(screened.items())).encode()).hexdigest()
+
+def opening_minutes(session):
+    first = datetime(session.year, session.month, session.day, 9, 30, tzinfo=ET).astimezone(UTC)
+    return [first + timedelta(minutes=i) for i in range(5)]
+
+def number(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+def bar_fault(b, want):
+    """Why one record cannot count, or None. Every record supplied for a name must be clean."""
+    if b.get("feed") != "sip": return "wrong feed"
+    if b.get("timeframe") != "1Min": return "wrong timeframe"
+    t = b.get("timestamp")
+    if not isinstance(t, datetime) or t.tzinfo is None: return "timestamp has no zone"
+    if t.astimezone(UTC) not in want: return "wrong timestamp"
+    o, h, l, c, v = (b.get(k) for k in ("open", "high", "low", "close", "volume"))
+    if not all(map(number, (o, h, l, c, v))): return "missing or non-finite value"
+    if l <= 0 or v <= 0: return "non-positive price or volume"
+    if h < max(o, c) or l > min(o, c): return "incoherent prices"
+    return None
+
+def opening_fault(records, session):
+    """Why a name's opening range cannot count, or None for exactly one valid bar at each of 09:30..09:34 ET."""
+    want = opening_minutes(session)
+    if not records: return "no bars"
+    for b in records:
+        why = bar_fault(b, want)
+        if why: return why
+    got = [b["timestamp"].astimezone(UTC) for b in records]
+    if len(set(got)) != len(got): return "duplicate bar"
+    if set(got) != set(want): return "missing bar"
+    return None
+
+def coverage(screened, frozen, records, session):
+    """records: raw 1-minute bar dicts for session T. A name counts only on five valid bars; a set of names is refused.
+    The feed label is the caller's claim: this does not prove where a record came from."""
+    need(freeze(screened) == frozen, "names changed after the freeze")
+    need(isinstance(records, list) and all(isinstance(b, dict) for b in records), "coverage needs bar records, not names")
+    by = {}
+    for b in records:
+        s = b.get("symbol")
+        need(isinstance(s, str) and s in screened, f"{s!r}: bar for a name that was not screened")
+        by.setdefault(s, []).append(b)
     liquid = sorted(s for s, v in screened.items() if v == "LIQUID")
     open_q = sorted(s for s, v in screened.items() if v == "UNRESOLVED")
     den = len(liquid) + len(open_q)
-    missing = [s for s in liquid if s not in opening]
-    got = len(liquid) - len(missing)
-    return dict(denominator=den, liquid=len(liquid), unresolved=open_q, missing=missing,
+    faults = {s: why for s in liquid if (why := opening_fault(by.get(s, []), session))}
+    got = len(liquid) - len(faults)
+    return dict(denominator=den, liquid=len(liquid), counted=got, unresolved=open_q, faults=faults,
                 passed=bool(den and got * 100 >= den * 98 and len(open_q) * 1000 <= den * 5))

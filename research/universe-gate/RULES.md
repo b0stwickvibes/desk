@@ -29,8 +29,13 @@ Exactly the 14 full sessions before T: last close >= $5, mean volume >= 1,000,00
 A bar dated T or later is an error. A name missing any needed bar is UNRESOLVED, never "illiquid".
 
 ## 6. Coverage
-Denominator = LIQUID + UNRESOLVED (title or bars), fixed before any session-T bar is read.
-Numerator = LIQUID names with a 09:30-09:35 bar. Pass needs >= 98%, and UNRESOLVED <= 0.5% of the denominator.
-An empty denominator fails. Bars fetched later show what the record holds, not what was visible at 09:35.
+Denominator = LIQUID + UNRESOLVED (title or bars), fingerprinted by freeze() before any session-T bar is read.
+Numerator = LIQUID names with exactly one valid SIP 1-minute bar at each of 09:30, 09:31, 09:32, 09:33 and 09:34 ET
+(bar start times). Valid: labeled sip and 1Min, zoned timestamp, finite numbers, positive prices and volume,
+low <= open and close <= high. One bad, duplicate, extra or missing record and the name does not count. It stays
+in the denominator with its reason. A minute with no trades has no bar, so it also fails; it is never filled in.
+Pass needs >= 98%, and UNRESOLVED <= 0.5% of the denominator. An empty denominator fails.
+The sip label is the caller's claim until records are bound to a saved response (not built). Bars fetched later show
+what the record holds, not what was visible at 09:35.
 
 The limits (5 min, 120 s, 60 min, 3,000 rows, 98%, 0.5%) are judgment calls, fixed here before any use.

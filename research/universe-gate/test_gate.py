@@ -110,12 +110,102 @@ def test_nan_bar_is_unresolved():
     b = bars(); b[P[3]] = (float("nan"), 1, 1, 1)
     assert gate.screen([nm("X")], {"X": b}, P, T) == {"X": "UNRESOLVED"}
 
+def opening(sym, session=T):
+    return [dict(symbol=sym, feed="sip", timeframe="1Min", timestamp=m, open=20.0, high=20.5, low=19.5, close=20.1, volume=900)
+            for m in gate.opening_minutes(session)]
+
+def cover(screened, recs, session=T): return gate.coverage(screened, gate.freeze(screened), recs, session)
+
 def cov(liq, unr, miss):
     s = {f"L{i}": "LIQUID" for i in range(liq)} | {f"U{i}": "UNRESOLVED" for i in range(unr)}
-    return gate.coverage(s, {f"L{i}" for i in range(miss, liq)})
+    return cover(s, [b for i in range(miss, liq) for b in opening(f"L{i}")])
 
 def test_coverage_edges():
     assert cov(1000, 0, 20)["passed"] and not cov(1000, 0, 21)["passed"]
     assert cov(995, 5, 0)["passed"] and not cov(994, 6, 0)["passed"]
     assert cov(995, 5, 15)["passed"] and not cov(995, 5, 16)["passed"]         # both kinds of gap share one denominator
     assert not cov(0, 0, 0)["passed"] and cov(995, 5, 1)["denominator"] == 1000
+
+def edit(i, **k):
+    def f(r): r[i].update(k)
+    return f
+
+def drop(i, key=None):
+    def f(r): r.pop(i) if key is None else r[i].pop(key)
+    return f
+
+def shift(i, **k):
+    def f(r): r[i]["timestamp"] += timedelta(**k)
+    return f
+
+def bare(r): r[0]["timestamp"] = r[0]["timestamp"].replace(tzinfo=None)
+def right_labeled(r):
+    for b in r: b["timestamp"] += timedelta(minutes=1)
+def et_as_utc(r):
+    for b in r: b["timestamp"] = b["timestamp"].astimezone(gate.ET).replace(tzinfo=U)
+def swapped(r): r[4] = dict(r[3])
+
+BAD = {
+    "no bars": (lambda r: r.clear(), "no bars"),
+    **{f"missing 09:3{i}": (drop(i), "missing bar") for i in range(5)},
+    "exact duplicate 09:32": (lambda r: r.append(dict(r[2])), "duplicate bar"),
+    "conflicting duplicate 09:32": (lambda r: r.append({**r[2], "close": 20.2}), "duplicate bar"),
+    "five bars, 09:33 twice, no 09:34": (swapped, "duplicate bar"),
+    "extra 09:35 bar": (lambda r: r.append({**r[4], "timestamp": r[4]["timestamp"] + timedelta(minutes=1)}), "wrong timestamp"),
+    "09:31 stamped 30 s late": (shift(1, seconds=30), "wrong timestamp"),
+    "right-labeled bars": (right_labeled, "wrong timestamp"),
+    "previous day": (shift(0, days=-1), "wrong timestamp"),
+    "New York clock labeled UTC": (et_as_utc, "wrong timestamp"),
+    "timestamp without zone": (bare, "timestamp has no zone"),
+    "timestamp as text": (edit(0, timestamp="2030-01-15T14:30:00Z"), "timestamp has no zone"),
+    "one IEX bar": (edit(3, feed="iex"), "wrong feed"),
+    "feed label missing": (drop(3, "feed"), "wrong feed"),
+    "extra IEX copy": (lambda r: r.append({**r[0], "feed": "iex"}), "wrong feed"),
+    "5-minute bar": (edit(0, timeframe="5Min"), "wrong timeframe"),
+    "NaN close": (edit(2, close=float("nan")), "missing or non-finite value"),
+    "infinite high": (edit(2, high=float("inf")), "missing or non-finite value"),
+    "NaN volume": (edit(2, volume=float("nan")), "missing or non-finite value"),
+    "price as text": (edit(2, open="20.0"), "missing or non-finite value"),
+    "true as volume": (edit(2, volume=True), "missing or non-finite value"),
+    "open missing": (drop(2, "open"), "missing or non-finite value"),
+    "zero volume": (edit(2, volume=0), "non-positive price or volume"),
+    "zero low": (edit(2, low=0.0), "non-positive price or volume"),
+    "high below close": (edit(2, high=20.05), "incoherent prices"),
+    "high below open": (edit(2, high=20.05, close=19.9, open=20.2), "incoherent prices"),
+    "low above open": (edit(2, low=20.05), "incoherent prices"),
+    "low above close": (edit(2, low=20.05, open=20.2, close=20.0), "incoherent prices"),
+}
+
+def bad_case(name):
+    """GOOD has five clean bars, BAD has the fault. Returns the coverage result for the pair."""
+    recs = opening("BAD"); BAD[name][0](recs)
+    return cover({"GOOD": "LIQUID", "BAD": "LIQUID"}, opening("GOOD") + recs)
+
+@pytest.mark.parametrize("name", BAD)
+def test_bad_bars_never_count_and_never_vanish(name):
+    r = bad_case(name)
+    assert r["faults"] == {"BAD": BAD[name][1]} and (r["denominator"], r["counted"], r["passed"]) == (2, 1, False)
+
+def test_clean_pair_counts_in_any_order_winter_and_summer():
+    for d in (T, date(2030, 7, 16)):
+        r = cover({"A": "LIQUID", "B": "LIQUID"}, (opening("A", d) + opening("B", d))[::-1], d)
+        assert r["passed"] and r["counted"] == r["denominator"] == 2 and not r["faults"]
+    assert [m.strftime("%H:%M") for m in gate.opening_minutes(T)] == ["14:30", "14:31", "14:32", "14:33", "14:34"]
+    assert gate.opening_minutes(date(2030, 7, 16))[0].strftime("%H:%M") == "13:30"
+
+def test_unresolved_name_with_perfect_bars_still_does_not_count():
+    r = cover({"A": "LIQUID", "Q": "UNRESOLVED"}, opening("A") + opening("Q"))
+    assert (r["denominator"], r["counted"], r["passed"]) == (2, 1, False)
+
+@pytest.mark.parametrize("recs", [{"A"}, ["A"], ("A",), {"A": opening("A")}, None])
+def test_names_are_not_evidence(recs):
+    with pytest.raises(Reject, match="not names"): cover({"A": "LIQUID"}, recs)
+
+def test_freeze_blocks_dropping_or_relabeling_a_name():
+    full = {"A": "LIQUID", "B": "LIQUID"}; f = gate.freeze(full)
+    for later in ({"A": "LIQUID"}, {"A": "LIQUID", "B": "NOT_LIQUID"}):
+        with pytest.raises(Reject, match="after the freeze"): gate.coverage(later, f, opening("A"), T)
+    with pytest.raises(Reject, match="unknown screen state"): gate.freeze({"A": "liquid"})
+
+def test_bar_for_unscreened_name():
+    with pytest.raises(Reject, match="not screened"): cover({"A": "LIQUID"}, opening("A") + opening("a"))
