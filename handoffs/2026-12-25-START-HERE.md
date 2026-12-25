@@ -86,6 +86,13 @@ Bring Devin this draft and change it with them. It is a proposal, not an agreed 
 
 Questions only Devin can answer: how much money this would ever run on, the biggest loss they would accept, and how much time a day they want to give it.
 
+**3a locked by Devin on Dec 25, 2026 (local session).** The draft above stands, with three changes:
+1. `voltarget` (signal-only SPY volatility rule, `~/claude-os/scripts/voltarget`, logging since Nov 10) counts as one of the 3 paper slots. The slots are now full: IBS on QQQ and SPY (one slot, they overlap), Treasury month-end, voltarget. Nothing new goes on paper until one is dropped.
+2. The paper log is labelled as watching near-misses, not confirming winners: IBS failed its holdout and Treasury month-end failed its 2022-2026 exam.
+3. Drop rule: each rule is judged once at its bar (IBS: the Dec 8 edge gate in `CLAUDE.md`), then kept or dropped. No retuning.
+
+Still open, Devin's to give: the most money this would ever run on, the biggest loss accepted, and minutes a day. None is needed to start the paper log; all three are needed before any real-money step.
+
 **3b. The clean-up list below.** Yes or no on each line.
 
 **4. Attach the pieces, in this order.** Each needs its own yes.
