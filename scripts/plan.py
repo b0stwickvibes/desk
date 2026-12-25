@@ -2,7 +2,10 @@
 WOULD send, prints them, and stops. It imports no broker, database or order code and cannot place anything.
 
   python scripts/plan.py --sample
-  python scripts/plan.py --input day.json     # {"day","equity","bars":{SYM:{high,low,close}},"positions":[{symbol,qty,entry_day}],"holidays":[...]}
+  python scripts/plan.py --input day.json     # {"day","asof","equity","bars":{SYM:{high,low,close}},"positions":[{symbol,qty,entry_day}],"holidays":[...]}
+
+--input also needs "asof" (when the prices were read, with a timezone) and is refused unless the prices are
+from today, under 5 minutes old, and the clock is 20 to 10 minutes before the close (15:40 to 15:50 ET).
 """
 from __future__ import annotations
 
@@ -10,14 +13,18 @@ import argparse
 import json
 import math
 import sys
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from desk import ibs, static_calendar  # noqa: E402
 
 SYMBOLS = frozenset({"QQQ", "SPY"})
+ET = ZoneInfo("America/New_York")
+MAX_PRICE_AGE = timedelta(minutes=5)
+WINDOW_OPENS, WINDOW_SHUTS = timedelta(minutes=20), timedelta(minutes=10)  # before the close
 
 SAMPLE = {"day": "2026-12-08", "equity": 83000.0, "holidays": [],
           "bars": {"QQQ": {"high": 612.0, "low": 600.0, "close": 601.5}, "SPY": {"high": 690.0, "low": 684.0, "close": 688.0}},
@@ -77,6 +84,40 @@ def _positions(raw: object, day: date) -> dict[str, tuple[int, date]]:
     return out
 
 
+def check_fresh(data: dict, now: datetime) -> None:
+    """Refuse stale prices and the wrong time of day. Raises PlanError; says nothing when all is well.
+    Outside 2026 the fixed calendar is blank, so the input must carry "close_et" ("HH:MM")."""
+    try:
+        day = date.fromisoformat(str(data["day"]))
+        asof = datetime.fromisoformat(str(data["asof"]))
+    except KeyError as exc:
+        raise PlanError(f"input has no {exc.args[0]!r}: cannot tell how old the prices are") from None
+    except ValueError:
+        raise PlanError("day or asof is unreadable") from None
+    if asof.tzinfo is None or now.tzinfo is None:
+        raise PlanError("asof and the clock both need a timezone")
+    now_et, asof_et = now.astimezone(ET), asof.astimezone(ET)
+    if now_et.date() != day:
+        raise PlanError(f"plan day {day} is not today ({now_et.date()})")
+    if asof_et.date() != day:
+        raise PlanError(f"prices are from {asof_et.date()}, not {day}")
+    age = now_et - asof_et
+    if age > MAX_PRICE_AGE or age < -timedelta(minutes=1):
+        raise PlanError(f"prices were read at {asof_et:%H:%M:%S} ET and it is {now_et:%H:%M:%S}: too far apart")
+    try:
+        shut = static_calendar.close_time(day)
+    except static_calendar.CalendarUnknown:
+        try:
+            shut = time.fromisoformat(str(data["close_et"]))
+        except (KeyError, ValueError):
+            raise PlanError(f"no calendar for {day.year}: pass close_et") from None
+    if shut is None:
+        raise PlanError(f"{day} is not a trading session")
+    close = datetime.combine(day, shut, tzinfo=ET)
+    if not (close - WINDOW_OPENS <= now_et < close - WINDOW_SHUTS):
+        raise PlanError(f"it is {now_et:%H:%M} ET; the plan only runs {close - WINDOW_OPENS:%H:%M} to {close - WINDOW_SHUTS:%H:%M}")
+
+
 def plan(data: dict) -> list[ibs.Decision]:
     try:
         day = date.fromisoformat(str(data["day"]))
@@ -131,6 +172,8 @@ def main() -> int:
         return 2
     print(f"PLAN for {day_label} (dry run, nothing sent{', SAMPLE DATA' if a.sample else ''})")
     try:
+        if not a.sample:
+            check_fresh(data, datetime.now(ET))
         decisions = plan(data)
     except PlanError as exc:
         print(f"NO PLAN: {exc}")

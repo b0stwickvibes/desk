@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily IBS dry run on the laptop (Devin's yes, 2026-12-25). Weekdays 15:45 in the Mac's own time zone,
+     which must be US Eastern: on any other clock the script's time-of-day check refuses and logs why.
+     No broker, no database, no keys, no text message. One Mac banner a run. Log and book: var/ in the repo.
+     Remove: launchctl bootout gui/$UID/com.devin.desk.dry-run, then delete the copy in ~/Library/LaunchAgents. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.devin.desk.dry-run</string>
+  <key>WorkingDirectory</key><string>/Users/devin/claude-os/projects/desk</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python</string>
+    <string>/Users/devin/claude-os/projects/desk/scripts/dry_run.py</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>45</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>15</integer><key>Minute</key><integer>45</integer></dict>
+  </array>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/devin/Library/Logs/desk-dry-run.log</string>
+  <key>StandardErrorPath</key><string>/Users/devin/Library/Logs/desk-dry-run.log</string>
+</dict>
+</plist>

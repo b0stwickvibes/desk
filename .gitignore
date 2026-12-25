@@ -12,3 +12,6 @@ research/**/trades_*.csv
 *.csv.gz
 *.parquet
 *.pkl
+
+# daily dry-run state and log (holds prices; never commit)
+var/

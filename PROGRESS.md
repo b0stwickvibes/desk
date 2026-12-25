@@ -46,3 +46,9 @@ Tests: 152 passing (`/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python 
 ## Dec 11: schema applied (Devin: "All the above")
 - `schema/desk.sql` applied to BrainOS (`tnkximbzdxbjnkscjutm`) as migration `desk_schema_v1`. Five tables in `desk`, `desk_config.halted = true` (fail closed). Public tables untouched.
 - Still Devin's: add `desk` to Settings > API > Exposed schemas (MCP cannot), create the desk 1Password items + a separate Alpaca paper account. Until then the live executor and the Next.js dashboard stay unbuilt: they need keys / the exposed schema to be testable.
+
+## Dec 25: daily dry run on the laptop (Devin: "I APPROVE ALL" to merge, fix the price check, install the job)
+- `scripts/plan.py` `check_fresh`: `--input` is refused unless the prices carry an `asof` time, are from today, under 5 minutes old, and the clock is 20 to 10 minutes before the close. 9 refusal tests.
+- `scripts/dry_run.py`: no keys, no broker, no database, no text. Free public quote for QQQ and SPY, same plan, pretend book and log in `var/` (git-ignored), one Mac banner. Pretend equity $10,000 for share counts only. 2027 closures are listed in the script from memory: verify against the exchange calendar.
+- `ops/launchd/com.devin.desk.dry-run.plist`: weekdays 15:45, installed on the laptop, not on God.
+- Not this: the `desk/executor.py` dry run with the halt switch and caps still waits for the desk's 1Password items and its own paper account. This job is the free paper log (handoff step 5), not handoff step 4f.
