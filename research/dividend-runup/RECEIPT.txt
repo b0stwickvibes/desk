@@ -1,0 +1,54 @@
+DR-3 RECEIPT - two-week dividend run-up
+VERDICT: FAIL. Period A failed every check. Period B (2022-2026) was never downloaded or opened.
+Lock: commit dd83e5e, made before any trade was scored. DR-1 and DR-2 never ran (their reader rejected SPY; see PROTOCOL.md).
+Command: python3 run_real.py FOLDER a, offline, one real run. Full numbers in result_a.json.
+
+Data: Robinhood daily bars, 2016-01-04 to 2021-12-31, 1,511 days. 80 of 83 stocks used. BK and WBA not available, HON rejected by the feed check.
+Events: 1,526 expected ex-dates 2017-2021, 1,524 traded.
+Before costs                    +0.03% a trade
+After costs (0.12%)             -0.09% a trade, t -0.77 (needed above 0 with t 3.0); 95% range about -0.33% to +0.14%
+Over the same stocks' other weeks  +0.06%, t 0.37 (needed 2.0)
+Random dates                    beat 92.2% of 1,000 reruns (needed above 95%)
+Double costs                    -0.21%
+First half / second half        -0.10% / -0.09%
+Without the best stock          -0.13%
+Trades that made money          47.3%
+Smallest effect it could reliably catch: 0.53%. An edge much smaller than that could be missed, but it would barely cover costs.
+Second implementation           same 1,524 trades, same average
+
+Does not show: anything about smaller stocks, special dividends, Europe, or holding for a whole month as the original paper did.
+Known bias: names listed from memory and still trading today, which flatters results. It failed anyway.
+Raw prices were deleted from the workspace after the run. Rerunning needs a fresh download.
+
+14 tests passed. 
+WEAKENED COPIES: 23 of 23 caught
+  caught - actual instead of expected date
+  caught - filler bars accepted
+  caught - empty days accepted
+  caught - large payouts credited
+  caught - SPY read like a stock
+  caught - dividend inside the hold ignored
+  caught - exit on the ex-date
+  caught - hedge dropped
+  caught - missing exit dropped
+  caught - one-time payouts kept
+  caught - irregular payers kept
+  caught - costs one way only
+  caught - events treated as independent
+  caught - power gate off
+  caught - t gate off
+  caught - own-weeks gate off
+  caught - random-date gate off
+  caught - stress gate off
+  caught - steadiness gate off
+  caught - duplicate days accepted
+  caught - price order ignored
+  caught - wrong symbol accepted
+  caught - thin history accepted
+
+INVENTED MARKETS
+nothing planted                                events   1601 mde 0.39% net  -0.12% t -1.25 excess  0.02% PASS 0/30
+stocks steadily beat the market by 8% a year   events   1601 mde 0.39% net   0.19% t  1.95 excess  0.02% PASS 1/30
+run-up 0.3%                                    events   1601 mde 0.39% net   0.12% t  1.20 excess  0.25% PASS 0/12
+run-up 0.5%                                    events   1601 mde 0.39% net   0.29% t  2.94 excess  0.42% PASS 6/12
+run-up 0.8%                                    events   1601 mde 0.39% net   0.54% t  5.54 excess  0.67% PASS 12/12
