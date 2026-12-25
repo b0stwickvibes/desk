@@ -76,12 +76,35 @@ def test_paper_tier_needs_out_of_sample_and_a_cost_cushion() -> None:
     trades = daily.simulate("QQQ", bars, cost_bps=1)
     rob = checks.robustness(bars, trades, cost_bps=1, trials=1, n_resamples=300, seed=1)
     assert 0 < rob["signal_shuffle"]["exposure"] < 1
-    good = tiers.paper_tier(trades, rob, segment="holdout", holding_class="overnight")
-    assert good["passed"] is True and good["break_even_bps_per_side"] > 10
-    in_sample = tiers.paper_tier(trades, rob, segment="exploratory", holding_class="overnight")
+    kw = {"holding_class": "overnight", "liquidity_class": "index_etf"}
+    good = tiers.paper_tier(trades, rob, segment="holdout", **kw)
+    assert good["passed"] is True and good["break_even_bps_per_side"] > 10 and good["unmeasured"] == {}
+    assert good["floors_status"] == "PROVISIONAL"
+    in_sample = tiers.paper_tier(trades, rob, segment="exploratory", **kw)
     assert in_sample["passed"] is False and in_sample["checks"]["out_of_sample"] is False
-    thin = [daily.Trade("X", t.entry, t.exit, t.held, 0.0004, 0.0002) for t in trades]   # 2 bps break-even
-    assert tiers.paper_tier(thin, rob, segment="holdout", holding_class="intraday")["checks"]["cost_stress"] is False
-    assert tiers.paper_tier([], rob, segment="holdout", holding_class="intraday")["passed"] is False
-    with pytest.raises(ValueError):
-        tiers.paper_tier(trades, rob, segment="holdout", holding_class="swing")
+    thin = [daily.Trade("X", t.entry, t.exit, t.held, 0.0008, 0.0006) for t in trades]   # 4 bps break-even
+    etf = tiers.paper_tier(thin, rob, segment="holdout", holding_class="intraday", liquidity_class="index_etf")
+    stock = tiers.paper_tier(thin, rob, segment="holdout", holding_class="intraday", liquidity_class="single_name")
+    assert etf["checks"]["cost_stress"] is True and stock["checks"]["cost_stress"] is False
+
+
+def test_paper_tier_names_what_it_could_not_measure() -> None:
+    from desk.bench import tiers
+    bars = _bars(1500)
+    trades = daily.simulate("QQQ", bars, cost_bps=1)
+    rob = checks.robustness(bars, trades, cost_bps=1, trials=1, n_resamples=300, seed=1)
+    undeclared = tiers.paper_tier(trades, rob, segment="holdout", holding_class=None, liquidity_class=None)
+    assert undeclared["passed"] is False and "cost_stress" in undeclared["unmeasured"]
+    empty = tiers.paper_tier([], checks.robustness(bars, [], cost_bps=1, trials=1, n_resamples=300, seed=1),
+                             segment="holdout", holding_class="overnight", liquidity_class="index_etf")
+    assert empty["passed"] is False
+    assert set(empty["unmeasured"]) == {"cost_stress", "mean_net_gt_0", "matched_baseline", "without_best_year"}
+
+
+def test_bench_report_carries_the_paper_tier(tmp_path) -> None:
+    from desk.bench import run
+    from tests.test_bench import PROTO
+    res, _ = run.score(PROTO, {"QQQ": _bars(600), "SPY": _bars(600, seed=2)}, "exploratory",
+                       locks_file=tmp_path / "locks.json", receipts_dir=tmp_path / "r", n_resamples=200)
+    pt = res["information_only"]["QQQ"]["paper_tier"]
+    assert pt["checks"]["out_of_sample"] is False and "cost_stress" in pt["unmeasured"]   # IBS-DAILY-v1 declares no class
