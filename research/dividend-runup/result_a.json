@@ -1,0 +1,40 @@
+{
+ "verdict": "FAIL",
+ "checks": {
+  "after_costs": false,
+  "beats_own_other_weeks": false,
+  "stress": false,
+  "beats_random_dates": false,
+  "steady": false
+ },
+ "stocks": 80,
+ "events": 1526,
+ "mde_pct": 0.5324890940258016,
+ "traded": 1524,
+ "gross_pct": 0.02650091788165381,
+ "net_pct": -0.09349908211834625,
+ "t": -0.7702759236423198,
+ "excess_pct": 0.05999847898021446,
+ "excess_t": 0.37272202250729747,
+ "stress_pct": -0.21349908211834617,
+ "half1_pct": -0.10108998499936923,
+ "half2_pct": -0.08590817923732325,
+ "without_best_pct": -0.13179433671805968,
+ "win_pct": 47.30971128608924,
+ "sd_pct": 4.123539194103619,
+ "placebo_pct": 92.2,
+ "draws": 1000,
+ "days": 1511,
+ "first": "2016-01-04",
+ "last": "2021-12-31",
+ "rejected": {
+  "BK": "KeyError: ('BK', 'split')",
+  "HON": "Bad: adjustment not a constant",
+  "WBA": "KeyError: ('WBA', 'split')"
+ },
+ "second_version": {
+  "trades": 1524,
+  "net_pct": -0.09349908211834623
+ },
+ "agree": true
+}
