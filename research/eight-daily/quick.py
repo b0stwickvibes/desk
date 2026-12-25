@@ -1,6 +1,6 @@
 import sys, time, synth, rules as r
 from multiprocessing import Pool
-def market(days, raw): return r.Market(days, {n: r.series(*v, days, n) for n, v in raw.items()})
+def market(days, raw): return r.Market(days, {n: r.series(v, days, n) for n, v in raw.items()})
 def one(a):
     seed, plant = a; M = market(*synth.make(seed, plant)); return plant, [r.judge(M, k, (r.P["start"][k], r.P["end_a"])) for k in ([plant] if plant else r.RULES)]
 if __name__ == "__main__":

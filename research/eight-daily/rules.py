@@ -1,4 +1,4 @@
-"""ED-1: eight daily-bar rules on funds, judged together. Rules and pass marks are in PROTOCOL.md."""
+"""ED-2: eight daily-bar rules on funds, judged together. Rules and pass marks are in PROTOCOL.md."""
 import json, math
 from datetime import date
 from pathlib import Path
@@ -22,35 +22,29 @@ def bars(raw, sym):
         out[d] = (o, c)
     return out
 
-def series(split, allin, days, sym):
-    """-> open, close, payout per day. The 'all' feed is split minus later payouts in dollars, or (SPY) split times a factor. Only payouts are taken from it."""
-    s, a = bars(split, sym), bars(allin, sym); both = [d for d in days if d in s and d in a]
+def series(split, days, sym):
+    """-> open, close, block per day. block is nan where the price jumps by more than any real fund move, i.e. a split the feed missed."""
+    s = bars(split, sym); both = [d for d in days if d in s]
     if not both or any(min(s[d]) <= 0 for d in both): raise Bad("no usable prices")
-    x = np.array([(*s[d], *a[d]) for d in both]); gap = np.abs((x[:, 0] - x[:, 2]) - (x[:, 1] - x[:, 3])); rat = np.abs(x[:, 2] / x[:, 0] - x[:, 3] / x[:, 1])
-    dollars = (gap < .0015).mean() > .9
-    if not dollars and (rat < 1e-5).mean() <= .9: raise Bad("adjustment not understood")
-    o, c, div = np.full(len(days), np.nan), np.full(len(days), np.nan), np.zeros(len(days)); pos = {d: i for i, d in enumerate(days)}; last = None
-    for d, (so, sc, _, ac) in zip(both, x):
-        i = pos[d]; o[i], c[i] = so, sc; adj = sc - ac if dollars else ac / sc
-        if last:
-            pay = last[0] - adj if dollars else last[1] * (1 - last[0] / adj)
-            if pay < -.0015 - 1e-5 * last[1]: raise Bad("payout below zero on " + d)
-            if pay > .0015 + 1e-5 * last[1]: div[i] = pay if pay <= P["large_payout"] * last[1] else np.nan
-        last = (adj, sc)
-    first = pos[both[0]]
-    if np.isnan(c[first:]).mean() > P["max_missing"]: raise Bad("too many missing days")
-    return o, c, div
+    o, c, block = np.full(len(days), np.nan), np.full(len(days), np.nan), np.zeros(len(days)); pos = {d: i for i, d in enumerate(days)}; last = None; far = lambda x, y: max(x / y, y / x) > 1 + P["jump_limit"]
+    for d in both:
+        i = pos[d]; o[i], c[i] = s[d]
+        if last and (far(o[i], last) or far(c[i], last)): block[i] = np.nan
+        last = c[i]
+        if far(o[i], c[i]): o[i] = np.nan
+    if np.isnan(c[pos[both[0]]:]).mean() > P["max_missing"]: raise Bad("too many missing days")
+    return o, c, block
 
 class Market:
-    """All funds on SPY's trading days. grow(n, a, b) is the log total return of fund n from close a to close b."""
+    """All funds on SPY's trading days. grow(n, a, b) is the log price return of fund n from close a to close b."""
     def __init__(self, days, data):
-        T = len(days); self.days = days; self.d = [date.fromisoformat(x) for x in days]; self.O, self.C, self.D = (np.full((T, len(NAMES)), np.nan) for _ in range(3))
-        for n, (o, c, v) in data.items(): self.O[:, AT[n]], self.C[:, AT[n]], self.D[:, AT[n]] = o, c, v
+        T = len(days); self.days = days; self.d = [date.fromisoformat(x) for x in days]; self.O, self.C, self.B = (np.full((T, len(NAMES)), np.nan) for _ in range(3))
+        for n, (o, c, v) in data.items(): self.O[:, AT[n]], self.C[:, AT[n]], self.B[:, AT[n]] = o, c, v
         r = np.full((T, len(NAMES)), np.nan)
         for n in range(len(NAMES)):
             k = np.flatnonzero(np.isfinite(self.C[:, n]))
             if len(k) > 1:
-                r[k[0] + 1:, n] = 0; r[k[1:], n] = np.log((self.C[k[1:], n] + self.D[k[1:], n]) / self.C[k[:-1], n])
+                r[k[0] + 1:, n] = 0; r[k[1:], n] = np.log(self.C[k[1:], n] / self.C[k[:-1], n]) + self.B[k[1:], n]
         self.r = r; self.bad = np.cumsum(np.isnan(r), 0); self.cum = np.cumsum(np.nan_to_num(r), 0)
         m = [(x.year, x.month) for x in self.d]; w = [(x.toordinal() - 1) // 7 for x in self.d]
         self.months = [(i, j) for i, j in blocks(m)]; self.weeks = [(i, j) for i, j in blocks(w)]
@@ -58,8 +52,8 @@ class Market:
         n = [AT[x] for x in n]
         return np.full(len(n), np.nan) if a < 0 or b < a else np.where(self.bad[b, n] == self.bad[a, n], self.cum[b, n] - self.cum[a, n], np.nan)
     def legs(self, i, j):
-        """Return of every fund: buy at the open of day i, sell at the close of day j, keep payouts in between."""
-        x = (self.C[j] - self.O[i] + self.D[i + 1:j + 1].sum(0)) / self.O[i]
+        """Return of every fund: buy at the open of day i, sell at the close of day j. Payouts are not counted."""
+        x = self.C[j] / self.O[i] - 1 + self.B[i + 1:j + 1].sum(0)
         return np.where(np.isfinite(self.O[i]) & np.isnan(self.C[j]), np.inf, x)          # inf = no exit price
 
 def blocks(key):

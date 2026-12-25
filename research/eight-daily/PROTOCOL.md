@@ -1,12 +1,19 @@
-# ED-1: eight daily rules on funds, judged together
+# ED-2: eight daily rules on funds, judged together
 
-FROZEN before any real price was downloaded. Numbers: `protocol.json`. Rules: `rules.py`. Second version: `recheck.py`. Any change to a rule, date, cost or
-pass mark makes a new study (ED-2). One look. A fix to the price reader is allowed only before the first score, and must be re-committed and disclosed.
+FROZEN before any trade was scored. Numbers: `protocol.json`. Rules: `rules.py`. Second version: `recheck.py`. Any change to a rule, date, cost or
+pass mark makes a new study (ED-3). One look.
+
+## Why ED-2
+ED-1 (commit 712d2d9) never scored a trade. Its blind data check failed: Robinhood's payout records for these funds are broken before about 2014 (XLB shows no payouts 2003-2014,
+HYG and IEF show none at all), and several country funds and EEM carry split errors, such as a 300% overnight jump. By then the 2003-2021 prices were downloaded and I had seen
+data-quality output only: payout steps, missing days, price moves above 10%, trade counts and the spread of wrong-timing averages. No rule's return had been computed.
+Two things changed: returns are price-only, and a day whose price moves more than 40% (up 1.4x or down by the same factor) counts as a feed error and blocks any trade or signal across it.
+Rules, dates, costs and pass marks are the same. Test-strength figures below were measured again on the new code.
 
 These are daily rules held from one week to one month. They are **not day trading**. They are tested because this free, authorized data can answer them.
 
 ## Rules
-Decide on closes before the first day. Buy at the first day's open, sell at the last day's close. Payouts inside the hold are counted.
+Decide on closes before the first day. Buy at the first day's open, sell at the last day's close. Payouts are not counted.
 A rule with a missing input skips the trade. A missing entry price skips it; a missing exit is charged 10% of the position, long or short.
 
 | | Rule | Hold | Position |
@@ -40,11 +47,13 @@ Exam: at least 40 trades, net above zero with t of 1.65 or more, positive at dou
 A pass in both means "worth tracking on paper". It does not mean ready for money.
 
 ## Known limits
-- On invented prices with an effect built in, the test found it 8/8 times for R1, R2, R4, R5, R7, 7/8 for R3, 6/8 for R6 and 4/8 for R8. With nothing built in: 0 passes in 320.
+- On invented prices with an effect built in, the test found it 8/8 times for R1, R2, R4, R5, R7, 7/8 for R3, 6/8 for R6 and 5/8 for R8. With nothing built in: 0 passes in 320.
   R8 has low power, so its fail would mean "not shown". The built-in effects are large; a small real edge would be missed.
 - R3 and R5 hold one fund outright, so a rising market helps them. The broken-timing comparison is what separates timing from drift.
+- Price-only returns leave out payouts on both sides. This understates long positions and flatters short ones, by up to about 0.1% a month on the sector and country rules and
+  0.5% a quarter on an SPY short. In R7 the monthly payouts of HYG and IEF also distort the signal. So a pass here is provisional: it must be repeated with real payouts from another source before paper tracking.
 - One data source. Funds are today's survivors. No live fills.
 
 ## Data
 Robinhood daily bars, read-only, personal use. Raw prices stay in a temporary folder, never in Git or Drive, and are deleted after scoring.
-The "all" feed is used only to find payouts. A payout above 8% of price blocks any window across it. A fund missing over 2% of days is rejected.
+Only the split-adjusted feed is used. A fund missing over 2% of days is rejected.

@@ -1,4 +1,4 @@
-"""Run ED-1 on saved Robinhood responses: run_real.py FOLDER check|a|b. 'check' prints counts and noise only. 'b' scores only rules that passed 'a'."""
+"""Run ED-2 on saved Robinhood responses: run_real.py FOLDER check|a|b. 'check' prints counts and noise only. 'b' scores only rules that passed 'a'."""
 import json, sys
 from pathlib import Path
 import recheck, rules as r
@@ -15,10 +15,10 @@ def main(folder, mode):
             feeds[s["symbol"], kind] = dict(s, bars=[b for b in s["bars"] if lo <= b["begins_at"][:10] <= hi])
     days = sorted(r.bars(feeds["SPY", "split"], "SPY")); data, raw, out = {}, {}, {}
     for n in r.NAMES:
-        try: pair = feeds[n, "split"], feeds[n, "all"]; data[n] = r.series(*pair, days, n); raw[n] = pair
+        try: data[n] = r.series(feeds[n, "split"], days, n); raw[n] = feeds[n, "split"]
         except (KeyError, r.Bad) as e: out[n] = f"{type(e).__name__}: {e}"
     res = dict(mode=mode, days=len(days), first=days[0], last=days[-1], funds=len(data), rejected=out)
-    if mode == "check": res["funds_detail"] = {n: dict(first=days[int(r.np.flatnonzero(r.np.isfinite(c))[0])], missing=int(r.np.isnan(c[r.np.flatnonzero(r.np.isfinite(c))[0]:]).sum()), payouts=int((v > 0).sum()), blocked=int(r.np.isnan(v).sum())) for n, (o, c, v) in data.items()}
+    if mode == "check": res["funds_detail"] = {n: dict(first=days[int(r.np.flatnonzero(r.np.isfinite(c))[0])], missing=int(r.np.isnan(c[r.np.flatnonzero(r.np.isfinite(c))[0]:]).sum()), blocked=int(r.np.isnan(v).sum())) for n, (o, c, v) in data.items()}
     M = r.Market(days, data); res["rules"] = {}; B = recheck.Book(raw, days) if mode != "check" else None
     for k in won:
         span = tuple(r.P["exam"]) if mode == "b" else (r.P["start"][k], r.P["end_a"]); x = r.judge(M, k, span, exam=mode == "b", blind=mode == "check")

@@ -2,30 +2,28 @@
 import json, math
 from datetime import date, timedelta
 from pathlib import Path
-from statistics import median, pstdev
+from statistics import pstdev
 P = json.loads((Path(__file__).parent / "protocol.json").read_text())
 SEC, CTY, TRD = P["sectors"].split(), P["countries"].split(), P["trend"].split()
 
-def load(split, allin):
-    f = lambda x: {b["begins_at"][:10]: (float(b["open_price"]), float(b["close_price"])) for b in x["bars"] if not b.get("interpolated") and not (b["volume"] <= 0 and b["high_price"] == b["low_price"])}
-    s, a = f(split), f(allin); ds = sorted(set(s) & set(a)); usd = median(abs((s[d][0] - a[d][0]) - (s[d][1] - a[d][1])) for d in ds) < .0011; px, cash, big, prev = {}, {}, set(), None
-    for d in ds:
-        px[d] = s[d]; c, ac = s[d][1], a[d][1]
-        if prev:
-            pc, pac = prev; pay = (pc - pac) - (c - ac) if usd else pc * (1 - (pac / pc) / (ac / c))
-            if pay > .0015 + 1e-5 * pc: cash[d] = pay; big |= {d} if pay > .08 * pc else set()
-        prev = c, ac
-    return px, cash, big
+def load(split):
+    px, broken, prev = {}, set(), None
+    for b in sorted(split["bars"], key=lambda b: b["begins_at"]):
+        if b.get("interpolated") or (b["volume"] <= 0 and b["high_price"] == b["low_price"]): continue
+        d, o, c = b["begins_at"][:10], float(b["open_price"]), float(b["close_price"]); wild = lambda x, y: not 1 / 1.4 <= x / y <= 1.4
+        if prev and (wild(o, prev) or wild(c, prev)): broken.add(d)
+        px[d] = (None if wild(o, c) else o), c; prev = c
+    return px, broken
 
 class Book:
     def __init__(self, raw, days):
-        self.days, self.f = days, {n: load(*v) for n, v in raw.items()}; self.lv = {}
-        for n, (px, cash, big) in self.f.items():
+        self.days, self.f = days, {n: load(v) for n, v in raw.items()}; self.lv = {}
+        for n, (px, big) in self.f.items():
             v, prev, out, rets = 1., None, [], []
             for d in days:
                 step = None if prev is None else 0.
                 if d in px:
-                    if prev is not None: step = None if d in big else math.log((px[d][1] + cash.get(d, 0.)) / prev)
+                    if prev is not None: step = None if d in big else math.log(px[d][1] / prev)
                     prev = px[d][1]
                 rets.append(step); v *= math.exp(step or 0.); out.append(v)
             self.lv[n] = out, rets
@@ -36,11 +34,11 @@ class Book:
         tot = 0.
         for n, v in w.items():
             if n not in self.f: return None
-            px, cash, big = self.f[n]; di, dj = self.days[i], self.days[j]
-            if di not in px: return None
+            px, big = self.f[n]; di, dj = self.days[i], self.days[j]
+            if di not in px or px[di][0] is None: return None
             if dj not in px: g = -.10 * abs(v)
             elif any(d in big for d in self.days[i + 1:j + 1]): return None
-            else: g = v * ((px[dj][1] + sum(cash.get(d, 0.) for d in self.days[i + 1:j + 1])) / px[di][0] - 1)
+            else: g = v * (px[dj][1] / px[di][0] - 1)
             tot += g - 2 * abs(v) * (.0005 if n in CTY else .0002)
         return tot
 
