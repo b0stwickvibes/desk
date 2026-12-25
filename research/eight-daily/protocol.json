@@ -1,0 +1,9 @@
+{
+ "id": "ED-2",
+ "sectors": "XLB XLE XLF XLI XLK XLP XLU XLV XLY", "countries": "EWA EWC EWD EWG EWH EWI EWJ EWL EWP EWQ EWS EWT EWU EWW EWY EWZ", "trend": "SPY EFA EEM TLT GLD DBC", "other": "HYG IEF",
+ "data_a": ["2003-01-02", "2021-12-31"], "data_b": ["2008-01-02", "2026-12-23"], "exam": ["2022-01-01", "2026-11-30"], "end_a": "2021-12-31", "recent_from": "2017-01-01",
+ "start": {"R1": "2005-01-01", "R2": "2008-01-01", "R3": "2005-01-01", "R4": "2005-01-01", "R5": "2005-01-01", "R6": "2008-01-01", "R7": "2008-01-01", "R8": "2008-01-01"},
+ "bp_side": 2, "country_bp_side": 5, "missing_exit_charge": -0.10, "jump_limit": 0.40, "max_missing": 0.02,
+ "min_events": 100, "min_t": 3.2, "min_placebo_pct": 99.375, "lags": 4, "placebo_gap": 13, "date_shift": [5, 12], "draws": 2000, "seed": 20261226,
+ "exam_min_events": 40, "exam_min_t": 1.65
+}

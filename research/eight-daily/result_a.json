@@ -1,0 +1,266 @@
+{
+ "mode": "a",
+ "days": 4783,
+ "first": "2003-01-02",
+ "last": "2021-12-31",
+ "funds": 33,
+ "rejected": {},
+ "rules": {
+  "R1": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": false,
+    "beats_wrong_timing": false,
+    "both_halves": false,
+    "last_five_years": false,
+    "without_best5": false
+   },
+   "rule": "R1",
+   "events": 204,
+   "first": "2005-01-03",
+   "noise_pct": 0.13882647738822354,
+   "traded": 204,
+   "gross_pct": -0.039805335768072554,
+   "net_pct": -0.11980533576807252,
+   "t": -0.8703999576989238,
+   "stress_pct": -0.1998053357680725,
+   "placebo_pct": 61.452513966480446,
+   "placebo_avg_pct": -0.1630258758066214,
+   "win_pct": 49.01960784313725,
+   "half1_pct": 0.03795289878333024,
+   "half2_pct": -0.2775635703194754,
+   "without_best5_pct": -0.24891282151641936,
+   "recent_pct": -0.2993965704055083,
+   "second_version": {
+    "trades": 204,
+    "net_pct": -0.11980533576807237,
+    "agree": true
+   }
+  },
+  "R2": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": false,
+    "beats_wrong_timing": false,
+    "both_halves": false,
+    "last_five_years": false,
+    "without_best5": false
+   },
+   "rule": "R2",
+   "events": 168,
+   "first": "2008-01-02",
+   "noise_pct": 0.13829296278300182,
+   "traded": 168,
+   "gross_pct": -0.21659715443785657,
+   "net_pct": -0.2965971544378566,
+   "t": -2.164391338146861,
+   "stress_pct": -0.3765971544378566,
+   "placebo_pct": 37.121212121212125,
+   "placebo_avg_pct": -0.2355349284641466,
+   "win_pct": 41.66666666666667,
+   "half1_pct": -0.2878908401388548,
+   "half2_pct": -0.3053034687368584,
+   "without_best5_pct": -0.46402736984557824,
+   "recent_pct": -0.45766081394380714,
+   "second_version": {
+    "trades": 168,
+    "net_pct": -0.2965971544378564,
+    "agree": true
+   }
+  },
+  "R3": {
+   "verdict": "PASS TO EXAM",
+   "checks": {
+    "after_costs": true,
+    "double_costs": true,
+    "beats_wrong_timing": true,
+    "both_halves": true,
+    "last_five_years": true,
+    "without_best5": true
+   },
+   "rule": "R3",
+   "events": 204,
+   "first": "2005-01-25",
+   "noise_pct": 0.11250817987855741,
+   "traded": 204,
+   "gross_pct": 0.42390320045768953,
+   "net_pct": 0.38390320045768955,
+   "t": 3.8565345511812876,
+   "stress_pct": 0.3439032004576895,
+   "placebo_pct": 99.9,
+   "placebo_avg_pct": 0.014979400426666093,
+   "win_pct": 64.70588235294117,
+   "half1_pct": 0.41366035402333123,
+   "half2_pct": 0.35414604689204787,
+   "without_best5_pct": 0.29417552532659014,
+   "recent_pct": 0.27034487555318276,
+   "second_version": {
+    "trades": 204,
+    "net_pct": 0.38390320045768955,
+    "agree": true
+   }
+  },
+  "R4": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": true,
+    "beats_wrong_timing": true,
+    "both_halves": true,
+    "last_five_years": true,
+    "without_best5": true
+   },
+   "rule": "R4",
+   "events": 204,
+   "first": "2005-01-25",
+   "noise_pct": 0.09609125947330167,
+   "traded": 204,
+   "gross_pct": 0.30262720496799805,
+   "net_pct": 0.262627204967998,
+   "t": 2.581364585228913,
+   "stress_pct": 0.22262720496799804,
+   "placebo_pct": 100.0,
+   "placebo_avg_pct": -0.021828485238520663,
+   "win_pct": 57.84313725490197,
+   "half1_pct": 0.28402441924808475,
+   "half2_pct": 0.24122999068791118,
+   "without_best5_pct": 0.1249323814120471,
+   "recent_pct": 0.25506134978481976,
+   "second_version": {
+    "trades": 204,
+    "net_pct": 0.262627204967998,
+    "agree": true
+   }
+  },
+  "R5": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": false,
+    "beats_wrong_timing": false,
+    "both_halves": false,
+    "last_five_years": false,
+    "without_best5": false
+   },
+   "rule": "R5",
+   "events": 204,
+   "first": "2005-01-18",
+   "noise_pct": 0.1492581971048205,
+   "traded": 204,
+   "gross_pct": 0.036647148127801094,
+   "net_pct": -0.0033528518721988353,
+   "t": -0.025258129855232788,
+   "stress_pct": -0.04335285187219882,
+   "placebo_pct": 11.600000000000001,
+   "placebo_avg_pct": 0.17358432458731757,
+   "win_pct": 53.92156862745098,
+   "half1_pct": -0.10282411030813007,
+   "half2_pct": 0.09611840656373243,
+   "without_best5_pct": -0.13163489676357373,
+   "recent_pct": -0.06149984169747742,
+   "second_version": {
+    "trades": 204,
+    "net_pct": -0.0033528518721988847,
+    "agree": true
+   }
+  },
+  "R6": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": false,
+    "beats_wrong_timing": false,
+    "both_halves": false,
+    "last_five_years": false,
+    "without_best5": false
+   },
+   "rule": "R6",
+   "events": 730,
+   "first": "2008-01-07",
+   "noise_pct": 0.03334763246989402,
+   "traded": 730,
+   "gross_pct": 0.08327361191929748,
+   "net_pct": -0.056726388080702454,
+   "t": -1.318760130765262,
+   "stress_pct": -0.19672638808070245,
+   "placebo_pct": 97.73049645390071,
+   "placebo_avg_pct": -0.12578886654761218,
+   "win_pct": 45.47945205479452,
+   "half1_pct": -0.02930276078575422,
+   "half2_pct": -0.08415001537565071,
+   "without_best5_pct": -0.09132472743815723,
+   "recent_pct": -0.1219459043788194,
+   "second_version": {
+    "trades": 730,
+    "net_pct": -0.056410030147800314,
+    "agree": false
+   }
+  },
+  "R7": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": true,
+    "beats_wrong_timing": false,
+    "both_halves": true,
+    "last_five_years": false,
+    "without_best5": true
+   },
+   "rule": "R7",
+   "events": 730,
+   "first": "2008-01-07",
+   "noise_pct": 0.08628529311171006,
+   "traded": 730,
+   "gross_pct": 0.12505144344728178,
+   "net_pct": 0.08505144344728181,
+   "t": 0.9725445086645944,
+   "stress_pct": 0.045051443447281896,
+   "placebo_pct": 92.90780141843972,
+   "placebo_avg_pct": -0.03715795138453262,
+   "win_pct": 51.369863013698634,
+   "half1_pct": 0.1664052016847735,
+   "half2_pct": 0.0036976852097901523,
+   "without_best5_pct": 0.004148095780155456,
+   "recent_pct": -0.018344845238238913,
+   "second_version": {
+    "trades": 730,
+    "net_pct": 0.08505144344728181,
+    "agree": true
+   }
+  },
+  "R8": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": false,
+    "beats_wrong_timing": false,
+    "both_halves": false,
+    "last_five_years": true,
+    "without_best5": false
+   },
+   "rule": "R8",
+   "events": 156,
+   "first": "2008-01-02",
+   "noise_pct": 0.19481826051763887,
+   "traded": 155,
+   "gross_pct": -0.14020481607489574,
+   "net_pct": -0.18020481607489577,
+   "t": -0.9044376239993862,
+   "stress_pct": -0.22020481607489573,
+   "placebo_pct": 6.870229007633588,
+   "placebo_avg_pct": 0.10245865267479495,
+   "win_pct": 47.74193548387097,
+   "half1_pct": -0.32555160189863414,
+   "half2_pct": -0.036721450582230794,
+   "without_best5_pct": -0.3517458063155739,
+   "recent_pct": 0.010074883339810645,
+   "second_version": {
+    "trades": 155,
+    "net_pct": -0.18020481607489577,
+    "agree": true
+   }
+  }
+ }
+}
