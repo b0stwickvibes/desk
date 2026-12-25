@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from desk import ibs
-from desk.bench import daily, protocol
+from desk.bench import checks, daily, protocol
 
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -74,7 +74,10 @@ def _score_locked(p: protocol.Protocol, bars_by_symbol: dict[str, list[daily.Bar
         c = daily.cell(t1, ctl, n_resamples=n_resamples, seed=seed)
         c["mean_net_stress"] = (sum(t.net for t in t2) / len(t2)) if t2 else None
         cells[sym] = c
-        info[sym] = {"bars": len(bars), "buy_and_hold": daily.buy_and_hold(bars)}
+        info[sym] = {"bars": len(bars), "buy_and_hold": daily.buy_and_hold(bars),
+                     # reported, not gated: a locked protocol's gate cannot grow after the fact
+                     "robustness": checks.robustness(bars, t1, cost_bps=cost_primary, n_resamples=n_resamples, seed=seed,
+                                                     trials=len(bars_by_symbol) + ledger_tests_run)}
     daily.apply_gate(cells, p.doc["gate"], prior_tests=ledger_tests_run)
     results = {"caveat": SIGNAL_CAVEAT, "protocol_id": p.id, "segment": segment, "cells": cells, "information_only": info,
                "cells_tested": len(cells) + ledger_tests_run,
