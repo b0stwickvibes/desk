@@ -1,0 +1,51 @@
+{
+ "study": "SW-1",
+ "sectors": {
+  "medical": [
+   "JNJ",
+   "LLY",
+   "UNH"
+  ],
+  "technology": [
+   "AAPL",
+   "MSFT",
+   "NVDA"
+  ],
+  "industrial": [
+   "CAT",
+   "DE",
+   "UNP"
+  ]
+ },
+ "dates": {
+  "2021-07-19": 390,
+  "2021-07-20": 390,
+  "2021-11-05": 390,
+  "2021-11-08": 390,
+  "2021-11-26": 210
+ },
+ "key_minutes": [
+  "09:30",
+  "09:59",
+  "10:01",
+  "11:00"
+ ],
+ "split": [
+  "NVDA",
+  "2021-07-19",
+  "2021-07-20",
+  4
+ ],
+ "first_requests": [
+  "https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-07-19T13%3A30%3A00Z&end=2021-07-19T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-07-19&sort=asc&limit=1000",
+  "https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-07-20T13%3A30%3A00Z&end=2021-07-20T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-07-20&sort=asc&limit=1000",
+  "https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-05T13%3A30%3A00Z&end=2021-11-05T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-05&sort=asc&limit=1000",
+  "https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-08T14%3A30%3A00Z&end=2021-11-08T20%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-08&sort=asc&limit=1000",
+  "https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-26T14%3A30%3A00Z&end=2021-11-26T17%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-26&sort=asc&limit=1000"
+ ],
+ "max_requests": 30,
+ "max_minutes": 10,
+ "retries": 0,
+ "cells": 45,
+ "full_bars": 15930
+}

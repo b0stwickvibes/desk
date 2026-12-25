@@ -1,0 +1,88 @@
+$ python3 witness.py plan
+DRY RUN: nothing is sent. Later pages repeat the request with page_token added.
+plan sha256 9aba3a8cbd00b849024165824f84b79efd8f9358408aefc209a73e06b3c6d78a
+
+2021-07-19 Monday, 390 minutes x 9 names = 3510 bars, 4 pages
+  GET https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-07-19T13%3A30%3A00Z&end=2021-07-19T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-07-19&sort=asc&limit=1000
+
+2021-07-20 Tuesday, 390 minutes x 9 names = 3510 bars, 4 pages
+  GET https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-07-20T13%3A30%3A00Z&end=2021-07-20T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-07-20&sort=asc&limit=1000
+
+2021-11-05 Friday, 390 minutes x 9 names = 3510 bars, 4 pages
+  GET https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-05T13%3A30%3A00Z&end=2021-11-05T19%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-05&sort=asc&limit=1000
+
+2021-11-08 Monday, 390 minutes x 9 names = 3510 bars, 4 pages
+  GET https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-08T14%3A30%3A00Z&end=2021-11-08T20%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-08&sort=asc&limit=1000
+
+2021-11-26 Friday, 210 minutes x 9 names = 1890 bars, 2 pages
+  GET https://data.alpaca.markets/v2/stocks/bars?symbols=AAPL%2CCAT%2CDE%2CJNJ%2CLLY%2CMSFT%2CNVDA%2CUNH%2CUNP&timeframe=1Min&start=2021-11-26T14%3A30%3A00Z&end=2021-11-26T17%3A59%3A00Z&feed=sip&adjustment=raw&asof=2021-11-26&sort=asc&limit=1000
+
+45 name-dates, 15930 bars if complete, 18 pages expected, hard stop at 30 requests
+
+$ python3 -m pytest -q test_witness.py
+.............................................                            [100%]
+45 passed in 6.38s
+
+$ python3 receipt.py
+complete synthetic capture: PASS (45 name-dates, SYNTHETIC)
+
+AUTHENTIC-LOOKING BUT INCOMPLETE: 2021-11-05, final page lost in transit
+  page 1: status 200, SYNTHETIC-0008, hash ok, 1000 bars, next_page_token SYNTH-2021-11-05-2
+  page 2: status 200, SYNTHETIC-0009, hash ok, 1000 bars, next_page_token SYNTH-2021-11-05-3
+  page 3: status 200, SYNTHETIC-0010, hash ok, 1000 bars, next_page_token None
+  validator: REJECTED - 2 of 45 name-dates incomplete
+    AAPL  390/390 COMPLETE
+    CAT   390/390 COMPLETE
+    DE    390/390 COMPLETE
+    JNJ   390/390 COMPLETE
+    LLY   390/390 COMPLETE
+    MSFT  390/390 COMPLETE
+    NVDA  390/390 COMPLETE
+    UNH   270/390 FAIL - key or last minute missing
+    UNP     0/390 FAIL - no bars
+
+[incomplete]
+  last page lost, looks finished           REJECTED - 2 of 45 name-dates incomplete
+  last page not saved, token still open    REJECTED - 2021-11-05 page 3: more pages exist but were not saved
+  one name missing on one date             REJECTED - 1 of 45 name-dates incomplete
+  afternoon missing for one name           REJECTED - 1 of 45 name-dates incomplete
+  10:01 minute missing                     REJECTED - 1 of 45 name-dates incomplete
+  last minute missing                      REJECTED - 1 of 45 name-dates incomplete
+  four single gaps (over 1%)               REJECTED - 1 of 45 name-dates incomplete
+  two missing minutes in a row             REJECTED - 1 of 45 name-dates incomplete
+  a whole date missing                     REJECTED - dates missing, extra or out of order
+
+[bad content]
+  repeated bar                             REJECTED - 2021-07-19 page 1 AAPL: repeated or out-of-order bar 2021-07-19T13:34:00Z
+  13:00 bar on the early close             REJECTED - 2021-11-26 page 1 AAPL: bar outside the planned minutes 2021-11-26T18:00:00Z
+  summer clock used in November            REJECTED - 2021-11-08 page 1 AAPL: bar outside the planned minutes 2021-11-08T13:30:00Z
+  unplanned symbol                         REJECTED - 2021-07-19 page 1: no bars or an unplanned symbol
+  NaN price                                REJECTED - 2021-07-19 page 2: NaN is not a number
+  close above high                         REJECTED - 2021-07-19 page 2 JNJ: incoherent prices
+  zero volume                              REJECTED - 2021-07-19 page 2 JNJ: bad volume or trade count
+  split-adjusted prices                    REJECTED - NVDA: overnight ratio 1.00, expected about 4 for raw prices
+  error message saved as data              REJECTED - 2021-07-20 page 2: response fields
+  web page saved as data                   REJECTED - 2021-07-20 page 2: not valid JSON
+  null bars                                REJECTED - 2021-07-20 page 2: no bars or an unplanned symbol
+  page over its limit                      REJECTED - 2021-07-19 page 3: bar count over the page limit or empty
+
+[bad provenance]
+  one byte changed                         REJECTED - 2021-07-19 page 1: bytes do not match the manifest
+  status 206                               REJECTED - 2021-07-19 page 1: status 206
+  IEX feed requested                       REJECTED - 2021-07-19 page 1: request differs from the plan or the previous page's token
+  adjusted prices requested                REJECTED - 2021-07-19 page 1: request differs from the plan or the previous page's token
+  a name dropped from the request          REJECTED - 2021-07-19 page 1: request differs from the plan or the previous page's token
+  page fetched with the wrong token        REJECTED - 2021-07-19 page 3: request differs from the plan or the previous page's token
+  two pages swapped                        REJECTED - 2021-07-19 page 3: request differs from the plan or the previous page's token
+  request id repeated                      REJECTED - request ids missing or repeated
+  request id missing                       REJECTED - request ids missing or repeated
+  times run backward                       REJECTED - 2021-07-19 page 2: times overlap or run backward
+  ran over 10 minutes                      REJECTED - 2021-11-26 page 2: over the time limit
+  carried on after 403                     REJECTED - continued after a status that must stop the run
+  four retries on one page                 REJECTED - 2021-07-19 page 1: too many retries
+  over 30 requests                         REJECTED - over the request limit
+  different plan                           REJECTED - capture was made under a different plan
+  key header saved                         REJECTED - manifest contains something that looks like a credential
+  extra file in the folder                 REJECTED - files on disk differ from the manifest
+
+38 bad captures, 0 wrongly handled
