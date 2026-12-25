@@ -1,7 +1,14 @@
-# DR-1: the two-week dividend run-up
+# DR-2: the two-week dividend run-up
 
-FROZEN before any price in the test period was requested. `protocol.json` holds the numbers, `runup.py` the rule, `recheck.py` a second implementation.
-Any change makes a new study (DR-2). One rule, one look.
+FROZEN before any trade was scored. `protocol.json` holds the numbers, `runup.py` the rule, `recheck.py` a second implementation.
+Any change makes a new study (DR-3). One rule, one look.
+
+## Why DR-2
+DR-1 (commits 1c8e2dd, 1cbc787) never ran. Its input check rejected SPY, whose "all" feed is scaled by percentage instead of dollars, and four stocks with one
+empty zero-volume day each. It also showed that spin-offs are handled two ways: some already removed from the split feed, some not. By then the period A prices had
+been downloaded and I had seen data-quality output: dividend and event counts, days with moves above 18%, and prices around seven large payouts or spin-offs.
+No trade, control or placebo return had been computed. Only the reader changed, plus one exclusion: no trade may span a payout above 3% of price.
+Names, dates, trade, costs and bars are the same as DR-1.
 
 ## Hypothesis
 Large US stocks that pay quarterly dividends beat SPY over the 10 trading days before their expected ex-dividend date, by more than costs and by more
@@ -21,9 +28,10 @@ I expect less here, since it is public and these are the most heavily traded nam
 - Period A: events 2017 through 2021 decide. Period B: events 2022 through December 23, 2026 are the exam, fetched only if A passes everything.
 
 ## Data
-Robinhood daily bars, read-only. Two feeds: split-adjusted and "all". The "all" feed subtracts later dividends in dollars, so it is used only to find
-ex-dates and amounts, never for returns. Filler bars count as missing. A stock is rejected for duplicate, malformed or out-of-order prices, or over 1% missing days.
-Raw prices stay in the temporary workspace and never go into Git or Drive. A spin-off missing from both feeds would look like a loss on that day.
+Robinhood daily bars, read-only. Two feeds: split-adjusted and "all". For stocks the "all" feed subtracts later dividends in dollars, for SPY it scales
+by percentage; either way it is used only to find ex-dates and amounts, never for returns. Filler and zero-volume bars count as missing. A stock is rejected for duplicate, malformed or out-of-order prices, or over 1% missing days.
+Raw prices stay in the temporary workspace and never go into Git or Drive. A trade, control or placebo window across
+a payout above 3% of price is dropped, since the feed may or may not have removed it already. A spin-off missing from both feeds would look like a loss.
 
 ## Costs
 5 bp a side on the stock and 1 bp a side on SPY: 0.12% a round trip. Stress: double. Assumed. No short-sale fee, tax or dividend owed on the SPY short beyond what its return includes.

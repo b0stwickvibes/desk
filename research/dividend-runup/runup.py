@@ -1,4 +1,4 @@
-"""DR-1: do big dividend payers rise in the two weeks before their expected ex-dividend date? Rule in PROTOCOL.md."""
+"""DR-2: do big dividend payers rise in the two weeks before their expected ex-dividend date? Rule in PROTOCOL.md."""
 import json, math
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,37 +9,38 @@ A, B, SH = P["entry_before"], P["exit_before"], P["control_shift"]
 class Bad(ValueError): pass
 
 def bars(raw, sym):
-    """One Robinhood result -> {date: (open, close)}. Filler bars are dropped, malformed ones reject the stock."""
+    """One Robinhood result -> {date: (open, close)}. Filler and zero-volume bars are dropped, malformed ones reject the stock."""
     if raw.get("symbol") != sym or raw.get("interval") != "day": raise Bad("wrong series")
     out = {}
     for b in raw["bars"]:
-        if b.get("interpolated"): continue
+        if b.get("interpolated") or b["volume"] <= 0: continue
         d, o, c, h, l = b["begins_at"][:10], *(float(b[k + "_price"]) for k in ("open", "close", "high", "low"))
         if d in out: raise Bad("duplicate day")
-        if not all(map(math.isfinite, (o, c, h, l))) or b["volume"] <= 0: raise Bad("bad number")
+        if not all(map(math.isfinite, (o, c, h, l))): raise Bad("bad number")
         if not l - 1e-6 <= min(o, c) <= max(o, c) <= h + 1e-6: raise Bad("price order")
         out[d] = (o, c)
     return out
 
-def series(split, allin, days, sym):
-    """-> open, close, cash dividend by trading day. The 'all' feed subtracts later dividends, so split minus all steps down on each ex-date."""
+def series(split, allin, days, sym, hedge=False):
+    """-> open, close, cash dividend by trading day. For stocks the 'all' feed subtracts later dividends in dollars, so split minus all steps down
+    on each ex-date. For SPY it scales by a percentage, so the ratio steps up. A payout above 3% is NaN: no trade may span it."""
     s, a = bars(split, sym), bars(allin, sym)
     if any(v[k] <= 0 for v in s.values() for k in (0, 1)): raise Bad("non-positive price")
     if not set(s) <= set(days): raise Bad("day outside calendar")
     o, c, q = (np.full(len(days), np.nan) for _ in range(3))
     for i, d in enumerate(days):
         if d in s and d in a:
-            o[i], c[i] = s[d]; q[i] = s[d][1] - a[d][1]
-            if abs((s[d][0] - a[d][0]) - q[i]) > .011: raise Bad("adjustment not a constant")
+            o[i], c[i] = s[d]; q[i] = a[d][1] / s[d][1] if hedge else s[d][1] - a[d][1]
+            if abs((a[d][0] / s[d][0] if hedge else s[d][0] - a[d][0]) - q[i]) > (1e-5 if hedge else .011): raise Bad("adjustment not a constant")
     if np.isnan(c).mean() > P["max_missing_bars"]: raise Bad("too many missing days")
-    div, last = np.zeros(len(days)), None
+    div, last, ref = np.zeros(len(days)), None, None
     for i in range(len(days)):
         if np.isnan(q[i]): continue
         if last is not None:
-            step = last - q[i]
+            step = ref * (1 - last / q[i]) if hedge else last - q[i]
             if step < -.011: raise Bad("adjustment rises")
-            if step > .011: div[i] = step
-        last = q[i]
+            if step > .011: div[i] = step if step <= P["max_regular_yield"] * ref else np.nan
+        last, ref = q[i], c[i]
     return o, c, div
 
 def events(o, c, div, days, span):

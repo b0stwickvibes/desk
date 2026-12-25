@@ -3,27 +3,29 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 P = json.loads((Path(__file__).parent / "protocol.json").read_text())
-def load(pair):
-    s = {b["begins_at"][:10]: b for b in pair[0]["bars"] if not b.get("interpolated")}; a = {b["begins_at"][:10]: b for b in pair[1]["bars"] if not b.get("interpolated")}
+def load(pair, percent=False):
+    s, a = ({b["begins_at"][:10]: b for b in x["bars"] if not b.get("interpolated") and b["volume"] > 0} for x in pair)
     px, cash, last = {}, {}, None
     for d in sorted(set(s) & set(a)):
-        px[d] = float(s[d]["open_price"]), float(s[d]["close_price"]); gap = px[d][1] - float(a[d]["close_price"])
-        if last is not None and last - gap > .011: cash[d] = last - gap
-        last = gap
+        px[d] = float(s[d]["open_price"]), float(s[d]["close_price"]); adj = float(a[d]["close_price"])
+        if last:
+            paid = last[0] * (1 - (last[1] / last[0]) / (adj / px[d][1])) if percent else (last[0] - last[1]) - (px[d][1] - adj)
+            if paid > .011: cash[d] = paid if paid <= .03 * last[0] else None
+        last = px[d][1], adj
     return px, cash
 def trades(raw, days, span):
-    pos = {d: i for i, d in enumerate(days)}; SPY = load(raw["SPY"]); out = []
+    pos = {d: i for i, d in enumerate(days)}; SPY = load(raw["SPY"], True); out = []
     def gain(x, i, j):
         px, cash = x
         if i < 0 or j >= len(days) or days[i] not in px: return None
         if days[j] not in px: return -.10
+        if any(v is None for d, v in cash.items() if days[i] < d <= days[j]): return None
         return (px[days[j]][1] - px[days[i]][0] + sum(v for d, v in cash.items() if days[i] < d <= days[j])) / px[days[i]][0]
     for sym in raw:
         if sym == "SPY": continue
         x = load(raw[sym]); px, cash = x; known = sorted(px); reg = []
         for d in sorted(cash):
-            i = pos[d]; ref = px[days[i - 1]][1] if days[i - 1] in px else px[d][1]
-            if cash[d] <= .03 * ref: reg.append(d)
+            if cash[d] is not None: reg.append(d)
         prior = None
         for d in reg:
             t = date.fromisoformat(d); count = len([e for e in reg if t <= date.fromisoformat(e) <= t + timedelta(days=340)]); want = (t + timedelta(days=364)).isoformat()

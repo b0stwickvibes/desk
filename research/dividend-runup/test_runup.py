@@ -4,7 +4,7 @@ from unittest import mock
 import numpy as np
 import recheck, runup as r, synth
 SPAN = r.P["period_a"]["events"]
-def load(days, raw): return {k: r.series(*v, days, k) for k, v in raw.items() if k != "SPY"}, r.series(*raw["SPY"], days, "SPY")
+def load(days, raw): return {k: r.series(*v, days, k) for k, v in raw.items() if k != "SPY"}, r.series(*raw["SPY"], days, "SPY", True)
 def flat(T=60, p=100.): return np.full(T, p), np.full(T, p), np.zeros(T)
 
 class Inputs(unittest.TestCase):
@@ -24,6 +24,17 @@ class Inputs(unittest.TestCase):
                 with self.assertRaises(r.Bad): r.series(x, a, days, "S00")
     def test_dividends_recovered(self):
         days, raw = synth.make(2, 1); _, _, div = r.series(*raw["S00"], days, "S00"); self.assertGreater((div > 0).sum(), 20); self.assertTrue(((div[div > 0] > .1) & (div[div > 0] < 5)).all())
+
+    def test_spy_percentage_feed(self):
+        days, raw = synth.make(2, 1); _, _, div = r.series(*raw["SPY"], days, "SPY", True); c = r.series(*raw["SPY"], days, "SPY", True)[1]; e = np.flatnonzero(div); self.assertGreater(len(e), 20); np.testing.assert_allclose(div[e] / c[e - 1], .004, atol=2e-4)
+        with self.assertRaises(r.Bad): r.series(*raw["SPY"], days, "SPY")
+        with self.assertRaises(r.Bad): r.series(*raw["S00"], days, "S00", True)
+    def test_large_payout_blocks_any_hold_across_it(self):
+        days, raw = synth.make(2, 1); s, a = copy.deepcopy(raw["S00"])
+        for b in a["bars"][:700]: b.update({k: f"{float(b[k]) - 9:.6f}" for k in ("open_price", "close_price", "high_price", "low_price")})
+        x = r.series(s, a, days, "S00"); self.assertTrue(np.isnan(r.leg(x, 695, 704))); self.assertTrue(np.isfinite(r.leg(x, 700, 709))); self.assertTrue(np.isfinite(r.leg(x, 690, 699))); self.assertNotIn(700, [i for i in np.flatnonzero(x[2]) if x[2][i] > 0])
+    def test_empty_day_is_missing(self):
+        days, raw = synth.make(2, 1); s, a = copy.deepcopy(raw["S00"]); s["bars"][300]["volume"] = 0; self.assertTrue(np.isnan(r.series(s, a, days, "S00")[1][300]))
 
 class Rule(unittest.TestCase):
     def test_leg(self):
@@ -47,6 +58,7 @@ class Rule(unittest.TestCase):
         days, raw = synth.make(5, 12, run_up=.005); g = np.random.default_rng(1)
         for k in list(raw)[1:]:
             for i in g.integers(300, 1500, 8): raw[k][0]["bars"][i]["interpolated"] = True
+            for b in raw[k][1]["bars"][:700 + 13 * len(k) + int(k[1:])]: b.update({q: f"{float(b[q]) - 20:.6f}" for q in ("open_price", "close_price", "high_price", "low_price")})
         data, spy = load(days, raw); mine = [(n, days[k], r.hedged(s, spy, k) - .0012) for n, s in data.items() for k in r.events(*s, days, SPAN)]; mine = [m for m in mine if np.isfinite(m[2])]; other = recheck.trades(raw, days, SPAN)
         self.assertGreater(len(other), 180); self.assertEqual([m[:2] for m in mine], [m[:2] for m in other]); np.testing.assert_allclose([m[2] for m in mine], [m[2] for m in other], atol=1e-9)
 

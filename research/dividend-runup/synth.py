@@ -15,6 +15,9 @@ def make(seed, n=80, run_up=0., drift=0., hidden=False):
             for e in ex: r[max(e - 10, 0):e] += run_up / 10
         c = np.empty(T); o = np.empty(T); p = 100.
         for t in range(T):
-            pay = round(.006 * p, 2) if t in ex else 0.; div[t] = pay; o[t] = p - pay; p = o[t] * (1 + r[t]); c[t] = p
-        c, o = np.round(c, 2), np.round(o, 2); q = div.sum() - np.cumsum(div); out[name] = (raw(name, days, o, c, 0 * q), raw(name, days, o, c, q))
+            pay = round((.004 if name == "SPY" else .006) * p, 2) if t in ex else 0.; div[t] = pay; o[t] = p - pay; p = o[t] * (1 + r[t]); c[t] = p
+        c, o = np.round(c, 2), np.round(o, 2); q = div.sum() - np.cumsum(div)
+        if name == "SPY":                                               # percentage-adjusted feed
+            f = np.ones(T); f[1:] = 1 - div[1:] / c[:-1]; scale = np.append(np.cumprod(f[::-1])[::-1][1:], 1.); out[name] = (raw(name, days, o, c, 0 * q), raw(name, days, o * scale, c * scale, 0 * q)); continue
+        out[name] = (raw(name, days, o, c, 0 * q), raw(name, days, o, c, q))
     return days, out

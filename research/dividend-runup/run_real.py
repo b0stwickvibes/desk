@@ -1,4 +1,4 @@
-"""Run DR-1 on saved Robinhood responses. Usage: run_real.py FOLDER a|b. Period b needs a passing result_a.json."""
+"""Run DR-2 on saved Robinhood responses. Usage: run_real.py FOLDER a|b. Period b needs a passing result_a.json."""
 import json, sys
 from pathlib import Path
 import recheck, runup as r
@@ -15,7 +15,7 @@ def main(folder, period):
             feeds[key] = s
     keep = lambda s: dict(s, bars=[b for b in s["bars"] if cfg["data"][0] <= b["begins_at"][:10] <= cfg["data"][1]])
     pair = lambda n: (keep(feeds[n, "split"]), keep(feeds[n, "all"]))
-    days = sorted(r.bars(pair("SPY")[0], "SPY")); spy = r.series(*pair("SPY"), days, "SPY"); data, raw, out = {}, {"SPY": pair("SPY")}, {}
+    days = sorted(r.bars(pair("SPY")[0], "SPY")); spy = r.series(*pair("SPY"), days, "SPY", True); data, raw, out = {}, {"SPY": pair("SPY")}, {}
     for n in r.P["names"].split():
         try: data[n] = r.series(*pair(n), days, n); raw[n] = pair(n)
         except (KeyError, r.Bad) as e: out[n] = f"{type(e).__name__}: {e}"
