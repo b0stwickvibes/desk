@@ -1,0 +1,48 @@
+$ python3 -m pytest -q test_gate.py
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+.........................................                                [100%]
+185 passed in 0.42s
+$ python3 snapshot_check.py
+nasdaqlisted.txt: 5590 rows, footer 2026-12-17 12:11:00 (zone unproven), sha256 0f69fe168444
+otherlisted.txt: 7729 rows, footer 2026-12-17 12:11:00 (zone unproven), sha256 0fe3ab6755c3
+GATE: REJECTED - no receipt for both files
+rows 13319 states {'EXCLUDED': 9204, 'INCLUDED': 3688, 'UNRESOLVED': 427} sum ok True
+   5887  EXCLUDED   ETF
+   3688  INCLUDED   common-stock title
+   1748  EXCLUDED   other security title
+   1191  EXCLUDED   ordinary or common shares title, outside the subset
+    340  EXCLUDED   venue
+    220  UNRESOLVED title gives no share type
+    207  UNRESOLVED common stock plus another security or fund word
+     38  EXCLUDED   test issue
+INCLUDED sample:
+    SR | Spire Inc. Common Stock
+    PAL | Proficient Auto Logistics, Inc. - Common Stock
+    MGY | Magnolia Oil & Gas Corporation Class A Common Stock
+    WMK | Weis Markets, Inc. Common Stock
+    QUBT | Quantum Computing Inc. - Common Stock
+    ARAY | Accuray Incorporated - Common Stock
+    INDB | Independent Bank Corp. - Common Stock
+    TSGB | Treasure Global Inc. - Common Stock
+    STTK | Shattuck Labs, Inc. - Common Stock
+    PPC | Pilgrim's Pride Corporation - Common Stock
+    NYC | American Strategic Investment Co. Class A Common Stock
+    SCM | Stellus Capital Investment Corporation Common Stock
+    LOAN | Manhattan Bridge Capital, Inc - Common Stock
+    SPRB | Spruce Biosciences, Inc. - Common Stock
+UNRESOLVED sample:
+    FCPT | Four Corners Property Trust, Inc. Common Stock
+    NMS | Nuveen Minnesota Quality Municipal Income Fund
+    BAM | Brookfield Asset Management Inc Class A Limited Voting Shares
+    LPL | LG Display Co, Ltd AMERICAN DEPOSITORY SHARES
+    SGRY | Surgery Partners, Inc. - Common Stock
+    CII | BlackRock Enhanced Large Cap Core Fund, Inc. Common Stock
+    T | AT&T Inc.
+    NTRS | Northern Trust Corporation - Common Stock
+    OIA | Invesco Municipal Income Opportunities Trust Common Stock
+    VCV | Invesco California Value Municipal Income Trust Common Stock
+    BTT | BlackRock Municipal 2030 Target Term Trust
+    MS$F | Morgan Stanley Dep Shs Rpstg 1/1000th Int Prd Ser F Fxd to Flag
+    RMT | Royce Micro-Cap Trust, Inc. Common Stock
+    VMO | Invesco Municipal Opportunity Trust Common Stock

@@ -1,0 +1,79 @@
+BEFORE, code at 8cf16af
+  NYSE American stock: INCLUDED
+  row flagged NextShares=Y: INCLUDED
+  15 calendar days, weekends and New Year's Day included: LIQUID
+  15 dates from a year earlier: LIQUID
+  infinite volume: LIQUID
+  close above the day's high: LIQUID
+
+AFTER. shipped calendars: {}
+scope label: Common-stock-titled subset of Nasdaq and NYSE main listings. Screened by name; share type not verified.
+
+[scope]
+  NYSE main                                      INCLUDED - common-stock title
+  Nasdaq, NextShares N                           INCLUDED - common-stock title
+  NYSE American                                  EXCLUDED - venue
+  venue code P                                   EXCLUDED - venue
+  venue code Z                                   EXCLUDED - venue
+  venue code V                                   EXCLUDED - venue
+  venue code F                                   EXCLUDED - venue
+  venue code M                                   EXCLUDED - venue
+  NextShares Y with a common-stock title         EXCLUDED - NextShares
+  Nasdaq row, NextShares flag missing            UNRESOLVED - NextShares flag missing
+  Nasdaq row, NextShares flag blank              UNRESOLVED - NextShares flag missing
+
+[calendar] liquidity screen, clean bars
+  not reviewed                                   REJECTED - exchange calendar 'synthetic' is not on the reviewed list
+  a session left out                             REJECTED - exchange calendar does not account for every weekday exactly once
+  a holiday also listed as a session             REJECTED - exchange calendar does not account for every weekday exactly once
+  a weekend day listed as a session              REJECTED - exchange calendar does not account for every weekday exactly once
+  ends before the session                        REJECTED - exchange calendar does not account for every weekday exactly once
+  starts too late to reach back 15               REJECTED - exchange calendar does not reach back far enough
+  session is an early close                      REJECTED - 2030-01-15: not a listed full session
+  session is a closure                           REJECTED - 2030-01-15: not a listed full session
+  no source hash                                 REJECTED - exchange calendar entry is incomplete
+  no reviewer                                    REJECTED - exchange calendar entry is incomplete
+  dates given as text                            REJECTED - exchange calendar has a bad date
+
+[valid window] state LIQUID sessions 12-21 12-24 12-26 12-27 12-28 12-31 01-02 01-03 01-04 01-07 01-08 01-09 01-10 01-11 01-14
+
+[daily bars] one clean name plus one faulty name, both with perfect opening bars
+  no bars                                        UNRESOLVED, counted 1/2 passed False - no bars
+  newest session missing                         UNRESOLVED, counted 1/2 passed False - missing bar
+  oldest session missing                         UNRESOLVED, counted 1/2 passed False - missing bar
+  early-close session missing                    UNRESOLVED, counted 1/2 passed False - missing bar
+  T-1 skipped, one older added                   UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  a whole older window                           UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  extra older session                            UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  bar on a holiday                               UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  bar on a Saturday                              UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  exact duplicate                                UNRESOLVED, counted 1/2 passed False - duplicate bar
+  conflicting duplicate                          UNRESOLVED, counted 1/2 passed False - duplicate bar
+  midnight UTC, not New York                     UNRESOLVED, counted 1/2 passed False - wrong timestamp
+  timestamp without zone                         UNRESOLVED, counted 1/2 passed False - timestamp has no zone
+  one IEX bar                                    UNRESOLVED, counted 1/2 passed False - wrong feed
+  minute bar                                     UNRESOLVED, counted 1/2 passed False - wrong timeframe
+  split-adjusted bar                             UNRESOLVED, counted 1/2 passed False - wrong adjustment
+  adjustment label missing                       UNRESOLVED, counted 1/2 passed False - wrong adjustment
+  NaN close                                      UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  infinite volume                                UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  infinite high                                  UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  volume too large for a float                   UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  price as text                                  UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  true as volume                                 UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  open missing                                   UNRESOLVED, counted 1/2 passed False - missing or non-finite value
+  zero volume                                    UNRESOLVED, counted 1/2 passed False - non-positive price or volume
+  negative volume                                UNRESOLVED, counted 1/2 passed False - non-positive price or volume
+  zero low                                       UNRESOLVED, counted 1/2 passed False - non-positive price or volume
+  close above high                               UNRESOLVED, counted 1/2 passed False - incoherent prices
+  open below low                                 UNRESOLVED, counted 1/2 passed False - incoherent prices
+  high below low                                 UNRESOLVED, counted 1/2 passed False - incoherent prices
+  volumes that overflow when added               UNRESOLVED, counted 1/2 passed False - sums overflow
+
+[bars from the session or later]
+  bar dated the session itself                   DAY REJECTED - X: bar dated 2030-01-15 or later in the screen
+  bar dated after the session                    DAY REJECTED - X: bar dated 2030-01-15 or later in the screen
+  session bar hidden behind a wrong feed label   DAY REJECTED - X: bar dated 2030-01-15 or later in the screen
+  session bar without a zone                     DAY REJECTED - X: bar dated 2030-01-15 or later in the screen
+
+57 cases, 0 wrongly handled
