@@ -23,5 +23,5 @@ def main(folder, period):
     if "net_pct" in res:
         o = recheck.trades(raw, days, cfg["events"]); res["second_version"] = dict(trades=len(o), net_pct=sum(x[2] for x in o) / len(o) * 100)
         res["agree"] = len(o) == res["traded"] and abs(res["second_version"]["net_pct"] - res["net_pct"]) < 1e-9
-    (HERE / f"result_{period}.json").write_text(json.dumps(res, indent=1) + "\n"); print(json.dumps(res, indent=1))
+    text = json.dumps(res, indent=1, default=lambda v: v.item()); (HERE / f"result_{period}.json").write_text(text + "\n"); print(text)
 if __name__ == "__main__": main(*sys.argv[1:])
