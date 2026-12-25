@@ -1,14 +1,15 @@
-# DR-2: the two-week dividend run-up
+# DR-3: the two-week dividend run-up
 
 FROZEN before any trade was scored. `protocol.json` holds the numbers, `runup.py` the rule, `recheck.py` a second implementation.
-Any change makes a new study (DR-3). One rule, one look.
+Any change makes a new study (DR-4). One rule, one look.
 
-## Why DR-2
+## Why DR-3
 DR-1 (commits 1c8e2dd, 1cbc787) never ran. Its input check rejected SPY, whose "all" feed is scaled by percentage instead of dollars, and four stocks with one
 empty zero-volume day each. It also showed that spin-offs are handled two ways: some already removed from the split feed, some not. By then the period A prices had
 been downloaded and I had seen data-quality output: dividend and event counts, days with moves above 18%, and prices around seven large payouts or spin-offs.
+DR-2 (commit 3f959e1) never ran either: SPY's "all" feed has wrong opening prices on 11 days, mostly December 2017. The trade never uses that field, so it is no longer checked for SPY.
 No trade, control or placebo return had been computed. Only the reader changed, plus one exclusion: no trade may span a payout above 3% of price.
-Names, dates, trade, costs and bars are the same as DR-1.
+Names, dates, trade, costs and pass bars are the same as DR-1.
 
 ## Hypothesis
 Large US stocks that pay quarterly dividends beat SPY over the 10 trading days before their expected ex-dividend date, by more than costs and by more

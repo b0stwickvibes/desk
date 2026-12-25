@@ -28,6 +28,7 @@ class Inputs(unittest.TestCase):
     def test_spy_percentage_feed(self):
         days, raw = synth.make(2, 1); _, _, div = r.series(*raw["SPY"], days, "SPY", True); c = r.series(*raw["SPY"], days, "SPY", True)[1]; e = np.flatnonzero(div); self.assertGreater(len(e), 20); np.testing.assert_allclose(div[e] / c[e - 1], .004, atol=2e-4)
         with self.assertRaises(r.Bad): r.series(*raw["SPY"], days, "SPY")
+        s, a = copy.deepcopy(raw["SPY"]); a["bars"][400]["open_price"] = a["bars"][400]["close_price"]; np.testing.assert_array_equal(r.series(s, a, days, "SPY", True)[2], div)
         with self.assertRaises(r.Bad): r.series(*raw["S00"], days, "S00", True)
     def test_large_payout_blocks_any_hold_across_it(self):
         days, raw = synth.make(2, 1); s, a = copy.deepcopy(raw["S00"])

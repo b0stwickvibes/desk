@@ -1,4 +1,4 @@
-"""DR-2: do big dividend payers rise in the two weeks before their expected ex-dividend date? Rule in PROTOCOL.md."""
+"""DR-3: do big dividend payers rise in the two weeks before their expected ex-dividend date? Rule in PROTOCOL.md."""
 import json, math
 from datetime import date, timedelta
 from pathlib import Path
@@ -23,7 +23,8 @@ def bars(raw, sym):
 
 def series(split, allin, days, sym, hedge=False):
     """-> open, close, cash dividend by trading day. For stocks the 'all' feed subtracts later dividends in dollars, so split minus all steps down
-    on each ex-date. For SPY it scales by a percentage, so the ratio steps up. A payout above 3% is NaN: no trade may span it."""
+    on each ex-date. For SPY it scales by a percentage, so the ratio of closes steps up
+    (its opens are wrong on some days and are not used). A payout above 3% is NaN: no trade may span it."""
     s, a = bars(split, sym), bars(allin, sym)
     if any(v[k] <= 0 for v in s.values() for k in (0, 1)): raise Bad("non-positive price")
     if not set(s) <= set(days): raise Bad("day outside calendar")
@@ -31,7 +32,7 @@ def series(split, allin, days, sym, hedge=False):
     for i, d in enumerate(days):
         if d in s and d in a:
             o[i], c[i] = s[d]; q[i] = a[d][1] / s[d][1] if hedge else s[d][1] - a[d][1]
-            if abs((a[d][0] / s[d][0] if hedge else s[d][0] - a[d][0]) - q[i]) > (1e-5 if hedge else .011): raise Bad("adjustment not a constant")
+            if not hedge and abs(s[d][0] - a[d][0] - q[i]) > .011: raise Bad("adjustment not a constant")
     if np.isnan(c).mean() > P["max_missing_bars"]: raise Bad("too many missing days")
     div, last, ref = np.zeros(len(days)), None, None
     for i in range(len(days)):

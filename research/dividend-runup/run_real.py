@@ -1,4 +1,4 @@
-"""Run DR-2 on saved Robinhood responses. Usage: run_real.py FOLDER a|b. Period b needs a passing result_a.json."""
+"""Run DR-3 on saved Robinhood responses. Usage: run_real.py FOLDER a|b. Period b needs a passing result_a.json."""
 import json, sys
 from pathlib import Path
 import recheck, runup as r
