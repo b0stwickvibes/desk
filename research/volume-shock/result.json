@@ -1,0 +1,32 @@
+{
+ "rule": "VS-1",
+ "days": 1411,
+ "active": 0.1824946846208363,
+ "gross_bp": 0.22695258364180876,
+ "net_bp": -0.40167959212006216,
+ "t": -0.9479953408433816,
+ "sharpe": -0.4069253556357727,
+ "shift_pctile": 76.8901569186876,
+ "above_p95": false,
+ "half1_bp": -0.4136707822112031,
+ "half2_bp": -0.3897053867174357,
+ "spy_bp": -0.5352179119677046,
+ "qqq_bp": -0.2681412722724197,
+ "maxdd": 0.0922342798579392,
+ "ex_crisis_bp": -0.5461138873132491,
+ "heavy_gross_bp_per_trade": 0.6164198181301098,
+ "normal_gross_bp_per_trade": -0.3742657407683684,
+ "diff_bp": 0.9464923098341497,
+ "diff_t": 0.7167017811634331,
+ "upper95_bp": 0.2953311426053387,
+ "net_at_2bp_side": -1.0303117678819333,
+ "heavy_trades": 1039,
+ "gates": {
+  "1 net>0 and t>=2.54": false,
+  "2 above 95th shift": false,
+  "3 both halves, both symbols": false,
+  "4 positive without the 2020 crash": false,
+  "5 heavy beats normal volume": false
+ },
+ "verdict": "NOT WORTH TRADING"
+}

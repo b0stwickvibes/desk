@@ -1,0 +1,4 @@
+SPY heavy trades 491 on days 246 | normal-volume trades 1524 | rms next-30-min bp 31.9 | missing volume blocks 0
+QQQ heavy trades 548 on days 269 | normal-volume trades 1454 | rms next-30-min bp 38.3 | missing volume blocks 0
+sessions 1411 | se if both symbols move together, bp/day 0.572 | smallest net effect seen 80% of the time at t 2.54: 1.93 bp/day = 5.3 bp per trade
+breakeven cost per trade 2 bp; average cost 0.736 bp/day
