@@ -68,3 +68,20 @@ def test_robustness_reports_all_four_and_fails_closed_on_no_trades() -> None:
     out = checks.robustness(bars, daily.simulate("QQQ", bars, cost_bps=1), cost_bps=1, trials=1, n_resamples=300, seed=1)
     assert set(out) == {"matched_vol_excess", "signal_shuffle", "deflated_sharpe", "without_best_year", "passed"}
     assert checks.robustness(bars, [], cost_bps=1, trials=1, n_resamples=300, seed=1)["passed"] is False
+
+
+def test_paper_tier_needs_out_of_sample_and_a_cost_cushion() -> None:
+    from desk.bench import tiers
+    bars = _bars(1500)
+    trades = daily.simulate("QQQ", bars, cost_bps=1)
+    rob = checks.robustness(bars, trades, cost_bps=1, trials=1, n_resamples=300, seed=1)
+    assert 0 < rob["signal_shuffle"]["exposure"] < 1
+    good = tiers.paper_tier(trades, rob, segment="holdout", holding_class="overnight")
+    assert good["passed"] is True and good["break_even_bps_per_side"] > 10
+    in_sample = tiers.paper_tier(trades, rob, segment="exploratory", holding_class="overnight")
+    assert in_sample["passed"] is False and in_sample["checks"]["out_of_sample"] is False
+    thin = [daily.Trade("X", t.entry, t.exit, t.held, 0.0004, 0.0002) for t in trades]   # 2 bps break-even
+    assert tiers.paper_tier(thin, rob, segment="holdout", holding_class="intraday")["checks"]["cost_stress"] is False
+    assert tiers.paper_tier([], rob, segment="holdout", holding_class="intraday")["passed"] is False
+    with pytest.raises(ValueError):
+        tiers.paper_tier(trades, rob, segment="holdout", holding_class="swing")

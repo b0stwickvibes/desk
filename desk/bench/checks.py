@@ -81,7 +81,7 @@ def signal_shuffle(bars: list[Bar], trades: list[Trade], *, draws: int, seed: in
     offsets = np.arange(1, n) if n - 1 <= draws else np.random.default_rng(seed).choice(np.arange(1, n), size=draws, replace=False)
     shifted = np.array([logret[np.roll(mask, int(o))].sum() for o in offsets])
     beats = float(np.mean(real > shifted))
-    return {"draws": len(offsets), "beats": beats, "bar": PASS_SHARE, "pass": beats >= PASS_SHARE}
+    return {"draws": len(offsets), "exposure": float(mask.mean()), "beats": beats, "bar": PASS_SHARE, "pass": beats >= PASS_SHARE}
 
 
 def deflated_sharpe(returns: np.ndarray, *, trials: int, trial_sharpe_var: float | None = None) -> dict[str, Any]:
