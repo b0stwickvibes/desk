@@ -1,0 +1,10 @@
+DEVELOPMENT 2016-05-02 .. 2021-12-22  (choosing only, not a result)
+NV-LS  net   1.38bp gross   2.18bp t  1.64 shift  99.9 halves  2.25/ 0.50 SPY  0.31 QQQ  2.44 active 27% eligible False
+N-LS   net   1.61bp gross   3.33bp t  1.61 shift  99.9 halves  2.03/ 1.19 SPY  0.23 QQQ  3.00 active 59% eligible False
+N-L    net   0.74bp gross   1.67bp t  1.31 shift  98.8 halves  0.63/ 0.85 SPY  0.28 QQQ  1.20 active 33% eligible False
+NH-LS  net   0.88bp gross   2.06bp t  0.71 shift  93.7 halves  2.02/-0.26 SPY -0.06 QQQ  1.82 active 59% eligible False
+V-L    net  -0.60bp gross   2.65bp t -0.53 shift  98.7 halves -1.68/ 0.48 SPY -1.97 QQQ  0.78 active 95% eligible False
+V-LS   net  -1.84bp gross   4.37bp t -1.07 shift  98.7 halves -3.26/-0.42 SPY -4.28 QQQ  0.60 active 100% eligible False
+F-LS   net  -1.32bp gross  -0.63bp t -2.18 shift  16.6 halves -2.60/-0.04 SPY -1.02 QQQ -1.62 active 26% eligible False
+R-LS   net  -1.77bp gross   0.23bp t -5.49 shift  76.7 halves -1.97/-1.58 SPY -3.00 QQQ -0.55 active 100% eligible False
+WINNER: NONE - STOP, exam stays unopened
