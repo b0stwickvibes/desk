@@ -1,0 +1,12 @@
+{
+ "id": "DR-1",
+ "names": "AAPL ABBV ABT ACN AIG ALL AMGN AXP BA BAC BK BLK BMY C CAT CL CMCSA COF COP COST CSCO CVS CVX DHR DIS DUK EMR EXC F FDX GD GE GILD GM GS HAL HD HON IBM INTC JNJ JPM KMI KO LLY LMT LOW MA MCD MDLZ MDT MET MMM MO MRK MS MSFT NEE NKE ORCL OXY PEP PFE PG PM QCOM SBUX SLB SO SPG T TGT TXN UNH UNP UPS USB V VZ WBA WFC WMT XOM",
+ "hedge": "SPY",
+ "period_a": {"data": ["2016-01-04", "2021-12-31"], "events": ["2017-01-01", "2021-12-31"]},
+ "period_b": {"data": ["2021-01-04", "2026-12-23"], "events": ["2022-01-01", "2026-12-23"]},
+ "repeat_days": 364, "entry_before": 10, "exit_before": 1, "control_shift": 21, "min_paid": 3, "max_paid": 5, "history_days": 340, "min_gap_days": 30, "max_regular_yield": 0.03,
+ "stock_bp_side": 5, "hedge_bp_side": 1, "stress_multiple": 2, "missing_exit_charge": -0.10, "max_missing_bars": 0.01,
+ "min_stocks": 60, "min_events": 1000, "max_mde": 0.006, "power_multiple": 3.84, "newey_west_weeks": 4,
+ "min_t": 3.0, "min_excess_t": 2.0, "placebo_shift": [15, 48], "placebo_draws": 1000, "min_placebo_pct": 95, "seed": 20261225,
+ "exam_min_events": 1000, "exam_min_t": 1.65
+}
