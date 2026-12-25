@@ -52,7 +52,7 @@ class Market:
             if len(k) > 1:
                 r[k[0] + 1:, n] = 0; r[k[1:], n] = np.log((self.C[k[1:], n] + self.D[k[1:], n]) / self.C[k[:-1], n])
         self.r = r; self.bad = np.cumsum(np.isnan(r), 0); self.cum = np.cumsum(np.nan_to_num(r), 0)
-        m = [(x.year, x.month) for x in self.d]; w = [x.toordinal() // 7 if x.weekday() < 7 else 0 for x in self.d]; w = [(x.toordinal() - 1) // 7 for x in self.d]
+        m = [(x.year, x.month) for x in self.d]; w = [(x.toordinal() - 1) // 7 for x in self.d]
         self.months = [(i, j) for i, j in blocks(m)]; self.weeks = [(i, j) for i, j in blocks(w)]
     def grow(self, n, a, b):
         n = [AT[x] for x in n]
@@ -60,7 +60,7 @@ class Market:
     def legs(self, i, j):
         """Return of every fund: buy at the open of day i, sell at the close of day j, keep payouts in between."""
         x = (self.C[j] - self.O[i] + self.D[i + 1:j + 1].sum(0)) / self.O[i]
-        return np.where(np.isfinite(self.O[i]) & np.isnan(self.C[j]), P["missing_exit_charge"], x)
+        return np.where(np.isfinite(self.O[i]) & np.isnan(self.C[j]), np.inf, x)          # inf = no exit price
 
 def blocks(key):
     cut = [0] + [i for i in range(1, len(key)) if key[i] != key[i - 1]] + [len(key)]
@@ -123,7 +123,10 @@ def trades(M, rule, span):
     """Weights and fund returns per trade. A trade whose period runs past the end of the data is dropped."""
     E = [(i, j, w) for i, j, w in RULES[rule](M) if w is not None and i > 0 and span[0] <= M.days[i] and M.days[j] <= span[1]]
     return np.array([(i, j) for i, j, _ in E], int).reshape(-1, 2), np.array([w for *_, w in E]).reshape(-1, len(NAMES)), np.array([M.legs(i, j) for i, j, _ in E]).reshape(-1, len(NAMES))
-def pnl(W, R): return np.where(W != 0, W * R, 0).sum(1) - 2 * (np.abs(W) * RATE).sum(1)
+def pnl(W, R):
+    """After-cost return per trade. A position with no exit price is charged 10% of its size, long or short."""
+    x = np.where(np.isinf(R), P["missing_exit_charge"] * np.abs(W), W * np.where(np.isinf(R), 0, R))
+    return np.where(W != 0, x, 0).sum(1) - 2 * (np.abs(W) * RATE).sum(1)
 
 def placebo(M, rule, when, W, R, end):
     """Same trades with the timing broken: positions slid along the calendar, or, for the two fixed-date rules, dates moved 5 to 12 trading days."""
