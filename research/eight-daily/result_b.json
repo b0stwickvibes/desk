@@ -1,0 +1,70 @@
+{
+ "mode": "b",
+ "days": 1292,
+ "first": "2021-11-01",
+ "last": "2026-12-23",
+ "funds": 2,
+ "rejected": {
+  "XLB": "KeyError: ('XLB', 'split')",
+  "XLE": "KeyError: ('XLE', 'split')",
+  "XLF": "KeyError: ('XLF', 'split')",
+  "XLI": "KeyError: ('XLI', 'split')",
+  "XLK": "KeyError: ('XLK', 'split')",
+  "XLP": "KeyError: ('XLP', 'split')",
+  "XLU": "KeyError: ('XLU', 'split')",
+  "XLV": "KeyError: ('XLV', 'split')",
+  "XLY": "KeyError: ('XLY', 'split')",
+  "EWA": "KeyError: ('EWA', 'split')",
+  "EWC": "KeyError: ('EWC', 'split')",
+  "EWD": "KeyError: ('EWD', 'split')",
+  "EWG": "KeyError: ('EWG', 'split')",
+  "EWH": "KeyError: ('EWH', 'split')",
+  "EWI": "KeyError: ('EWI', 'split')",
+  "EWJ": "KeyError: ('EWJ', 'split')",
+  "EWL": "KeyError: ('EWL', 'split')",
+  "EWP": "KeyError: ('EWP', 'split')",
+  "EWQ": "KeyError: ('EWQ', 'split')",
+  "EWS": "KeyError: ('EWS', 'split')",
+  "EWT": "KeyError: ('EWT', 'split')",
+  "EWU": "KeyError: ('EWU', 'split')",
+  "EWW": "KeyError: ('EWW', 'split')",
+  "EWY": "KeyError: ('EWY', 'split')",
+  "EWZ": "KeyError: ('EWZ', 'split')",
+  "EFA": "KeyError: ('EFA', 'split')",
+  "EEM": "KeyError: ('EEM', 'split')",
+  "GLD": "KeyError: ('GLD', 'split')",
+  "DBC": "KeyError: ('DBC', 'split')",
+  "HYG": "KeyError: ('HYG', 'split')",
+  "IEF": "KeyError: ('IEF', 'split')"
+ },
+ "rules": {
+  "R3": {
+   "verdict": "FAIL",
+   "checks": {
+    "after_costs": false,
+    "double_costs": true
+   },
+   "rule": "R3",
+   "events": 59,
+   "first": "2022-01-25",
+   "noise_pct": 0.2205638452993299,
+   "traded": 59,
+   "gross_pct": 0.2587990169717622,
+   "net_pct": 0.21879901697176218,
+   "t": 1.0284426051734161,
+   "stress_pct": 0.17879901697176218,
+   "placebo_pct": 99.5,
+   "placebo_avg_pct": -0.35763904171125216,
+   "win_pct": 54.23728813559322,
+   "half1_pct": 0.2436960156496237,
+   "half2_pct": 0.19473191824982944,
+   "without_best5_pct": -0.039476928162053414,
+   "recent_pct": 0.21879901697176218,
+   "second_version": {
+    "trades": 59,
+    "net_pct": 0.21879901697176218,
+    "agree": true
+   }
+  }
+ }
+}
