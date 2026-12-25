@@ -1,0 +1,18 @@
+{
+ "id": "PS-1",
+ "sectors": {
+  "drug makers": ["ABBV", "BMY", "JNJ", "LLY", "MRK", "PFE"],
+  "chip makers": ["AMD", "AVGO", "MU", "NVDA", "QCOM", "TXN"],
+  "machinery": ["CAT", "CMI", "DE", "EMR", "ETN", "PCAR"]
+ },
+ "period_a": ["2021-12-23", "2024-12-31"],
+ "period_b": ["2025-01-02", "2026-12-22"],
+ "sw1_dates_never_used": ["2021-07-19", "2021-07-20", "2021-11-05", "2021-11-08", "2021-11-26"],
+ "warmup_sessions": 60, "outsized_z": 2.0, "control_days": 5, "newey_west_lags": 5,
+ "cost_bp_side": 2.0, "stress_bp_side": 3.0,
+ "min_usable": 0.95, "min_event_dates": 150, "min_events_per_sector": 30, "max_mde_bp": 10.0, "power_multiple": 3.84,
+ "max_unresolved": 0.01, "unresolved_charge_bp": 100.0,
+ "min_t": 3.0, "min_excess_t": 2.0, "min_fake_pct": 95.0, "fake_draws": 1000, "seed": 20261224,
+ "min_exam_dates": 75, "min_exam_t": 1.65,
+ "calendar_receipts": [], "authorized_source": null
+}

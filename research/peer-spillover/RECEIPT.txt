@@ -1,0 +1,87 @@
+PS-1 SYNTHETIC RECEIPT, Thu 2026-12-24. Rule locked first, in commit 95469f9f1b0ac6a54609886e01a2a4e3f41f2487.
+Every price below is invented. No real price was requested, read or stored. No network, no keys.
+The rule was adjusted on invented data before the lock: median instead of mean market move, and costs raised from 1 to 2 bp a side.
+
+What it shows: the logic does what PROTOCOL.md says, and rejects noise and a shared market move.
+What it does not show: that the effect exists, that real inputs are complete, or that anything makes money.
+Weak spots: a sector-wide move that fully carries on passed 11 of 40, so a real pass would not prove the leader caused it. The scoring
+gates do NOT catch a leaky clock (22 of 24 passed); only the timing test does, so that test must run with any real study.
+At 10% follow-through the rule found the effect only 17 times in 40.
+
+INVENTED MARKETS, 820 sessions each. Made-up-group check uses 40 draws here (1,000 in a real run).
+what was planted                      runs  gross    net     t  excess   PASS | simple version: gross  t>=3
+nothing planted                        200  -0.05  -7.03 -3.53   -0.20    0/200|                 0.05    0/200
+shared market move, 100% carries on    200   1.81  -5.82 -2.82    0.85    0/200|                28.40  200/200
+sector-wide move, 40% carries on        60   4.81  -2.07 -0.98    2.90    0/60 |                 4.93    7/60
+sector-wide move, 100% carries on       40  12.10   5.64  2.20    7.53   11/40 |                12.34   35/40
+peers copy 5% of leader's move          40   7.15   0.20  0.07    7.01    0/40 |                 7.35   19/40
+peers copy 10%                          40  14.02   7.15  3.20   13.70   17/40 |                14.63   40/40
+peers copy 15%                          40  20.85  14.11  5.84   20.36   40/40 |                21.90   40/40
+peers copy 20%                          24  27.41  20.80  8.02   26.50   24/24 |                28.47   24/24
+LEAKY CLOCK, nothing planted            24  20.40  13.51  5.59    3.12   22/24 
+
+TESTS (clean copy of the locked commit, network off)
+python3 -m unittest -v test_spill   [three classes run in parallel]
+test_bad_rows_rejected (test_spill.Inputs.test_bad_rows_rejected) ... ok
+test_blocked_as_shipped (test_spill.Inputs.test_blocked_as_shipped) ... ok
+test_clean_day (test_spill.Inputs.test_clean_day) ... ok
+test_dates (test_spill.Inputs.test_dates) ... ok
+test_gaps (test_spill.Inputs.test_gaps) ... ok
+test_summer_clock (test_spill.Inputs.test_summer_clock) ... ok
+Ran 6 tests in 0.197s
+OK
+Signal read to 11:00 with entry at the open: pure noise then 'passes', and the check above catches it. ... ok
+test_clocks (test_spill.Timing.test_clocks) ... ok
+test_decisions_ignore_everything_from_ten (test_spill.Timing.test_decisions_ignore_everything_from_ten) ... ok
+Ran 3 tests in 1.492s
+OK
+test_costs (test_spill.Rule.test_costs) ... ok
+test_every_gate_is_required (test_spill.Rule.test_every_gate_is_required) ... ok
+test_exam (test_spill.Rule.test_exam) ... ok
+test_leader (test_spill.Rule.test_leader) ... ok
+test_market_move_is_no_event (test_spill.Rule.test_market_move_is_no_event) ... ok
+test_missing_exit_is_charged_not_dropped (test_spill.Rule.test_missing_exit_is_charged_not_dropped) ... ok
+test_one_wild_outsider_makes_no_event (test_spill.Rule.test_one_wild_outsider_makes_no_event) ... ok
+test_quiet_days_match_the_peers_own_move (test_spill.Rule.test_quiet_days_match_the_peers_own_move) ... ok
+test_same_day_events_count_once (test_spill.Rule.test_same_day_events_count_once) ... ok
+test_second_implementation_agrees (test_spill.Rule.test_second_implementation_agrees) ... ok
+test_support_stops_before_outcomes (test_spill.Rule.test_support_stops_before_outcomes) ... ok
+test_two_big_moves_is_no_event (test_spill.Rule.test_two_big_moves_is_no_event) ... ok
+Ran 12 tests in 18.014s
+OK
+
+WEAKENED COPIES: 34 of 34 caught by the tests
+  caught   future returns kept in history too early
+  caught   signal window runs past 10:00
+  caught   entry one minute early
+  caught   exit late signal bar
+  caught   market not removed
+  caught   mean instead of median market
+  caught   sector-wide moves allowed
+  caught   hedge dropped
+  caught   leader traded as its own peer
+  caught   quiet days not matched
+  caught   noisy days used as quiet
+  caught   costs charged once
+  caught   missing exit dropped to zero
+  caught   same-day events counted twice
+  caught   lag correction removed
+  caught   power gate removed
+  caught   coverage gate removed
+  caught   event-count gate removed
+  caught   per-sector gate removed
+  caught   t gate removed
+  caught   own-move gate removed
+  caught   made-up-group gate removed
+  caught   stress gate removed
+  caught   stability gate removed
+  caught   exam open without period A
+  caught   duplicates accepted
+  caught   clockless time accepted
+  caught   wrong date accepted
+  caught   infinite volume accepted
+  caught   price order ignored
+  caught   missing open accepted
+  caught   early closes kept
+  caught   SW-1 dates kept
+  caught   unreviewed calendar accepted
