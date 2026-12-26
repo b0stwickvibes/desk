@@ -103,7 +103,8 @@ def run(now: datetime, *, trading: Any, dr: Any, caps: caps_mod.Caps | None, boo
     for sym in sorted(plan_mod.SYMBOLS):  # anything else in the account is not the desk's and is left alone
         q = None
         try:
-            q = float(getattr(positions.get(sym), "qty", 0) or 0)
+            pos = positions.get(sym)
+            q = 0.0 if pos is None else float(pos.qty)  # a blank count is unreadable, never "nothing held"
             mine = own.get(sym, ("", 0))[1]
             if q != mine:
                 raise ValueError(f"account holds {q:g} but the desk's open buy is {mine}: not touched")

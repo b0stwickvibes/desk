@@ -144,20 +144,23 @@ def test_recap_text_is_plain_language() -> None:
     assert "Watching only" in txt and "buy QQQ" in txt and "p=" not in txt
 
 
-# ── credentials: own paper account, never the old gap-go ones ───────────────
+# ── credentials: paper only; gap-go's old paper key is allowed (Devin, 2026-12-26) ──
 
-def test_credentials_refuse_old_gapgo_keys(monkeypatch) -> None:
+def test_credentials_refuse_a_live_key_and_allow_the_shared_paper_key(monkeypatch) -> None:
     from desk import credentials as c
 
     for n in (c.KEY_ENV, c.SECRET_ENV, *c.FORBIDDEN_KEY_ENVS):
         monkeypatch.delenv(n, raising=False)
     with pytest.raises(RuntimeError, match="missing"):
         c.load_paper_credentials()
-    monkeypatch.setenv("ALPACA_PAPER_API_KEY", "MAINKEY")
-    monkeypatch.setenv(c.KEY_ENV, "MAINKEY")
+    monkeypatch.setenv("ALPACA_LIVE_API_KEY", "LIVEKEY")
+    monkeypatch.setenv(c.KEY_ENV, "LIVEKEY")
     monkeypatch.setenv(c.SECRET_ENV, "s")
-    with pytest.raises(RuntimeError, match="own paper account"):
+    with pytest.raises(RuntimeError, match="paper account only"):
         c.load_paper_credentials()
+    monkeypatch.setenv("ALPACA_PAPER_API_KEY", "SHARED")
+    monkeypatch.setenv(c.KEY_ENV, "SHARED")
+    assert c.load_paper_credentials() == ("SHARED", "s")
     monkeypatch.setenv(c.KEY_ENV, "<DESKKEY>\u2551 ")
     assert c.load_paper_credentials() == ("DESKKEY", "s")
 

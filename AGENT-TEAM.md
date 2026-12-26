@@ -27,7 +27,7 @@ Separation that matters: study cannot reach the executor; the executor reads onl
 | 8 live | host god; evals: replay of known-dead rules must come back "fail" (ORB, 9 detectors, macro lane, BTC) | evals: same dead rules; a planted lookahead must be caught | evals: planted bad fill, planted ghost position must be flagged | evals: fake-broker suite (66 tests today) plus a recorded whole-path drill before arming: kill the run mid-submit, restart, one order, one row |
 
 ## Gates before anything arms (owner moves)
-1. Apply `schema/desk.sql`; expose `desk` schema. 2. Create the desk's own paper account; keys in 1Password. 3. Dry day (no orders), then a recovery drill. 4. Devin's yes to switch paper orders on. 5. Real money only after the edge gate (3 months, 20+ trades, fills within 0.05% of close, win 55%+, PF 1.2+, DD under 15%) and a yes to an exact amount.
+1. Apply `schema/desk.sql`; expose `desk` schema. 2. Put the paper key gap-go used into 1Password for the desk (Devin chose to share that account, 2026-12-26; gap-go's worker is down). 3. Dry day (no orders), then a recovery drill. 4. Devin's yes to switch paper orders on. 5. Real money only after the edge gate (3 months, 20+ trades, fills within 0.05% of close, win 55%+, PF 1.2+, DD under 15%) and a yes to an exact amount.
 
 ## Not built yet (in order)
 launchd plists; the study agent's proposal format; the harness daily-bar scorer (swap for the 1-minute scorer); the auditor job wiring `reconcile` + `edge_health` + `readiness` to `desk_runs`; the dashboard (spec in plan). Pass-bar numbers need a decision (see PROGRESS.md).

@@ -164,6 +164,13 @@ def test_a_held_symbol_with_a_bad_quote_stops_buys_in_the_other() -> None:
     assert not t.sent and "QQQ shares are in the account but left out" in r.record.detail and r.exit_code == 2
 
 
+@pytest.mark.parametrize("qty", [None, "", "abc", "nan"])
+def test_a_blank_or_unreadable_share_count_is_never_read_as_nothing_held(qty) -> None:
+    t = _Trading(positions=[SimpleNamespace(symbol="QQQ", qty=qty, market_value="0")])
+    r = _go(t, quotes=_quotes(NOW, DIP, DIP))
+    assert not t.sent and "QQQ shares are in the account but left out" in r.record.detail and r.exit_code == 2
+
+
 def test_a_broker_number_that_is_not_a_number_does_not_crash_the_run() -> None:
     t = _Trading(positions=HELD_QQQ["positions"], orders=[*HELD_QQQ["orders"], SimpleNamespace(client_order_id="desk-2026-12-01-SPY-buy", filled_qty="nan")])
     assert _go(t, quotes=_quotes(NOW, STRONG, FLAT)).record.outcome == "ok" and _sent(t) == [("QQQ", "sell", 16)]
