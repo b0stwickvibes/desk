@@ -1,0 +1,325 @@
+import { loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID } from './data.js';
+
+const $ = (id) => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Text from the data file goes in as text, never as markup.
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) node.setAttribute(k, v);
+  }
+  node.append(...kids.filter((k) => k != null && k !== false));
+  return node;
+}
+
+const tone = (n) => (n > 0 ? 'win' : n < 0 ? 'loss' : 'flat');
+
+let data, states, index, scene;
+let view = 'home';
+let timer = null;
+const labels = {};
+
+start().catch((err) => {
+  console.error(err);
+  $('problem').hidden = false;
+  $('problem').textContent = `The city could not be shown. ${err.message}`;
+});
+
+async function start() {
+  const loaded = await loadData();
+  data = loaded.data;
+  $('sample').hidden = !isSample(data, loaded.source);
+  states = data.days.map((_, i) => stateAt(data, i));
+  index = states.length - 1;
+  $('book').textContent = `$${Number(data.book_usd).toLocaleString('en-US')}`;
+  header();
+  buildStrip();
+  buildLabels();
+  render();
+
+  // The words and tables above work even if 3D cannot start.
+  try {
+    const { createScene } = await import('./scene.js');
+    scene = createScene($('scene'), { reducedMotion, onPick: open, onFrame: placeLabels });
+    scene.setState(states[index]);
+    scene.select(view);
+    document.body.dataset.scene = 'ready';
+  } catch (err) {
+    console.error(err);
+    $('labels').hidden = true;
+    $('problem').hidden = false;
+    $('problem').textContent = 'The 3D city could not start in this browser. The figures below still work.';
+  }
+
+  $('prev').onclick = () => go(index - 1, true);
+  $('next').onclick = () => go(index + 1, true);
+  $('latest').onclick = () => go(states.length - 1, true);
+  $('play').onclick = () => (timer ? stop() : play());
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') open('home');
+  });
+}
+
+function header() {
+  const g = data.gate;
+  $('progress').hidden = false;
+  $('progress-count').textContent = `${g.trades} of ${g.needed} trades`;
+  $('meter').setAttribute('aria-valuemin', 0);
+  $('meter').setAttribute('aria-valuemax', g.needed);
+  $('meter').setAttribute('aria-valuenow', g.trades);
+  $('meter').firstElementChild.style.width = `${Math.min(100, (100 * g.trades) / g.needed)}%`;
+  const written = String(data.generated_et);
+  $('progress-note').textContent = `Dip buyers, as of ${dayName(written.slice(0, 10), { month: 'short', day: 'numeric' })}`;
+}
+
+function go(i, byHand) {
+  if (byHand) stop();
+  index = Math.max(0, Math.min(states.length - 1, i));
+  render();
+  const s = states[index];
+  if (!timer) $('announce').textContent = `${dayName(s.date)}. ${s.bots.map((b) => `${b.name}: ${stateWords(b)}`).join('. ')}`;
+}
+
+function play() {
+  if (index === states.length - 1) go(0);
+  $('play').textContent = 'Pause';
+  timer = setInterval(() => {
+    go(index + 1);
+    if (index === states.length - 1) stop();
+  }, 1100);
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = 'Play';
+}
+
+function open(id) {
+  if (id === LOT_ID) return;
+  view = id;
+  render();
+  scene?.select(view);
+  if (view !== 'home' && matchMedia('(max-width: 1023px)').matches) {
+    $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+}
+
+function render() {
+  const s = states[index];
+  scene?.setState(s);
+  $('when-day').textContent = dayName(s.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  $('when-note').textContent = s.shut
+    ? 'The market was shut'
+    : s.latest
+      ? `Newest day in the file, written ${data.generated_et.slice(11, 16)} New York time`
+      : 'Replaying an earlier day';
+  updateLabels(s);
+  updatePanel(s);
+  updateStrip();
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === states.length - 1;
+}
+
+// ---- floating labels ----
+
+function buildLabels() {
+  const make = (id, clickable) => {
+    const node = el(clickable ? 'button' : 'div', { class: 'label', 'data-id': id, type: clickable ? 'button' : null, onclick: clickable ? () => open(id) : null });
+    $('labels').append(node);
+    labels[id] = node;
+  };
+  for (const b of data.bots) make(b.id, true);
+  make('house', true);
+  make(LOT_ID, false);
+  labels[LOT_ID].append(el('strong', {}, 'Plot reserved'), el('span', { class: 'state' }, 'Future QQQ same-day bot, not built'));
+}
+
+function updateLabels(s) {
+  for (const b of s.bots) {
+    const node = labels[b.id];
+    node.dataset.state = b.state === 'sold' ? tone(b.soldPct) : b.state;
+    node.setAttribute('aria-pressed', view === b.id);
+    node.replaceChildren(
+      el('strong', {}, b.name),
+      el('span', { class: 'state' }, stateWords(b)),
+      el('span', { class: `sum ${tone(b.sum)}` }, b.sizer ? 'no sales to count' : b.trades ? `${pct(b.sum)} total` : 'no sales yet'),
+    );
+  }
+  const sold = s.bots.filter((b) => b.state === 'sold').length;
+  labels.house.setAttribute('aria-pressed', view === 'house');
+  labels.house.replaceChildren(
+    el('strong', {}, 'Counting House'),
+    el('span', { class: `big ${tone(s.sum)}` }, pct(s.sum)),
+    el('span', { class: 'state' }, `all sales added up${sold ? `, ${sold} today` : ''}`),
+  );
+}
+
+/** Put each label over its building, then nudge apart any that collide. */
+function placeLabels({ w, h }) {
+  const items = Object.entries(labels).map(([id, node]) => {
+    const p = scene.project(id);
+    const width = node.offsetWidth;
+    const height = node.offsetHeight;
+    const x = Math.max(4, Math.min(w - width - 4, p.x - width / 2));
+    const y = p.below ? p.y : p.y - height - 8;
+    return { node, x, y: Math.max(4, Math.min(h - height - 4, y)), width, height };
+  });
+  const when = $('scene').querySelector('.when');
+  const placed = [{ x: when.offsetLeft, y: when.offsetTop, width: when.offsetWidth, height: when.offsetHeight }];
+  // Top to bottom, except that the empty plot's label always yields to the rest.
+  const last = (it) => Number(it.node.dataset.id === LOT_ID);
+  items.sort((a, b) => last(a) - last(b) || a.y - b.y);
+  const hits = (a, o) => a.x < o.x + o.width + 4 && a.x + a.width + 4 > o.x && a.y < o.y + o.height + 4 && a.y + a.height + 4 > o.y;
+  for (const it of items) {
+    const blockers = placed.filter((o) => hits(it, o));
+    if (blockers.length) {
+      // Beside what is in the way first, above or below it only if neither side fits, and only then
+      // beside anything else. A fixed order, not the nearest spot: the nearest one changes as the
+      // camera sways and the label would jump.
+      const around = (list) => [
+        ...list.map((o) => [o.x + o.width + 5, it.y]),
+        ...list.map((o) => [o.x - it.width - 5, it.y]),
+        ...list.map((o) => [it.x, o.y - it.height - 5]),
+        ...list.map((o) => [it.x, o.y + o.height + 5]),
+      ];
+      const free = [...around(blockers), ...around(placed)]
+        .map(([x, y]) => ({ x, y, width: it.width, height: it.height }))
+        .find((c) => c.x >= 4 && c.y >= 4 && c.x + c.width <= w - 4 && c.y + c.height <= h - 4 && !placed.some((o) => hits(c, o)));
+      if (free) Object.assign(it, { x: free.x, y: free.y });
+    }
+    placed.push(it);
+    it.node.style.transform = `translate(${Math.round(it.x)}px, ${Math.round(it.y)}px)`;
+    it.node.style.visibility = 'visible';
+  }
+}
+
+// ---- side panel ----
+
+function updatePanel(s) {
+  const panel = $('panel');
+  const hadFocus = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+  const bot = s.bots.find((b) => b.id === view);
+  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : overview(s)));
+  if (hadFocus) panel.querySelector(`[data-focus="${hadFocus}"]`)?.focus();
+}
+
+const backButton = () => el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => open('home') }, 'Back to overview');
+
+function overview(s) {
+  return [
+    el('h2', {}, s.latest ? 'Where things stand' : `As of ${dayName(s.date)}`),
+    el('p', { class: 'small' }, 'Tap a tower for its last receipt, or the Counting House for the pay book.'),
+    el('ul', { class: 'roster' },
+      ...s.bots.map((b) =>
+        el('li', {},
+          el('button', { type: 'button', 'data-focus': b.id, onclick: () => open(b.id) },
+            el('strong', {}, b.name),
+            el('span', {}, stateWords(b)))))),
+    el('button', { type: 'button', class: 'primary', 'data-focus': 'book', onclick: () => open('house') }, 'Open the pay book'),
+  ];
+}
+
+function payBook(s) {
+  const trades = s.bots.reduce((n, b) => n + b.trades, 0);
+  const wins = s.bots.reduce((n, b) => n + b.wins, 0);
+  return [
+    backButton(),
+    el('h2', {}, 'Pay book'),
+    el('p', { class: 'small' }, `Counting House, up to ${dayName(s.date)}`),
+    el('table', {},
+      el('thead', {}, el('tr', {}, ...['Bot', 'Trades', 'Wins', 'Sum of percent'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('tbody', {},
+        ...s.bots.map((b) =>
+          el('tr', {},
+            el('th', { scope: 'row' }, b.name),
+            el('td', {}, String(b.trades)),
+            el('td', {}, String(b.wins)),
+            el('td', { class: tone(b.sum) }, b.sizer ? 'no sales to count' : pct(b.sum))))),
+      el('tfoot', {}, el('tr', {},
+        el('th', { scope: 'row' }, 'All bots'),
+        el('td', {}, String(trades)),
+        el('td', {}, String(wins)),
+        el('td', { class: tone(s.sum) }, pct(s.sum))))),
+    el('p', { class: 'small' }, 'Sum of percent adds up what each finished trade made or lost. It is not how much the pretend $10,000 grew.'),
+  ];
+}
+
+function botPanel(b, s) {
+  const out = [
+    backButton(),
+    el('h2', {}, b.name),
+    el('p', {}, b.rule),
+    el('p', { class: 'now', 'data-state': b.state === 'sold' ? tone(b.soldPct) : b.state }, stateWords(b)),
+    el('p', { class: 'small' }, `${dayName(s.date)}: ${plain(b.note)}`),
+  ];
+  if (b.position) {
+    const p = b.position;
+    out.push(el('p', { class: 'small' },
+      `Now holding ${p.qty} shares of ${b.symbol}, bought ${p.entry_day ? dayName(p.entry_day) : 'on an earlier day'} at ${money(p.entry_px)}. No result until it sells.`));
+  }
+  out.push(receipt(b));
+  return out;
+}
+
+function receipt(b) {
+  const t = b.lastTrade;
+  if (!t) {
+    const why = b.sizer
+      ? 'This one does not buy and sell in rounds. It changes how much it holds, so there is no sale to write up.'
+      : 'No finished trade yet as of this day.';
+    return el('article', { class: 'receipt empty' }, el('h3', {}, 'Last receipt'), el('p', {}, why));
+  }
+  const why = t.close_reason.startsWith('month-end') || t.close_reason.startsWith('closed') || t.close_reason.startsWith('time stop')
+    ? plain(t.close_reason)
+    : t.close_reason;
+  const rows = [
+    ['Bot', b.name],
+    ['Symbol', t.symbol],
+    ['Bought', `${dayName(t.entry_day)} at ${money(t.entry_px)}`],
+    ['Sold', `${dayName(t.exit_day)} at ${money(t.exit_px)}`],
+    ['Shares', String(t.qty)],
+    ['Days held', count(t.held_days, 'day')],
+    ['Why it closed', why],
+  ];
+  return el('article', { class: 'receipt' },
+    el('h3', {}, 'Last receipt'),
+    el('dl', {}, ...rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+    el('p', { class: `result ${tone(t.result_pct)}` },
+      el('span', {}, t.result_pct > 0 ? 'Won' : t.result_pct < 0 ? 'Lost' : 'Even'),
+      el('strong', {}, pct(t.result_pct))),
+  );
+}
+
+// ---- day strip ----
+
+function buildStrip() {
+  $('days').replaceChildren(
+    ...states.map((s, i) => {
+      const sold = s.bots.filter((b) => b.state === 'sold');
+      const missed = s.bots.some((b) => b.state === 'missed');
+      const [kind, text] = s.shut
+        ? ['shut', 'shut']
+        : missed
+          ? ['missed', 'run failed']
+          : sold.length
+            ? [tone(s.dayResult), pct(s.dayResult)]
+            : ['flat', 'no sale'];
+      return el('li', {},
+        el('button', { type: 'button', class: kind, 'data-i': i, onclick: () => go(i, true), 'aria-label': `${dayName(s.date)}: ${text}` },
+          el('span', {}, dayName(s.date, { weekday: 'short' })),
+          el('strong', {}, dayName(s.date, { month: 'short', day: 'numeric' })),
+          el('em', {}, text)));
+    }),
+  );
+}
+
+function updateStrip() {
+  const list = $('days');
+  for (const b of list.querySelectorAll('button')) b.setAttribute('aria-current', Number(b.dataset.i) === index ? 'date' : 'false');
+  const tile = list.children[index];
+  list.scrollLeft = tile.offsetLeft - list.clientWidth / 2 + tile.offsetWidth / 2;
+}
