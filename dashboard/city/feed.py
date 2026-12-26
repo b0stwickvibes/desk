@@ -1,0 +1,202 @@
+"""Turns the real daily paper logs into dashboard/city/data/live.json, the file Paper City shows.
+
+Reads only: var/dry_run_log.csv (dip buyers and month-end) and the vol-target job's log.csv.
+Writes only: dashboard/city/data/live.json (ignored by git: it holds prices). No network, no broker.
+It never invents a day, a price or a trade: what is not in a log is not in the city.
+Known gap: the vol-target job runs at the same minute as the daily run, so its line for today can be
+missing when this runs. That bot then shows "No record for this day" until the next refresh.
+Run: python3 dashboard/city/feed.py   (the daily run calls it after logging)
+"""
+from __future__ import annotations
+
+import csv
+import importlib.util
+import json
+import math
+import os
+import sys
+from datetime import date, datetime, timedelta
+from typing import Callable
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[2]
+CITY = Path(__file__).resolve().parent
+DESK_LOG = Path(os.environ.get("DESK_VAR_DIR") or ROOT / "var") / "dry_run_log.csv"
+VOL_LOG = Path(os.environ.get("DESK_VOLTARGET_LOG", "/Users/devin/claude-os/scripts/voltarget/log.csv"))
+OUT = CITY / "data/live.json"
+BOOK_USD = 10_000
+IBS = {"QQQ": "ibs-qqq", "SPY": "ibs-spy"}
+TLT, VOL = "month-tlt", "vol-spy"
+DESK_BOTS = (*IBS.values(), TLT)
+SHUT = "market shut today"
+
+
+def _rows(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _f(v: object) -> float | None:
+    try:
+        x = float(v)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def _weekday(day: date) -> bool | None:
+    return False if day.weekday() >= 5 else None  # a weekday may still be a holiday: unknown
+
+
+def _sessions(after: str, upto: str, is_open: Callable[[date], bool | None]) -> int:
+    """Market sessions after `after` up to and including `upto`. A day the calendar cannot place counts if it is a weekday."""
+    d, end, n = date.fromisoformat(after), date.fromisoformat(upto), 0
+    while d < end:
+        d += timedelta(days=1)
+        n += is_open(d) is not False
+    return n
+
+
+def build(desk_rows: list[dict], vol_rows: list[dict], now: datetime, is_open: Callable[[date], bool | None] = _weekday) -> dict:
+    sample = json.loads((CITY / "data/sample.json").read_text(encoding="utf-8"))
+    bots = {b["id"]: {**b, "state": "norecord", "held_days": 0, "held_qty": 0, "entry_px": None, "last_ibs": None,
+                      "trades": 0, "wins": 0, "sum_pct": 0.0, "note": None} for b in sample["bots"]}
+    thoughts: list[dict] = []
+    trades: list[dict] = []
+    open_pos: dict[str, dict] = {}
+    holds: list[dict] = []  # every stretch a bot held shares: entry day to the day it ended (None = still held)
+    ibs_day: dict[str, str] = {}
+    desk_ran: set[str] = set()  # days the desk's own run saw an open market
+    by_day: dict[str, dict[str, str]] = {}  # day -> bot -> last text
+
+    def say(bot: str, when: str, text: str) -> None:
+        thoughts.append({"bot": bot, "time_et": when[:16], "text": text})
+        by_day.setdefault(when[:10], {})[bot] = text
+
+    for r in desk_rows:
+        when, day, sym, action = r["logged_et"] or "", r["day"] or "", r["symbol"] or "", (r["action"] or "").lower()
+        note = (r["note"] or "no note written")[:200]
+        if len(day) != 10:
+            continue  # a damaged row is left out, never guessed at
+        if action != "closed":
+            desk_ran.add(day)
+        stamp = f"{day} {when[11:16]}"
+        if action == "skip" and not sym:
+            continue  # "already ran today": nothing happened
+        if not sym:
+            for b in DESK_BOTS:
+                say(b, stamp, SHUT if action == "closed" else f"ERROR: {note}")
+            continue
+        bot = IBS.get(sym, TLT if sym == "TLT" else None)
+        if bot is None:
+            continue
+        say(bot, stamp, f"{action.upper()}: {note}" if action in ("error", "missed") else note)
+        bots[bot]["last_ibs"], ibs_day[bot] = _f(r["ibs"]), day
+        qty, px, result = _f(r["qty"]), _f(r["price"]), _f(r["result_pct"])
+        if action in ("missed", "sell", "buy"):
+            for h in holds:
+                if h["bot"] == bot and h["end_day"] is None:
+                    h["end_day"] = day
+        if action == "missed":
+            open_pos.pop(bot, None)  # the log says this trade is not counted
+        elif action == "buy" and qty and px:
+            open_pos[bot] = {"entry_day": day, "entry_px": px, "qty": int(qty)}
+            holds.append({"bot": bot, **open_pos[bot], "end_day": None})
+        elif action == "sell":
+            p = open_pos.pop(bot, None)  # sold is sold, even if the row is too damaged to score
+            if p and px and result is not None:
+                trades.append({"bot": bot, "symbol": sym, **p, "exit_day": day, "exit_px": px, "held_days": 0,
+                               "close_reason": note, "result_pct": round(result, 2)})
+
+    for r in vol_rows:
+        when, action, weight = r["ts_et"] or "", (r["action"] or "").upper(), _f(r["weight"])
+        if len(when) < 16:
+            continue
+        day = when[:10]
+        if action == "NO_SESSION":  # the job writes this whenever it sees no price for today, open market or not
+            shut = day not in desk_ran and is_open(date.fromisoformat(day)) is not True
+            say(VOL, when, SHUT if shut else "ERROR: the vol-target job found no price for today")
+        elif action == "ERROR" or weight is None:
+            say(VOL, when, "ERROR: the vol-target run failed")
+        else:  # its own note can carry order tickets and links; only the target is passed on
+            say(VOL, when, f"target {round(weight * 100)}% in SPY: {'no change today' if action == 'HOLD' else 'size changed today'}")
+
+    dates = sorted(by_day)
+    if not dates:
+        raise SystemExit("no log rows yet: nothing to show")
+    for d in dates:  # a quiet day for the month-end bot still gets a line, so it never reads as a missing record
+        seen = by_day[d]
+        if TLT not in seen and any(b in seen for b in IBS.values()):
+            held = any(h["bot"] == TLT and h["entry_day"] <= d and (h["end_day"] is None or d < h["end_day"]) for h in holds)
+            text = "month-end: holding to the month's last close" if held else "month-end: nothing held today"
+            thoughts.append({"bot": TLT, "time_et": f"{d} 15:45", "text": text})
+            seen[TLT] = text
+    thoughts.sort(key=lambda t: t["time_et"])
+
+    for t in trades:
+        t["held_days"] = _sessions(t["entry_day"], t["exit_day"], is_open)
+    last = dates[-1]
+    for bid, b in bots.items():
+        mine = [t for t in trades if t["bot"] == bid]
+        text = by_day[last].get(bid)
+        pos = open_pos.get(bid)
+        b.update(trades=len(mine), wins=sum(t["result_pct"] > 0 for t in mine), sum_pct=round(sum(t["result_pct"] for t in mine), 2), note=text)
+        if pos:
+            b.update(held_qty=pos["qty"], entry_px=pos["entry_px"], held_days=_sessions(pos["entry_day"], last, is_open))
+        if text is None:
+            b["state"] = "norecord"
+        elif text == SHUT:
+            b["state"] = "shut"
+        elif text.startswith(("ERROR", "MISSED")):
+            b["state"] = "missed"
+        elif any(t["exit_day"] == last for t in mine):
+            b["state"] = "sold"
+        elif pos or text.startswith("target "):
+            b["state"] = "holding"
+        elif b["last_ibs"] is not None and ibs_day.get(bid) == last and b["last_ibs"] < 0.3 and bid in IBS.values():
+            b["state"] = "watching"
+        else:
+            b["state"] = "resting"
+
+    days = []
+    for d in dates:
+        per = {bid: round(sum(t["result_pct"] for t in trades if t["bot"] == bid and t["exit_day"] == d), 2) for bid in bots}
+        days.append({"date": d, "result_pct": round(sum(per.values()), 2), "by_bot": per})
+    dip = [t["result_pct"] for t in trades if t["bot"] in IBS.values()]
+    gains, losses = sum(x for x in dip if x > 0), -sum(x for x in dip if x < 0)
+    gate = {"trades": len(dip), "needed": 50, "win_pct": round(100 * sum(x > 0 for x in dip) / len(dip), 1) if dip else None,
+            "profit_factor": round(gains / losses, 2) if losses else None}
+    return {"mode": "paper", "generated_et": now.strftime("%Y-%m-%d %H:%M:%S"), "book_usd": BOOK_USD,
+            "bots": list(bots.values()), "trades": trades, "thoughts": thoughts, "holds": holds, "days": days, "gate": gate}
+
+
+def _calendar() -> Callable[[date], bool | None]:
+    """The desk's own market calendar (the one the daily run uses). A day it cannot place is unknown, not guessed."""
+    spec = importlib.util.spec_from_file_location("desk_dry_run_for_city", ROOT / "scripts/dry_run.py")
+    dr = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = dr
+    spec.loader.exec_module(dr)
+
+    def is_open(day: date) -> bool | None:
+        try:
+            return dr.close_time(day) is not None
+        except Exception:  # noqa: BLE001 - outside the calendar's years
+            return _weekday(day)
+
+    return is_open
+
+
+def main() -> int:
+    data = build(_rows(DESK_LOG), _rows(VOL_LOG), datetime.now(ZoneInfo("America/New_York")), _calendar())
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1, allow_nan=False), encoding="utf-8")
+    tmp.replace(OUT)
+    print(f"city feed: {len(data['days'])} days, {len(data['trades'])} trades -> {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

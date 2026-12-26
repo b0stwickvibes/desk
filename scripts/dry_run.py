@@ -205,5 +205,15 @@ def run(now: datetime, *, fetch=fetch, notify=banner) -> int:
     return 2 if me_failed else 0
 
 
+def city_feed() -> None:
+    """Refresh the file Paper City shows. Never changes the run's result: a failure is printed, nothing else."""
+    try:
+        subprocess.run([sys.executable, "-I", str(ROOT / "dashboard/city/feed.py")], check=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"city feed not refreshed: {type(exc).__name__}")
+
+
 if __name__ == "__main__":
-    raise SystemExit(run(datetime.now(ET)))
+    code = run(datetime.now(ET))
+    city_feed()
+    raise SystemExit(code)

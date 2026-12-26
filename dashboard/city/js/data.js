@@ -23,7 +23,54 @@ async function readJson(res, name) {
     if (!Array.isArray(data?.[key])) throw new Error(`${name} is missing the "${key}" list.`);
   }
   if (!data.bots.length || !data.days.length || !data.gate) throw new Error(`${name} has no bots, days or progress.`);
+  check(data, name);
   return data;
+}
+
+export const BOT_IDS = ['ibs-qqq', 'ibs-spy', 'month-tlt', 'vol-spy'];
+const STATES = ['holding', 'sold', 'watching', 'resting', 'missed', 'shut', 'norecord'];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Every field the screens read must be there and be the right kind, or the file is refused whole.
+ *  A wrong or missing figure must never be drawn as 0.00% or as a loss. */
+export function check(data, name = 'data') {
+  const bad = (what) => {
+    throw new Error(`${name} cannot be shown: ${what}.`);
+  };
+  const num = (v) => typeof v === 'number' && Number.isFinite(v);
+  const str = (v) => typeof v === 'string' && v.length > 0;
+  if (!str(data.generated_et) || !DAY.test(data.generated_et.slice(0, 10))) bad('the time it was written is missing');
+  if (!num(data.book_usd)) bad('the book size is not a number');
+  if (!num(data.gate.trades) || !num(data.gate.needed) || data.gate.needed <= 0) bad('the trade count is missing');
+  const seen = new Set();
+  data.bots.forEach((b) => {
+    if (!BOT_IDS.includes(b?.id) || seen.has(b.id)) bad(`bot "${b?.id}" is unknown or listed twice`);
+    seen.add(b.id);
+    if (![b.name, b.symbol, b.rule].every(str)) bad(`bot ${b.id} has no name, symbol or rule`);
+    if (!STATES.includes(b.state)) bad(`bot ${b.id} has an unknown state`);
+    if (![b.trades, b.wins, b.sum_pct, b.held_qty, b.held_days].every(num)) bad(`bot ${b.id} has a figure that is not a number`);
+    if (b.entry_px !== null && !num(b.entry_px)) bad(`bot ${b.id} has an unreadable entry price`);
+    if (b.note !== null && typeof b.note !== 'string') bad(`bot ${b.id} has an unreadable note`);
+  });
+  data.trades.forEach((t, i) => {
+    if (!seen.has(t?.bot)) bad(`trade ${i + 1} belongs to no bot`);
+    if (!DAY.test(t.entry_day) || !DAY.test(t.exit_day) || t.exit_day < t.entry_day) bad(`trade ${i + 1} has unreadable dates`);
+    if (![t.entry_px, t.exit_px, t.qty, t.held_days, t.result_pct].every(num)) bad(`trade ${i + 1} has a figure that is not a number`);
+    if (!str(t.symbol) || !str(t.close_reason)) bad(`trade ${i + 1} has no symbol or reason`);
+  });
+  data.thoughts.forEach((t, i) => {
+    if (!seen.has(t?.bot) || !str(t.text) || !DAY.test(String(t.time_et).slice(0, 10))) bad(`log line ${i + 1} is unreadable`);
+  });
+  if (data.holds !== undefined) {
+    if (!Array.isArray(data.holds)) bad('the list of holdings is unreadable');
+    data.holds.forEach((h, i) => {
+      if (!seen.has(h?.bot) || !DAY.test(h.entry_day) || !(h.end_day === null || DAY.test(h.end_day)) || !num(h.qty) || !num(h.entry_px)) bad(`holding ${i + 1} is unreadable`);
+    });
+  }
+  data.days.forEach((d, i) => {
+    if (!DAY.test(d?.date) || !num(d.result_pct)) bad(`day ${i + 1} is unreadable`);
+    if (i && d.date <= data.days[i - 1].date) bad('the days are out of order');
+  });
 }
 
 export const isSample = (data, source) => source !== 'live' || data.mode !== 'paper';
@@ -37,6 +84,18 @@ const targetIn = (text) => {
   const m = /target (\d+(?:\.\d+)?)%/i.exec(text ?? '');
   return m ? Number(m[1]) : null;
 };
+
+/** Market sessions after `from` up to `to`: weekdays, less the days this file itself marks as shut. */
+function sessionsBetween(data, from, to) {
+  const shut = new Set(data.days.filter((_, i) => shutDay(data, i)).map((d) => d.date));
+  let n = 0;
+  for (const d = new Date(`${from}T12:00:00Z`); ; ) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const iso = d.toISOString().slice(0, 10);
+    if (iso > to) return n;
+    if (d.getUTCDay() % 6 && !shut.has(iso)) n += 1;
+  }
+}
 
 export function shutDay(data, index) {
   const date = data.days[index].date;
@@ -65,7 +124,15 @@ export function botAt(data, bot, index) {
   // A position: either a trade that closes later, or the one still open today.
   let position = null;
   const closing = data.trades.find((t) => t.bot === bot.id && t.entry_day <= date && date < t.exit_day);
-  if (closing) {
+  // The feed lists every stretch a bot held shares, by date, so a day with no log line cannot shift it.
+  const hold = Array.isArray(data.holds)
+    ? data.holds.find((h) => h.bot === bot.id && h.entry_day <= date && (h.end_day === null || date < h.end_day))
+    : null;
+  if (hold) {
+    position = { days: sessionsBetween(data, hold.entry_day, date), entry_px: hold.entry_px, qty: hold.qty, entry_day: hold.entry_day };
+  } else if (Array.isArray(data.holds)) {
+    position = null;
+  } else if (closing) {
     const entryPos = sessions.findIndex((i) => data.days[i].date === closing.entry_day);
     position = { days: entryPos >= 0 ? pos - entryPos : null, entry_px: closing.entry_px, qty: closing.qty, entry_day: closing.entry_day };
   } else if (bot.held_qty > 0 && !sizer) {
