@@ -88,6 +88,9 @@ def submit_moc(
         text = str(exc)
         if "client_order_id" in text and ("unique" in text or "already" in text.lower()):
             return _duplicate(trading, base, cid)
+        code = getattr(exc, "status_code", None)
+        if isinstance(code, int) and 400 <= code < 500 and code not in (408, 429):  # the broker said no: not an outage
+            return OrderResult(**base, status="refused", reason=f"broker rejected ({code}): {text[:150]}")
         return OrderResult(**base, status="unknown", reason=f"{type(exc).__name__}: reconcile before retrying")
     oid = str(getattr(o, "id", "") or "")
     if not oid:
