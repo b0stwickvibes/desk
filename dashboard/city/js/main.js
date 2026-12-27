@@ -40,6 +40,12 @@ async function start() {
   $('sample').hidden = !isSample(data, loaded.source);
   states = data.days.map((_, i) => stateAt(data, i));
   index = states.length - 1;
+  // an address ending in #ibs-spy, #house, #ops, #gate or #crew opens straight there
+  const want = location.hash.slice(1);
+  if (want !== 'home' && (PANELS.includes(want) || want === 'house' || data.bots.some((b) => b.id === want))) {
+    view = want;
+    if (!PANELS.includes(want)) cam = want;
+  }
   $('book').textContent = `$${Number(data.book_usd).toLocaleString('en-US')}`;
   header();
   buildStrip();
@@ -90,6 +96,10 @@ async function start() {
       }
     }, 5 * 60 * 1000);
   }
+  addEventListener('hashchange', () => {
+    const id = location.hash.slice(1) || 'home';
+    if (id !== view && (PANELS.includes(id) || id === 'house' || data.bots.some((b) => b.id === id))) open(id);
+  });
   $('wire').onclick = () => $('wire').classList.toggle('paused');
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') open('home');
@@ -180,6 +190,7 @@ function stopTour() {
   if (!tour) return;
   clearInterval(tour);
   tour = null;
+  mark(); // the address catches up with wherever the tour was stopped
   $('tour').setAttribute('aria-pressed', 'false');
   $('tour').textContent = 'Tour';
 }
@@ -189,6 +200,7 @@ function open(id, touring = false) {
   if (!touring) stopTour();
   const leaving = !VIEWS.some(([v]) => v === cam); // the camera is at a building or a crew member
   view = id;
+  if (!touring) mark();
   render();
   scene?.select(view);
   if (PANELS.includes(id)) {
@@ -204,10 +216,16 @@ function open(id, touring = false) {
   }
 }
 
+/** Keep the address in step with what is open, so the page can be linked to or reloaded in place. A tour's own stops leave it alone. */
+function mark() {
+  if (location.hash.slice(1) !== (view === 'home' ? '' : view)) history.replaceState(null, '', view === 'home' ? location.pathname + location.search : `#${view}`);
+}
+
 /** Fly to a crew member standing in the city and open its board. */
 function visit(spot, touring = false) {
   if (!touring) stopTour();
   view = SPOTS[spot];
+  if (!touring) mark();
   render();
   scene?.select(view);
   flyTo(spot);
@@ -372,12 +390,18 @@ function overview(s) {
 
 // ---- what happens next: worked out from the clock, not from the log ----
 
+const weekday = (d) => d.getDay() % 6 !== 0;
+const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+/** The next weekday 3:45 pm in New York, from the clock. A holiday is not known here, so every use says "if the market is open". */
+function nextRun() {
+  const run = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  if (!weekday(run) || run.getHours() * 60 + run.getMinutes() >= 15 * 60 + 45) do run.setDate(run.getDate() + 1); while (!weekday(run));
+  return run;
+}
+
 function whatsNext() {
   const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-  const weekday = (d) => d.getDay() % 6 !== 0;
-  const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const run = new Date(ny);
-  if (!weekday(run) || run.getHours() * 60 + run.getMinutes() >= 15 * 60 + 45) do run.setDate(run.getDate() + 1); while (!weekday(run));
+  const run = nextRun();
   // the last five weekdays of this month; a holiday in that stretch moves the start a day earlier
   const last = new Date(ny.getFullYear(), ny.getMonth() + 1, 0);
   const span = [];
@@ -465,7 +489,7 @@ function crewBoard() {
     ['Judge', 'Counts finished dip-buyer trades toward the number needed before judging. Keeps the lamp jetty: its lamps light up as finished trades approach the number needed.', 'idle', `${g.trades} of ${g.needed} trades. Nothing to judge yet.`, 'judge'],
     ['Risk officer', 'Stops new buys after a 2% loss in a day once paper orders are switched on.', 'idle',
       'Standing by. This city reads the dry-run log, which sends no orders, so there is nothing to guard yet.'],
-    ['Dispatcher', 'Reads the log for failed runs and gaps, and sends a drone to circle any tower whose run failed on the day shown. The mast on each quay shows that bot\'s last ten weekdays: green ran, red failed, dark no record or logged as shut.', list.length ? 'bad' : 'ok',
+    ['Dispatcher', 'Reads the log for failed runs and gaps, and sends a drone to circle any tower whose run failed on the day shown. The mast on each quay shows that bot\'s last ten weekdays: green ran, red failed, an empty frame no record or logged as shut.', list.length ? 'bad' : 'ok',
       list.length ? `${count(list.length, 'thing')} to look at, listed on the overview.` : 'Nothing needs a look.'],
   ];
   const word = { ok: 'Working', bad: 'Needs a look', idle: 'Standing by' };
@@ -632,7 +656,7 @@ function botPanel(b, s) {
     el('p', {}, el('span', { class: 'dots big', 'aria-hidden': 'true' },
       ...run.map((x) => el('i', { class: x === 'missed' ? 'bad' : x === 'norecord' || x === 'shut' ? 'gap' : '' })))),
     el('p', { class: 'small' }, none === run.length
-      ? `No line in the log for ${b.name} on any of these days, so the mast beside its tower is empty.`
+      ? `No run in the log for ${b.name} on any of these days, so the mast beside its tower shows ${count(run.length, 'empty frame')}. A frame turns green or red once the log shows a run or a failure.${s.latest && !missedRefreshes() ? ` Next daily run: ${fmt(nextRun())}, 3:45 pm New York time, if the market is open.` : ''}`
       : `Ran on ${run.length - none - shut - n('missed')}, failed on ${n('missed')}, no record on ${none}${shut ? `, logged the market as shut on ${shut}` : ''}. Oldest on the left; the mast beside its tower shows the same days, oldest at the foot.`));
   out.push(receipt(b));
   return out;

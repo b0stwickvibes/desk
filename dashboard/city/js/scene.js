@@ -601,6 +601,17 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     return { m: boat, x, phase: rnd() * 6 };
   });
 
+  // an airship drifting over downtown: decoration only, it carries no reading
+  const airship = new THREE.Group();
+  const envelope = mesh(new THREE.SphereGeometry(1, 20, 12), std(0x3a2d6e, { emissive: new THREE.Color(0x7a3a9a), emissiveIntensity: 0.5, flatShading: false }), 0, 0, 0, airship);
+  envelope.scale.set(3.1, 0.85, 0.85);
+  mesh(new THREE.BoxGeometry(0.9, 0.22, 0.3), dark, 0.2, -0.95, 0, airship);
+  for (const r of [0, Math.PI / 2]) mesh(new THREE.BoxGeometry(0.7, 1.1, 0.04), dark, -2.7, 0, 0, airship).rotation.x = r;
+  const airshipLamp = mesh(new THREE.SphereGeometry(0.1, 8, 6), neon(C.cinnabar, 2.6), 0.2, -1.12, 0, airship);
+  mesh(new THREE.SphereGeometry(0.07, 6, 5), neon(C.warm, 2.2), 3.1, 0, 0, airship);
+  airship.position.set(-22, 15, -34);
+  scene.add(airship);
+
   const chopper = new THREE.Group();
   mesh(new THREE.BoxGeometry(0.9, 0.3, 0.32), std(0x2a2350), 0, 0, 0, chopper);
   mesh(new THREE.BoxGeometry(0.7, 0.08, 0.08), std(0x2a2350), -0.7, 0.05, 0, chopper);
@@ -615,6 +626,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   const bridges = new THREE.Group();
   scene.add(bridges);
 
+  const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.62, 0.26, 0.22));
+  const frameMat = new THREE.LineBasicMaterial({ color: new THREE.Color(0xb9a8ff).multiplyScalar(1.5) });
   function makePlot(id, build, quayR, rim) {
     const g = new THREE.Group();
     quay(g, quayR, rim);
@@ -698,6 +711,12 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
         const b = mesh(new THREE.BoxGeometry(0.62, 0.26, 0.22), new THREE.MeshBasicMaterial({ color: 0x40356e }), mx, 0.75 + i * 0.36, mz, g);
         b.userData.id = id;
         b.visible = false;
+        // an empty slot is a lit frame, so a mast with no runs yet reads as a gauge waiting, not as a broken one
+        b.frame = new THREE.LineSegments(frameGeo, frameMat);
+        b.frame.position.copy(b.position);
+        b.frame.visible = false;
+        b.frame.raycast = () => {};
+        g.add(b.frame);
         mast.push(b);
       }
     }
@@ -947,7 +966,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && h.object.visible && h.object.userData.id);
+    const hit = ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && (h.object.visible || h.object.frame?.visible) && h.object.userData.id); // an empty mast slot still takes a tap for its tower
     if (hit) onPick(hit.object.userData.id);
   });
 
@@ -1031,7 +1050,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     dirty = true;
   }
 
-  /** Each bot's last weekdays, oldest first: 'missed' is red; 'norecord' and a bot that logged the market as shut stay dark; the rest are green. */
+  /** Each bot's last weekdays, oldest first: 'missed' is red; 'norecord' and a bot that logged the market as shut are empty frames; the rest are green. */
   function setHistory(runs) {
     const now = clock.getElapsedTime();
     for (const [id, run] of Object.entries(runs)) {
@@ -1043,10 +1062,10 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       const dim = (x) => x === 'norecord' || x === 'shut';
       p.mastTo = run.slice(-10).map((x) => new THREE.Color(x === 'missed' ? C.cinnabar : dim(x) ? 0x40356e : C.jade).multiplyScalar(x === 'missed' ? 1.7 : dim(x) ? 1 : 1.25));
       p.mast.forEach((b, i) => {
-        b.visible = i < p.mastTo.length;
-        // a day with no record is an empty slot: a thin slat, so an unused mast reads as empty and not as unlit
+        // a day with no record is an empty slot: the frame alone, with no block in it
         const empty = dim(run.slice(-10)[i]);
-        b.scale.set(empty ? 0.5 : 1, empty ? 0.22 : 1, 1);
+        b.visible = i < p.mastTo.length && !empty;
+        b.frame.visible = i < p.mastTo.length && empty;
         if (b.visible) b.material.color.copy(p.mastTo[i]).multiplyScalar(reducedMotion ? 1 : 0.15);
       });
       p.mastAt = reducedMotion ? null : now;
@@ -1105,6 +1124,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     chopper.rotation.y = -t * 0.09 + Math.PI / 2;
     rotor.rotation.y = t * 22;
     chopperLamp.visible = (t * 1.5) % 1 < 0.22;
+    airship.position.set(((t * 0.55 + 38) % 120) - 60, 15 + Math.sin(t * 0.3) * 0.4, -34);
+    airshipLamp.visible = (t * 0.9) % 1 < 0.25;
     bigWheel.spin.rotation.z = t * 0.06;
     skyBeams.forEach(({ light, lean }, i) => (light.rotation.z = lean + Math.sin(t * 0.11 + i * 2) * 0.07));
     for (const f of floaters) {
