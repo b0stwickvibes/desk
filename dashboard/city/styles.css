@@ -397,3 +397,23 @@ details p { margin-top: 6px; }
   button, select, summary, .views button, .tabs button, .back, .link { min-height: 44px; }
 }
 @media (max-width: 700px) { .scene[data-look] .when { display: none; } } /* the short picture inside a tower has no room for the date card; the panel head beneath carries the date */
+
+/* ---- third pass ---- */
+/* room for the day list to rest on a whole tile at its far end */
+.strip ol { padding-right: 96px; }
+/* inside a room the moving news line is put away */
+body:has(.scene[data-look]) .wire { display: none; }
+/* receipt: what was traded, what it made and why, before the detail */
+.receipt .result.top { border-top: 0; margin-top: 0; padding-top: 0; }
+.receipt .result.top span { display: flex; flex-direction: column; font-size: 22px; line-height: 1.1; }
+.receipt .result.top em { font-family: var(--sans, inherit); font-style: normal; font-size: 12px; text-transform: none; color: #5a4a7c; }
+.receipt .why { font-size: 13.5px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--paper-ink); }
+.receipt .slip-close + .slip-close { margin-top: 6px; }
+.lead p + p { margin-top: 2px; color: var(--muted); }
+.events details { border: 0; padding: 0; }
+.events summary { cursor: pointer; }
+.rank.plain span { color: var(--text); }
+@media (max-width: 700px) {
+  /* a receipt opens as a sheet over the lower part of the page, readable without hunting for it */
+  .panel .receipt.sheet { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; max-height: 62svh; overflow-y: auto; box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); }
+}

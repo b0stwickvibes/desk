@@ -108,3 +108,49 @@ def test_the_scanner_says_what_is_not_known_and_invents_nothing() -> None:
     assert "Dec" not in got["early"]["headline"] and "Mar" not in got["early"]["headline"]      # no later date in an earlier day's words
     assert got["shut"]["what"] == "shut" and got["early"]["what"] == "notstarted"
     assert got["series"] == 4                                                             # only the four days IBS QQQ logged a reading are plotted
+
+
+def test_a_failed_run_with_no_reason_says_the_cause_is_not_recorded() -> None:
+    got = _node("const read = (text) => { const x = JSON.parse(JSON.stringify(d));"
+                " x.thoughts.filter((t) => t.bot === 'vol-spy' && t.time_et.startsWith('2027-03-02')).forEach((t) => { t.text = text; });"
+                " const s = x.days.map((_, i) => c.stateAt(x, i)).find((y) => y.date === '2027-03-02'); const r = c.reading(x, s, 'vol-spy');"
+                " return { what: r.what, cause: r.cause, headline: r.headline }; };"
+                "console.log(JSON.stringify({ bare: read('ERROR: the vol-target run failed'), reason: read('ERROR: no price for SPY') }));")
+    assert got["bare"]["what"] == "missed" and got["reason"]["what"] == "missed"
+    assert got["bare"]["cause"] is None and "Cause not recorded" in got["bare"]["headline"]    # the log says only that it failed
+    assert got["reason"]["cause"] == "no price for SPY" and "no price for SPY" in got["reason"]["headline"]
+
+
+def test_repeated_log_lines_fold_and_keep_every_timestamp() -> None:
+    got = _node("const ev = [['2027-03-01 15:45', 'no signal'], ['2027-03-02 15:45', 'no signal'], ['2027-03-03 15:45', 'ERROR: x'], ['2027-03-04 15:45', 'no signal']]"
+                ".map(([time, text]) => ({ time, day: time.slice(0, 10), clock: '3:45 pm', text, kind: text.startsWith('ERROR') ? 'failed' : 'ok', today: false }));"
+                "console.log(JSON.stringify(c.foldEvents(ev).map((f) => ({ n: f.n, first: f.first.day, last: f.last.day, kind: f.kind, days: f.items.map((e) => e.day) }))));")
+    assert [f["n"] for f in got] == [2, 1, 1]                               # a failure between two like lines keeps them apart
+    assert got[0]["days"] == ["2027-03-01", "2027-03-02"] and got[0]["last"] == "2027-03-02"
+    assert got[1]["kind"] == "failed"
+
+
+def test_the_last_recorded_check_is_an_earlier_real_line_never_a_closed_or_failed_one() -> None:
+    got = _node("const r = c.reading(d, at('2027-03-08'), 'ibs-qqq', starts);"
+                "const line = d.thoughts.filter((t) => t.bot === 'ibs-qqq' && t.time_et.slice(0, 10) === r.lastCheck).at(-1);"
+                "console.log(JSON.stringify({ what: r.what, last: r.lastCheck, text: line ? line.text : null }));")
+    assert got["what"] == "shut"
+    assert got["last"] is not None and got["last"] < "2027-03-08"
+    assert got["text"] and "shut" not in got["text"].lower() and not got["text"].upper().startswith(("ERROR", "MISSED"))
+
+
+def test_a_day_with_no_money_free_never_reads_as_bought() -> None:
+    got = _node("const x = JSON.parse(JSON.stringify(d)); const day = '2027-03-01';"
+                "x.thoughts.filter((t) => t.bot === 'ibs-qqq' && t.time_et.startsWith(day)).forEach((t) => { t.text = 'closed near the low (IBS 0.15 < 0.2); no room to buy (cash 0.00)'; });"
+                "const s = x.days.map((_, i) => c.stateAt(x, i)).find((y) => y.date === day); const r = c.reading(x, s, 'ibs-qqq');"
+                "console.log(JSON.stringify({ outcome: r.outcome, headline: r.headline, line: r.meter ? r.meter.line : null, row: Object.fromEntries(r.rows).Outcome }));")
+    assert got["outcome"] == "waited" and "Bought" not in got["headline"]
+    assert got["row"] == "Did not buy: no room for a share"                 # the evidence row agrees with the headline
+    assert "no money was free" in got["headline"]
+    assert got["line"] in (None, 0.2)                                       # measured against the buy line, not the sell line
+
+
+def test_the_last_recorded_check_is_today_when_the_bot_checked_today() -> None:
+    got = _node("const r = c.reading(d, at('2027-03-01'), 'ibs-qqq', starts); console.log(JSON.stringify({ what: r.what, last: r.lastCheck }));")
+    assert got["what"] not in ("shut", "missed", "norecord", "notstarted")
+    assert got["last"] == "2027-03-01"

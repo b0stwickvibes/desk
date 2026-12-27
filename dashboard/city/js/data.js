@@ -444,20 +444,27 @@ export function reading(data, s, botId, starts = startDays(data)) {
   const started = starts[botId] && starts[botId] <= s.date;
   const what = s.shut ? 'shut' : !started ? 'notstarted' : kindOf(b);
   const prev = b.sizer ? lastTargetAt(data, botId, prevDate(s.date)) : null;
+  // what the log gives as the reason for a failed run, if it gives one beyond saying that it failed
+  const said = /^(?:ERROR|MISSED):?\s*(.*)$/i.exec(note ?? '')?.[1]?.trim() ?? '';
+  const cause = said && !/run failed\.?$/i.test(said) ? said.replace(/[.\s]+$/, '') : null;
+  // the last day, up to this one, on which this bot wrote a line that was a real check: not a closed market, not a failed run
+  const lastLine = data.thoughts.filter((t) => t.bot === botId && String(t.time_et).slice(0, 10) <= s.date && !isShut(t.text) && !isMissed(t.text)).at(-1);
+  const lastCheck = lastLine ? String(lastLine.time_et).slice(0, 10) : null;
   let outcome = what;
   let headline;
   if (what === 'shut') headline = 'The market was closed, so there was nothing to decide.';
   else if (what === 'notstarted') headline = 'This bot had not written a log line by this day, so it had not started.';
   else if (what === 'norecord') headline = 'No line in the log for this day, so what the bot did is not known.';
-  else if (what === 'missed') headline = `No decision was recorded. The log says: ${plain(note).replace(/^The run failed: /, '')}`;
+  else if (what === 'missed') headline = cause ? `No decision was recorded. The log gives this cause: ${cause}.` : 'No decision was recorded. Cause not recorded: the log says only that the run failed.';
   else if (kind === 'dip') {
     const at = ibs == null ? 'a reading that was not written down' : ibs.toFixed(2);
-    if (/closed near the low/i.test(note)) [outcome, headline] = ['bought', `Bought. The close sat at ${at}, under the buy line of 0.20.`];
+    // a day that wanted to buy but had no money free did not buy, whatever else its line says
+    if (/no room to buy/i.test(note)) [outcome, headline] = ['waited', plain(note)];
+    else if (/closed near the low/i.test(note)) [outcome, headline] = ['bought', `Bought. The close sat at ${at}, under the buy line of 0.20.`];
     else if (/closed near the high/i.test(note)) [outcome, headline] = ['sold', `Sold. The close sat at ${at}, over the sell line of 0.80.`];
     else if (/time stop/i.test(note)) [outcome, headline] = ['sold', plain(note)];
     else if (/^holding/i.test(note)) [outcome, headline] = ['held', `Kept holding. The close sat at ${at}, not over the sell line of 0.80.`];
     else if (/^no signal/i.test(note)) [outcome, headline] = ['waited', `Waited. The close sat at ${at}, not under the buy line of 0.20.`];
-    else if (/no room to buy/i.test(note)) [outcome, headline] = ['waited', plain(note)];
     else [outcome, headline] = [what === 'sold' ? 'sold' : 'waited', plain(note)];
   } else if (kind === 'sizing') {
     if (b.target == null) [outcome, headline] = ['waited', plain(note)];
@@ -473,7 +480,7 @@ export function reading(data, s, botId, starts = startDays(data)) {
     : kind === 'sizing'
       ? [['Input', 'How rough the market has been lately. The reading itself is not in the feed.'], ['Rule', b.rule], ['Threshold', 'No fixed line. The target moves with the reading.'], ['Observed', b.target == null ? 'not recorded this day' : `Target ${b.target}% of the book in ${b.symbol}`]]
       : [['Input', 'The calendar: market days left in the month'], ['Rule', b.rule], ['Threshold', "Buy at the start of the month's last 5 market days. Sell at the month's last close."], ['Observed', what === 'norecord' || what === 'notstarted' || what === 'shut' || what === 'missed' ? 'not recorded this day' : b.position ? `Holding, day ${b.position.days + 1}` : 'Nothing held']];
-  rows.push(['Outcome', what === 'notstarted' ? 'Not started' : stateWords(what === 'shut' ? { ...b, state: 'shut' } : what === 'norecord' ? { ...b, state: 'norecord' } : b)], ['Source', source]);
+  rows.push(['Outcome', /no room to buy/i.test(note ?? '') && what !== 'shut' ? 'Did not buy: no room for a share' : what === 'notstarted' ? 'Not started' : stateWords(what === 'shut' ? { ...b, state: 'shut' } : what === 'norecord' ? { ...b, state: 'norecord' } : b)], ['Source', source]);
   // a bar only where the distance to a line means something: the dip reading against the line it is waiting on
   let meter = null;
   if (kind === 'dip' && ibs != null && what !== 'missed' && what !== 'shut') {
@@ -484,7 +491,7 @@ export function reading(data, s, botId, starts = startDays(data)) {
     const past = holding ? ibs > line : ibs < line;
     meter = { value: ibs, line, marks: [0.2, 0.8], text: `${ibs.toFixed(2)} is ${gap.toFixed(2)} ${past ? 'past' : 'short of'} the ${holding ? 'sell' : 'buy'} line (${line.toFixed(2)})` };
   }
-  return { id: botId, name: b.name, symbol: b.symbol, kind, what, outcome, headline, rows, meter, time, clock: time ? clock12(time) : null, ibs, target: b.target, prevTarget: prev, state: b };
+  return { id: botId, name: b.name, symbol: b.symbol, kind, what, outcome, headline, rows, meter, time, clock: time ? clock12(time) : null, ibs, target: b.target, prevTarget: prev, cause, lastCheck, state: b };
 }
 
 const prevDate = (iso) => {
@@ -499,6 +506,21 @@ export function eventsFor(data, botId, date, limit = 12) {
     .filter((t) => t.bot === botId && String(t.time_et).slice(0, 10) <= date)
     .slice(-limit)
     .map((t) => ({ time: t.time_et, day: String(t.time_et).slice(0, 10), clock: clock12(t.time_et), text: plain(t.text), kind: isMissed(t.text) ? 'failed' : isShut(t.text) ? 'shut' : 'ok', today: String(t.time_et).startsWith(date) }));
+}
+
+/** Log lines with neighbours that say the same thing folded into one entry: { first, last, n, text, kind, today, items }. */
+export function foldEvents(events) {
+  const out = [];
+  for (const e of events) {
+    const g = out.at(-1);
+    if (g && g.text === e.text && g.kind === e.kind) {
+      g.items.push(e);
+      g.last = e;
+      g.n += 1;
+      g.today = g.today || e.today;
+    } else out.push({ first: e, last: e, n: 1, text: e.text, kind: e.kind, today: e.today, items: [e] });
+  }
+  return out;
 }
 
 /** Finished trades of one bot up to a day, oldest first, each with a stable key. */

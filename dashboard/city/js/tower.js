@@ -1,6 +1,6 @@
 // Inside a tower: what the two monitors, the clock and the results wall draw, and the same facts as words for the side panel.
 // Every figure comes from data.js; nothing here invents a reading, a price or a line between two prices.
-import { reading, eventsFor, tradesOf, allocations, series, recap, wall, kindOfBot, clock12, pct, money, dayName, count, plain } from './data.js';
+import { reading, eventsFor, foldEvents, tradesOf, allocations, series, recap, wall, kindOfBot, clock12, pct, money, dayName, count, plain } from './data.js';
 import { el, tone, facts } from './ui.js';
 
 export const TABS = [['room', 'Room'], ['side', 'Side'], ['scanner', 'Scanner'], ['chart', 'Chart'], ['results', 'Results']];
@@ -43,15 +43,36 @@ function blank(canvas) {
 export function banner(r) {
   const b = r.state;
   return {
-    bought: ['Bought', AMBER], held: ['Holding', AMBER], waited: ['Waited', MUTED],
+    bought: [r.ibs == null ? 'Bought' : `Bought \u00B7 ${r.ibs.toFixed(2)}`, AMBER], held: [r.ibs == null ? 'Holding' : `Holding \u00B7 ${r.ibs.toFixed(2)}`, AMBER],
+    waited: [r.kind === 'dip' && r.ibs != null ? `No buy \u00B7 ${r.ibs.toFixed(2)}` : 'Waited', MUTED],
     sold: [b.soldPct == null ? 'Sold' : `Sold ${pct(b.soldPct)}`, b.soldPct == null ? AMBER : toneColour(b.soldPct)],
     kept: [`Holding ${r.target}%`, AMBER], resized: [`Size changed to ${r.target}%`, CYAN],
     missed: ['Run failed', RED], shut: ['Market closed', MUTED], norecord: ['No record', MUTED], notstarted: ['Not started', MUTED],
   }[r.outcome] ?? ['No record', MUTED];
 }
 
-/** Left monitor: why the bot acted, waited or could not decide, then its latest log lines. `upto` cuts the log short while a replay steps through it. */
-export function drawScanner(canvas, r, events, date, upto = null) {
+/** How a run of like log lines is counted: failed runs and closed days are not called checks. */
+const folded = (f) => (f.kind === 'failed' ? `${f.n} failed runs` : f.kind === 'shut' ? `${f.n} closed days` : `${f.n} checks`);
+
+/** The few words under the decision: what backs it, said once. */
+export function evidence(r) {
+  if (r.what === 'missed') {
+    const a = r.kind === 'sizing' ? 'No new target recorded' : 'No decision recorded';
+    const b = r.kind === 'sizing' ? (r.prevTarget ? `Last recorded target ${r.prevTarget.target}% \u00B7 ${short(r.prevTarget.date)}` : 'No earlier target on record') : null;
+    return [a, b, r.cause ? `Cause in the log: ${r.cause}` : 'Cause not recorded'].filter(Boolean);
+  }
+  if (r.what === 'shut') return r.lastCheck ? [`Last recorded check: ${short(r.lastCheck)}`] : [];
+  if (r.what === 'norecord') return ['No log line for this day'];
+  if (r.what === 'notstarted') return ['No log line yet'];
+  // the rail says where the close sat; a reason the rail cannot show (no money free, a time limit) is still said
+  if (r.meter) return /^(Waited|Bought|Sold|Kept holding)\. The close sat/.test(r.headline) ? [] : [r.headline];
+  return [r.headline];
+}
+
+/** Left monitor: the decision, the one line it was measured against, then the log with repeats folded.
+ *  `review` is { index, n, of } while a review stands on a line: its place in `events`, and which of the day's own lines it is. */
+export function drawScanner(canvas, r, events, date, review = null) {
+  const at = review ? review.index : null;
   const g = blank(canvas);
   const W = canvas.width;
   g.font = `600 30px ${SERIF}`;
@@ -60,59 +81,82 @@ export function drawScanner(canvas, r, events, date, upto = null) {
   g.font = `22px ${SANS}`;
   g.fillStyle = MUTED;
   g.textAlign = 'right';
-  g.fillText(r.clock ? `log line ${r.clock} New York` : 'no log line', W - 36, 52);
+  g.fillText(review ? `Review log \u00B7 line ${review.n} of ${review.of}` : r.clock ? `log line ${r.clock} New York` : 'no log line', W - 36, 52);
   g.textAlign = 'left';
-  const shown = upto == null ? events : events.slice(0, upto);
-  const live = upto == null || upto >= events.length;
-  const [word, colour] = live ? banner(r) : ['Replaying the log\u2026', MUTED];
+  const [word, colour] = banner(r);
   g.strokeStyle = colour;
   g.lineWidth = 4;
-  g.strokeRect(36, 78, W - 72, 92);
-  g.font = `600 54px ${SERIF}`;
+  g.strokeRect(36, 78, W - 72, 104);
+  g.font = `600 62px ${SERIF}`;
   g.fillStyle = colour;
-  g.fillText(word, 60, 144);
+  g.fillText(word, 60, 152);
+  let y = 232;
   g.font = `30px ${SANS}`;
-  g.fillStyle = TEXT;
-  let y = para(g, live ? r.headline : 'The lines below are this day\u2019s log, in the order they were written.', 36, 222, W - 72, 40, 3) + 6;
-  if (r.meter && live) {
-    const x0 = 36, w = W - 72;
+  for (const [i, row] of evidence(r).entries()) {
+    g.fillStyle = i === 0 ? TEXT : MUTED;
+    y = para(g, row, 36, y, W - 72, 40, 2) + 4;
+  }
+  if (r.meter) {
+    // one rail, the reading on it, and the one line the bot was waiting on
+    const x0 = 36, w = W - 72, yb = y + 30;
+    const buy = r.meter.line < 0.5;
     g.fillStyle = '#35285c';
-    g.fillRect(x0, y, w, 22);
-    g.fillStyle = JADE;
-    g.fillRect(x0, y, w * 0.2, 22);
-    g.fillStyle = ORANGE;
-    g.fillRect(x0 + w * 0.8, y, w * 0.2, 22);
+    g.fillRect(x0, yb, w, 18);
+    g.fillStyle = buy ? JADE : ORANGE;
+    g.fillRect(buy ? x0 : x0 + w * 0.8, yb, w * 0.2, 18);
+    g.fillRect(x0 + w * r.meter.line - 2, yb - 16, 4, 50);
+    g.font = `600 24px ${SANS}`;
+    g.textAlign = buy ? 'left' : 'right';
+    g.fillText(buy ? 'Buy below 0.20' : 'Sell above 0.80', x0 + w * r.meter.line + (buy ? 12 : -12), yb - 22);
     g.fillStyle = TEXT;
-    g.fillRect(x0 + w * r.meter.value - 3, y - 10, 6, 42);
+    const xr = x0 + w * r.meter.value;
+    g.beginPath();
+    g.moveTo(xr, yb - 4);
+    g.lineTo(xr - 13, yb - 26);
+    g.lineTo(xr + 13, yb - 26);
+    g.closePath();
+    g.fill();
+    g.fillRect(xr - 2, yb - 4, 4, 26);
     g.font = `20px ${SANS}`;
     g.fillStyle = MUTED;
-    g.fillText('0 \u00B7 buy under 0.20', x0, y + 52);
-    g.textAlign = 'right';
-    g.fillText('sell over 0.80 \u00B7 1', x0 + w, y + 52);
     g.textAlign = 'left';
-    g.font = `24px ${SANS}`;
-    g.fillStyle = TEXT;
-    g.fillText(r.meter.text, x0, y + 88);
-    y += 112;
+    g.fillText('0 \u00B7 day\u2019s low', x0, yb + 48);
+    g.textAlign = 'right';
+    g.fillText('day\u2019s high \u00B7 1', x0 + w, yb + 48);
+    g.textAlign = 'left';
+    y = yb + 66;
   }
   g.fillStyle = LINE;
   g.fillRect(36, y + 4, W - 72, 2);
   g.font = `600 22px ${SANS}`;
   g.fillStyle = MUTED;
   g.fillText('From the log, oldest first', 36, y + 40);
-  y += 76;
-  const room = Math.max(1, Math.floor((canvas.height - y + 20) / 36));
+  y += 78;
+  const room = Math.max(1, Math.floor((canvas.height - y + 20) / 38));
   g.font = `24px ${SANS}`;
-  if (!shown.length) {
+  if (!events.length) {
     g.fillStyle = MUTED;
-    g.fillText(events.length ? '\u2026' : 'No log lines up to this day.', 36, y);
+    g.fillText('No log lines up to this day.', 36, y);
   }
-  for (const e of shown.slice(-room)) {
-    g.fillStyle = e.kind === 'failed' ? RED : e.today ? TEXT : MUTED;
-    g.fillText(`${short(e.day)} ${e.clock ?? ''}`, 36, y);
-    const text = lines(g, e.text, W - 72 - 230)[0];
-    g.fillText(text.length < e.text.length ? `${text}\u2026` : text, 266, y);
-    y += 36;
+  const marked = at == null ? null : events[at];
+  const folds = at == null ? foldEvents(events) : events.map((e) => ({ first: e, last: e, n: 1, text: e.text, kind: e.kind, today: e.today, items: [e] }));
+  // while a review runs the list is not folded, and it is cut so the line it stands on is always in view
+  const upto = at == null ? folds.length : Math.max(at + 1, Math.min(folds.length, room));
+  for (const f of folds.slice(Math.max(0, upto - room), upto)) {
+    const on = marked && f.first === marked;
+    if (on) {
+      g.fillStyle = 'rgba(82,229,255,.16)';
+      g.fillRect(28, y - 27, W - 56, 36);
+      g.fillStyle = CYAN;
+      g.fillRect(28, y - 27, 5, 36);
+    }
+    g.fillStyle = f.kind === 'failed' ? RED : f.today || on ? TEXT : MUTED;
+    const when = f.n > 1 ? `${short(f.first.day)} to ${short(f.last.day)}` : `${short(f.first.day)} ${f.first.clock ?? ''}`;
+    g.fillText(when, 36, y);
+    const said = f.n > 1 ? `${folded(f)} \u00B7 ${f.text}` : f.text;
+    const text = lines(g, said, W - 72 - 250)[0];
+    g.fillText(text.length < said.length ? `${text}\u2026` : text, 286, y);
+    y += 38;
   }
 }
 
@@ -134,6 +178,23 @@ const PLOTTED = {
   calendar: 'Plotted: the days this bot held shares.',
 };
 export const NO_BARS = 'No price bars in the feed, so no price line is drawn.';
+const TITLE = { dip: 'Dip signal \u00B7 position in daily range', sizing: 'Target size \u00B7 share of the book', calendar: 'Month-end window \u00B7 days held' };
+// which fund a reading came from is not on a trade or a log line in the feed, so it is said to be missing, never guessed
+const SOURCE = {
+  dip: (m) => `Signal source: not recorded in the feed. Practice trades: ${m.symbol}.`,
+  sizing: (m) => `Target for ${m.symbol}, as the job logged it. Nothing is bought on a dry run.`,
+  calendar: (m) => `Practice trades: ${m.symbol}. Held days come from the recorded trades.`,
+};
+/** Why a chart is empty: nothing logged, readings but no finished trade, or simply no price bars. */
+export function chartGap(m) {
+  const val = (p) => (m.kind === 'dip' ? p.ibs : m.kind === 'sizing' ? p.target : p.held ? 1 : null);
+  const readings = m.pts.filter((p) => val(p) != null).length;
+  if (m.kind === 'sizing') return readings ? null : 'No target recorded in these days.';
+  if (m.trades.some((t) => m.inRange(t.exit_day))) return null;
+  if (m.kind === 'calendar') return m.trades.length ? 'No trade finished in these days. Earlier ones are in the list.' : 'No completed trades yet. The rule buys only in the month\u2019s last five market days.';
+  if (!readings) return 'No signal readings recorded in these days.';
+  return m.trades.length ? `${readings} signal readings in these days. No trade finished in them.` : `${readings} signal readings recorded. No completed trades yet.`;
+}
 
 /** Right monitor: recorded daily values with a marker for each buy and each sale. Returns the markers, for taps. */
 export function drawChart(canvas, m, selected = null) {
@@ -142,11 +203,11 @@ export function drawChart(canvas, m, selected = null) {
   const marks = [];
   g.font = `600 30px ${SERIF}`;
   g.fillStyle = TEXT;
-  g.fillText(`${m.name} \u00B7 ${m.symbol} \u00B7 one mark a day`, 36, 54);
+  g.fillText(TITLE[m.kind], 36, 54);
   g.font = `22px ${SANS}`;
   g.fillStyle = MUTED;
-  g.fillText(`${short(m.from)} to ${short(m.to)}. ${NO_BARS}`, 36, 90);
-  g.fillText(PLOTTED[m.kind], 36, 120);
+  g.fillText(`${m.name} \u00B7 ${short(m.from)} to ${short(m.to)} \u00B7 one mark a day \u00B7 not a price chart`, 36, 90);
+  g.fillText(SOURCE[m.kind](m), 36, 120);
   const x0 = 96, x1 = W - 40, y0 = 160, y1 = H - 110;
   const n = m.pts.length;
   const xOf = (i) => (n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1));
@@ -165,7 +226,7 @@ export function drawChart(canvas, m, selected = null) {
     g.fillStyle = 'rgba(255,154,74,.16)';
     g.fillRect(x0, yOf(1), x1 - x0, yOf(0.8) - yOf(1));
     g.fillStyle = MUTED;
-    for (const [v, t] of [[0, '0'], [0.2, '0.20'], [0.8, '0.80'], [1, '1']]) g.fillText(t, x0 - 10, yOf(v) + 7);
+    for (const [v, t] of [[0, 'low'], [0.2, '0.20'], [0.8, '0.80'], [1, 'high']]) g.fillText(t, x0 - 10, yOf(v) + 7);
   } else if (m.kind === 'sizing') {
     for (const v of [0, 25, 50, 75, 100]) {
       g.fillText(`${v}%`, x0 - 10, yOf(v) + 7);
@@ -250,11 +311,27 @@ export function drawChart(canvas, m, selected = null) {
     }
     if (b) {
       tri(b.x, b.y, false, toneColour(t.result_pct), on);
-      g.font = `600 20px ${SANS}`;
-      g.fillStyle = toneColour(t.result_pct);
-      g.textAlign = 'center';
-      g.fillText(pct(t.result_pct), Math.max(x0 + 40, Math.min(x1 - 40, b.x)), b.y - 26 < y0 + 20 ? b.y + 42 : b.y - 26);
-      g.textAlign = 'left';
+      const below = b.y - 26 < y0 + 30;
+      if (on) {
+        // the chosen sale carries its date and result in a small plate beside the marker
+        const words = `${short(t.exit_day)}  ${pct(t.result_pct)}`;
+        g.font = `600 22px ${SANS}`;
+        const pw = g.measureText(words).width + 24;
+        const px = Math.max(x0 + 4, Math.min(x1 - pw - 4, b.x - pw / 2)), py = below ? b.y + 24 : b.y - 58;
+        g.fillStyle = INK;
+        g.fillRect(px, py, pw, 34);
+        g.strokeStyle = toneColour(t.result_pct);
+        g.lineWidth = 2;
+        g.strokeRect(px, py, pw, 34);
+        g.fillStyle = TEXT;
+        g.fillText(words, px + 12, py + 25);
+      } else {
+        g.font = `600 20px ${SANS}`;
+        g.fillStyle = toneColour(t.result_pct);
+        g.textAlign = 'center';
+        g.fillText(pct(t.result_pct), Math.max(x0 + 40, Math.min(x1 - 40, b.x)), below ? b.y + 42 : b.y - 26);
+        g.textAlign = 'left';
+      }
       marks.push({ x: b.x, y: b.y, key: t.key });
     }
   }
@@ -285,11 +362,15 @@ export function drawChart(canvas, m, selected = null) {
     ? '\u25C6 size change   ! run failed   \u25A1 no record'
     : '\u25B2 bought   \u25BC sold, with the result   ! run failed   \u25A1 no record';
   g.fillText(legend, x0, y1 + 90);
-  if (!m.trades.length && m.kind !== 'sizing') {
+  const gap = chartGap(m);
+  if (gap) {
     g.font = `26px ${SANS}`;
+    const gw = g.measureText(gap).width + 40;
+    g.fillStyle = 'rgba(13,9,32,.86)';
+    g.fillRect((x0 + x1) / 2 - gw / 2, (y0 + y1) / 2 - 30, gw, 48);
     g.fillStyle = TEXT;
     g.textAlign = 'center';
-    g.fillText('No finished trades up to this day.', (x0 + x1) / 2, (y0 + y1) / 2 + (m.kind === 'dip' ? 0 : 8));
+    g.fillText(gap, (x0 + x1) / 2, (y0 + y1) / 2 + 3);
     g.textAlign = 'left';
   }
   return marks;
@@ -299,106 +380,132 @@ const HEAT = { win: JADE, loss: RED, even: AMBER, ran: '#5d4fa0', failed: '#8a1d
 const HEAT_WORDS = { win: 'sold for a win', loss: 'sold for a loss', even: 'sold even', ran: 'ran, no sale', failed: 'run failed', missing: 'no record', closed: 'market closed', notstarted: 'not started', nofile: 'not in the file', later: 'after the day shown' };
 
 /** The results wall: finished trades, the activity grid, the ranking and the month so far. */
-export function drawWall(canvas, w, rc, date, nextRun) {
+export function drawWall(canvas, w, rc, date, nextRun, more = {}) {
   const g = blank(canvas);
   const W = canvas.width;
-  g.font = `600 40px ${SERIF}`;
+  // one thing first: this bot's own count
+  g.font = `600 60px ${SERIF}`;
   g.fillStyle = TEXT;
-  g.fillText(`${w.name} \u00B7 results up to ${dayName(date)}`, 44, 66);
-  // left: the count, then the latest trades
-  g.font = `600 52px ${SERIF}`;
-  g.fillStyle = TEXT;
-  g.fillText(w.sizer ? 'No sales by design' : w.n ? count(w.n, 'finished trade') : 'No completed trades', 44, 158);
+  g.fillText(w.sizer ? `${w.name} \u00B7 no sales by design` : w.n ? `${w.name} \u00B7 ${w.n} completed \u00B7 ${count(w.wins, 'win')}` : `${w.name} \u00B7 no completed trades yet`, 44, 92);
   g.font = `26px ${SANS}`;
   g.fillStyle = MUTED;
-  g.fillText(w.sizer ? 'This bot changes its size; it has no rounds to count.' : w.n ? `${w.wins} won \u00B7 ${w.winShare.toFixed(1)}% of trades` : 'Nothing to count or rank yet. Run history is on the right.', 44, 200);
-  let y = 262;
-  g.font = `600 24px ${SANS}`;
-  g.fillText(w.sizer ? '' : 'Latest finished trades', 44, y);
-  g.font = `26px ${SANS}`;
-  for (const t of w.recent) {
-    y += 42;
+  g.fillText(`This tower only, up to ${dayName(date)}${w.sizer ? '. It changes its size; there are no rounds to count.' : ''}`, 44, 136);
+  // the count the judging is waiting on belongs to both dip bots together, so it is named as that
+  if (more.dip) {
+    const x0 = 44, y0 = 172, bw = 520;
+    g.fillStyle = '#35285c';
+    g.fillRect(x0, y0, bw, 14);
+    g.fillStyle = ORANGE;
+    g.fillRect(x0, y0, bw * Math.min(1, more.dip.n / more.dip.need), 14);
+    g.font = `600 24px ${SANS}`;
+    g.fillStyle = TEXT;
+    g.fillText(`Both dip bots \u00B7 ${more.dip.n}/${more.dip.need}`, x0 + bw + 20, y0 + 16);
+    g.font = `22px ${SANS}`;
     g.fillStyle = MUTED;
-    g.fillText(`${short(t.entry_day)} to ${short(t.exit_day)}`, 44, y);
-    g.fillStyle = toneColour(t.result_pct);
-    g.fillText(pct(t.result_pct), 330, y);
-    g.fillStyle = MUTED;
-    g.fillText(count(t.held_days, 'day'), 470, y);
+    g.fillText('completed trades needed before any judging', x0 + bw + 20 + 250, y0 + 16);
   }
-  y = 520;
+  // left: the latest trades, or on a quiet wall what is known instead
+  let y = 250;
   g.font = `600 24px ${SANS}`;
   g.fillStyle = MUTED;
-  g.fillText('Average per finished trade, bots that trade in rounds', 44, y);
-  g.font = `26px ${SANS}`;
-  if (!w.rankings.length) g.fillText('No finished trades to rank.', 44, y + 42);
-  w.rankings.forEach((r, i) => {
-    g.fillStyle = r.name === w.name ? TEXT : MUTED;
-    g.fillText(`${i + 1}. ${r.name}`, 44, y + 42 + i * 40);
-    g.fillStyle = toneColour(r.avg);
-    g.fillText(pct(r.avg), 330, y + 42 + i * 40);
-    g.fillStyle = MUTED;
-    g.fillText(count(r.trades, 'trade'), 470, y + 42 + i * 40);
-  });
-  g.font = `22px ${SANS}`;
-  g.fillStyle = MUTED;
-  const [nr, cond] = String(nextRun).split(', if ');
-  g.fillText(`Next daily run: ${nr}`, 44, 734);
-  if (cond) g.fillText(`if ${cond}`, 44, 762);
-  // right: eight weeks of weekdays
-  const hx = 660, hy = 130, cw = 56, ch = 30;
+  const cells = w.weeks.flat();
+  const tally = (k) => cells.filter((c) => k.includes(c.kind)).length;
+  if (w.recent.length) {
+    g.fillText('Latest completed trades', 44, y);
+    g.font = `28px ${SANS}`;
+    for (const t of w.recent.slice(0, 3)) {
+      y += 46;
+      g.fillStyle = MUTED;
+      g.fillText(`${short(t.entry_day)} to ${short(t.exit_day)}`, 44, y);
+      g.fillStyle = toneColour(t.result_pct);
+      g.fillText(pct(t.result_pct), 330, y);
+      g.fillStyle = MUTED;
+      g.fillText(count(t.held_days, 'day'), 470, y);
+    }
+  } else {
+    g.fillText('What is on record', 44, y);
+    g.font = `28px ${SANS}`;
+    const rows = [
+      ['Last recorded check', more.lastCheck ? dayName(more.lastCheck) : 'none yet'],
+      ['Runs in eight weeks', `${tally(['ran', 'win', 'loss', 'even'])} ran \u00B7 ${tally(['failed'])} failed \u00B7 ${tally(['missing'])} no record`],
+      ['Next milestone', more.milestone ?? 'not known'],
+    ].filter(([k]) => !w.sizer || k !== 'Next milestone'); // a bot that never sells has no first trade to wait for
+    for (const [k, v] of rows) {
+      y += 46;
+      g.fillStyle = MUTED;
+      g.fillText(k, 44, y);
+      g.fillStyle = TEXT;
+      g.fillText(v, 330, y);
+    }
+  }
+  // right: eight weeks of weekdays, small, with a swatch for each state
+  const hx = 800, hy = 250, cw = 40, ch = 18;
   g.font = `600 24px ${SANS}`;
-  g.fillText('Last eight weeks, Monday to Friday', hx, 110);
-  w.weeks.forEach((row, r) => row.forEach((c, i) => {
-    const x = hx + i * (cw + 6), yy = hy + r * (ch + 5);
-    if (HEAT[c.kind]) {
-      g.fillStyle = HEAT[c.kind];
-      g.fillRect(x, yy, cw, ch);
-    } else if (c.kind !== 'later' && c.kind !== 'nofile') {
-      g.strokeStyle = c.kind === 'missing' ? MUTED : LINE;
-      g.lineWidth = c.kind === 'missing' ? 2 : 1;
-      g.setLineDash(c.kind === 'missing' ? [5, 4] : []);
-      g.strokeRect(x + 1, yy + 1, cw - 2, ch - 2);
+  g.fillStyle = MUTED;
+  g.fillText('Activity \u00B7 eight weeks', hx, 232);
+  const swatch = (kind, x, yy, w2, h2) => {
+    if (HEAT[kind]) {
+      g.fillStyle = HEAT[kind];
+      g.fillRect(x, yy, w2, h2);
+    } else {
+      g.strokeStyle = kind === 'missing' ? MUTED : LINE;
+      g.lineWidth = kind === 'missing' ? 2 : 1;
+      g.setLineDash(kind === 'missing' ? [4, 3] : []);
+      g.strokeRect(x + 1, yy + 1, w2 - 2, h2 - 2);
       g.setLineDash([]);
     }
-    if (c.kind === 'failed') {
+    if (kind === 'failed') {
       g.fillStyle = TEXT;
-      g.font = `600 22px ${SANS}`;
-      g.fillText('!', x + cw / 2 - 3, yy + 23);
+      g.font = `600 16px ${SANS}`;
+      g.fillText('!', x + w2 / 2 - 2, yy + h2 - 3);
     }
+  };
+  w.weeks.forEach((row, r) => row.forEach((c, i) => {
+    if (c.kind !== 'later' && c.kind !== 'nofile') swatch(c.kind, hx + i * (cw + 4), hy + r * (ch + 4), cw, ch);
   }));
-  g.font = `19px ${SANS}`;
-  g.fillStyle = MUTED;
-  const lx = hx + 5 * (cw + 6) + 16;
-  ['green: sold at a gain', 'red: sold at a loss', 'violet: ran, no sale', '!  the run failed', 'dashed: no record', 'outline: closed,', 'or not started yet'].forEach((line, i) => g.fillText(line, lx, hy + 22 + i * 30));
-  // right, below: the month so far, one bar a day
-  const bx = 660, bw = W - bx - 44, by = 640, bh = 110;
-  g.font = `600 24px ${SANS}`;
-  g.fillStyle = MUTED;
-  g.fillText(`${dayName(`${rc.month}-01`, { month: 'long', year: 'numeric' })} so far, a day a bar`, bx, 470);
+  const lx = hx + 5 * (cw + 4) + 20;
+  [['win', 'sold, gain'], ['loss', 'sold, loss'], ['ran', 'ran, no sale'], ['failed', 'run failed'], ['missing', 'no record'], ['closed', 'closed']].forEach(([k, name], i) => {
+    swatch(k, lx, hy + i * 29, 26, 18);
+    g.font = `20px ${SANS}`;
+    g.fillStyle = MUTED;
+    g.fillText(name, lx + 36, hy + i * 29 + 16);
+  });
+  // below, across the whole wall: the month so far, a bar a day, measured from a zero line
+  const bx = 44, bw = W - 88, by = 650, bh = 92;
+  g.font = `600 26px ${SANS}`;
+  g.fillStyle = TEXT;
+  g.fillText(`${dayName(`${rc.month}-01`, { month: 'long', year: 'numeric' })} \u00B7 percent per completed trade, by day`, bx, 486);
   g.font = `22px ${SANS}`;
-  g.fillText(rc.sales ? `${count(rc.sales, 'sale')} add up to ${pct(rc.total)}. Not account growth.` : 'No sales this month up to this day.', bx, 502);
-  g.fillText('Bars are percent per finished trade.', bx, 530);
+  g.fillStyle = MUTED;
+  g.fillText(rc.sales ? `${count(rc.sales, 'sale')}, ${pct(rc.total)} when added up. This is not how much the pretend book grew.` : 'No sales this month up to this day. A flat tick is a day it ran.', bx, 520);
   const big = Math.max(0.5, ...rc.days.map((d) => Math.abs(d.pct ?? 0)));
   const step = bw / Math.max(rc.days.length, 1);
-  g.fillStyle = LINE;
+  g.fillStyle = MUTED;
   g.fillRect(bx, by, bw, 2);
+  g.font = `18px ${SANS}`;
+  g.fillText('0', bx - 18, by + 7);
   rc.days.forEach((d, i) => {
-    const x = bx + i * step + 2, w2 = Math.max(4, step - 4);
+    const x = bx + i * step + 3, w2 = Math.max(4, step - 6);
     if (d.kind === 'sold') {
-      const h = Math.max(4, (Math.abs(d.pct) / big) * (bh - 20));
+      const h = Math.max(4, (Math.abs(d.pct) / big) * bh);
       g.fillStyle = toneColour(d.pct);
       g.fillRect(x, d.pct >= 0 ? by - h : by + 2, w2, h);
       if (rc.best && d.date === rc.best.date) {
         g.strokeStyle = TEXT;
         g.lineWidth = 3;
-        g.strokeRect(x - 2, (d.pct >= 0 ? by - h : by) - 2, w2 + 4, h + 6);
+        g.strokeRect(x - 3, (d.pct >= 0 ? by - h : by) - 3, w2 + 6, h + 8);
+        g.font = `600 22px ${SANS}`;
+        g.fillStyle = TEXT;
+        const words = `Best day \u00B7 ${short(d.date)} \u00B7 ${pct(d.pct)}`;
+        const tw = g.measureText(words).width;
+        g.fillText(words, Math.max(bx, Math.min(bx + bw - tw, x + w2 / 2 - tw / 2)), by - h - 14);
       }
     } else if (d.kind === 'flat') {
       g.fillStyle = '#5d4fa0';
       g.fillRect(x, by - 3, w2, 8);
     } else if (d.kind === 'failed') {
       g.fillStyle = RED;
-      g.font = `600 20px ${SANS}`;
+      g.font = `600 22px ${SANS}`;
       g.fillText('!', x + w2 / 2 - 3, by - 8);
     } else if (d.kind === 'missing') {
       g.strokeStyle = MUTED;
@@ -410,7 +517,11 @@ export function drawWall(canvas, w, rc, date, nextRun) {
   });
   g.font = `20px ${SANS}`;
   g.fillStyle = MUTED;
-  g.fillText(rc.best ? `Best day: ${dayName(rc.best.date)}, ${pct(rc.best.pct)}` : 'flat tick: ran, no sale \u00B7 dashed: no record \u00B7 ! failed', bx, 760);
+  g.fillText(short(rc.days[0]?.date ?? date), bx, by + 44);
+  g.textAlign = 'right';
+  g.fillText(short(rc.days.at(-1)?.date ?? date), bx + bw, by + 44);
+  g.textAlign = 'left';
+  if (nextRun) g.fillText(nextRun, bx, 772);
 }
 
 /** Wall clock: hands at the minute the day's last log line was written. No line, no hands. */
@@ -455,25 +566,25 @@ export function drawClock(canvas, time) {
 const KIND_WORDS = { dip: 'Dip buyer', calendar: 'Month-end calendar rule', sizing: 'Sizing rule' };
 
 /** One finished trade, written up. Every row is a recorded field, or says that it was not recorded. */
-export function receipt(t, b, { onClose = null, heading = 'Receipt' } = {}) {
+export function receipt(t, b, { onClose = null, heading = 'Receipt', onDay = null } = {}) {
   const why = /^(month-end|closed|time stop)/.test(t.close_reason) ? plain(t.close_reason) : t.close_reason;
   const rows = [
-    ['Strategy', `${b.name} \u00B7 ${KIND_WORDS[kindOfBot(b)]}`],
-    ['Instrument', t.symbol],
-    ['Signal read from', 'not recorded on the trade'],
-    ['Side', 'Bought, then sold'],
+    ['Bought \u2192 sold', `${short(t.entry_day)} at ${money(t.entry_px)} \u2192 ${short(t.exit_day)} at ${money(t.exit_px)}`],
     ['Shares', String(t.qty)],
-    ['Bought', `${dayName(t.entry_day)} at ${money(t.entry_px)}`],
-    ['Sold', `${dayName(t.exit_day)} at ${money(t.exit_px)}`],
     ['Held', count(t.held_days, 'market day')],
-    ['Why it closed', why],
+    ['Strategy', `${b.name} \u00B7 ${KIND_WORDS[kindOfBot(b)]}`],
+    ['Signal read from', 'not recorded on the trade'],
+    ['Evidence', 'The trade record in the feed. No fill prices: the dry run sends no orders.'],
   ];
-  return el('article', { class: 'receipt', 'data-key': t.key ?? null },
+  return el('article', { class: onClose ? 'receipt sheet' : 'receipt', 'data-key': t.key ?? null },
     el('h3', {}, heading),
-    facts(rows, ''),
-    el('p', { class: `result ${tone(t.result_pct)}` },
-      el('span', {}, t.result_pct > 0 ? 'Won' : t.result_pct < 0 ? 'Lost' : 'Even'),
+    // first what was traded, what it made and why it closed
+    el('p', { class: `result top ${tone(t.result_pct)}` },
+      el('span', {}, t.symbol, el('em', {}, t.result_pct > 0 ? 'won' : t.result_pct < 0 ? 'lost' : 'even')),
       el('strong', {}, pct(t.result_pct))),
+    el('p', { class: 'why' }, why),
+    facts(rows, ''),
+    onDay && el('button', { type: 'button', class: 'slip-close', 'data-focus': 'slip-day', onclick: onDay }, `Open ${short(t.exit_day)} on the scanner`),
     onClose && el('button', { type: 'button', class: 'slip-close', 'data-focus': 'slip-close', onclick: onClose }, 'Close receipt'));
 }
 
@@ -489,52 +600,57 @@ function allocationSlip(a, b, onClose) {
     ['The log says', a.said],
     ['Source', `Log line written ${clock12(a.time)} New York time`],
   ];
-  return el('article', { class: 'receipt', 'data-key': a.key },
+  return el('article', { class: onClose ? 'receipt sheet' : 'receipt', 'data-key': a.key },
     el('h3', {}, 'Allocation record'),
     facts(rows, ''),
     el('p', { class: 'small-ink' }, 'A proposal only: the dry run sends no orders.'),
     onClose && el('button', { type: 'button', class: 'slip-close', 'data-focus': 'slip-close', onclick: onClose }, 'Close record'));
 }
 
-function gauge(m) {
-  const needle = el('i');
-  needle.style.left = `${Math.max(0, Math.min(1, m.value)) * 100}%`;
-  return el('div', {}, el('span', { class: 'gauge', role: 'img', 'aria-label': m.text }, needle), el('p', { class: 'small' }, `${m.text}. Buys under 0.20, sells over 0.80.`));
-}
-
 /** The side panel while inside a tower. `on` holds the actions; `has3d` is false when the room could not be drawn. */
-export function towerPanel({ data, states, starts, index, botId, tab, slip, span, has3d, nextRun, replaying, on }) {
+export function towerPanel({ data, states, starts, index, botId, tab, slip, span, has3d, nextRun, replaying, dip = null, milestone = null, on }) {
   const s = states[index];
   const b = s.bots.find((x) => x.id === botId);
   const r = reading(data, s, botId, starts);
   const kind = r.kind;
-  const tabs = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Where to look in the room' },
-    ...TABS.filter(([id]) => has3d || id !== 'side').map(([id, name]) => el('button', { type: 'button', 'data-focus': `tab-${id}`, 'aria-pressed': String(tab === id), onclick: () => on.tab(id) }, name)));
+  // the room's own bar is the one set of room controls; these stand in only when the room cannot be drawn
+  const tabs = has3d ? null : el('div', { class: 'tabs', role: 'group', 'aria-label': 'What to read' },
+    ...TABS.filter(([id]) => id !== 'side').map(([id, name]) => el('button', { type: 'button', 'data-focus': `tab-${id}`, 'aria-pressed': String(tab === id), onclick: () => on.tab(id) }, name)));
   const [word] = banner(r);
+  const dayAt = (date) => states.findIndex((x) => x.date === date);
+  const ev = evidence(r);
   const lead = el('div', { class: 'lead', 'data-what': r.what === 'missed' ? 'failed' : r.outcome },
-    el('strong', {}, word), el('p', {}, r.headline));
+    el('strong', {}, word), ...(r.what === 'missed' || r.what === 'shut' ? ev : [r.headline]).map((line) => el('p', {}, line)));
+  const todays = eventsFor(data, botId, s.date, 40).filter((e) => e.today);
+  // a closed market has no decision to go back over: the way on is the last day the bot really checked
+  const last = r.lastCheck && r.lastCheck !== s.date && dayAt(r.lastCheck) >= 0 ? el('button', { type: 'button', 'data-focus': 'last-check', onclick: () => on.go(dayAt(r.lastCheck)) }, `View last recorded check \u00B7 ${short(r.lastCheck)}`) : null;
+  const review = r.what === 'shut' || !todays.length
+    ? [last, el('p', { class: 'small' }, r.what === 'shut' ? 'Nothing to review on a closed day.' : 'Nothing to review: the log has no line for this day.')]
+    : [el('button', { type: 'button', 'data-focus': 'replay', disabled: replaying, onclick: on.replay }, replaying ? 'Reviewing the log\u2026' : 'Review log'),
+      el('p', { class: 'small' }, todays.length === 1
+        ? `One log line this day, written ${todays[0].clock} New York time: \u201C${todays[0].text}\u201D`
+        : `${count(todays.length, 'log line')} this day. The review stands on each in the order written. The feed records lines, not steps, so nothing else is acted out.`)];
   if (tab === 'room' || tab === 'side') {
-    const about = { dip: 'This desk is about two lines: buy under 0.20, sell over 0.80. The rail on the desk shows where the day\u2019s close sat.', calendar: 'This desk is about the calendar: the five blocks on the desk are the month\u2019s last five market days, lit while it holds.', sizing: 'This desk is about how much to hold: the tube on the desk is filled to the target share of the book.' }[kind];
-    return [tabs, lead,
-      el('button', { type: 'button', 'data-focus': 'replay', disabled: replaying || !r.time, onclick: on.replay }, replaying ? 'Replaying\u2026' : 'Replay the recorded decision'),
-      el('p', { class: 'small' }, r.time ? `Steps through this day\u2019s log lines for ${b.name}, in the order they were written. The desk button does the same.` : 'Nothing to replay: the log has no line for this day.'),
+    const about = { dip: 'On the desk: a rail from the day\u2019s low to its high, with a pointer where the close sat.', calendar: 'On the desk: a month calendar. The bottom row is the month\u2019s last five market days, lit while it holds.', sizing: 'On the desk: a tube filled to the target share of the book.' }[kind];
+    return [tabs, lead, ...review,
       el('p', { class: 'small' }, about),
-      el('ul', { class: 'roster' },
-        el('li', {}, el('button', { type: 'button', 'data-focus': 'go-scanner', onclick: () => on.tab('scanner') }, el('strong', {}, 'Left monitor: scanner'), el('span', {}, 'why it acted or waited'))),
-        el('li', {}, el('button', { type: 'button', 'data-focus': 'go-chart', onclick: () => on.tab('chart') }, el('strong', {}, 'Right monitor: chart'), el('span', {}, kind === 'sizing' ? 'targets and records' : 'trades and receipts'))),
-        el('li', {}, el('button', { type: 'button', 'data-focus': 'go-results', onclick: () => on.tab('results') }, el('strong', {}, 'Results wall'), el('span', {}, 'counts, run history, the month')))),
-      el('p', { class: 'small' }, r.clock ? `The wall clock shows ${r.clock}, when this day\u2019s last log line was written. The log keeps time to the minute.` : 'The wall clock has no hands: the log has no line for this day.'),
+      el('p', { class: 'small' }, r.clock ? `The wall clock shows ${r.clock}, when this day\u2019s last log line was written.` : 'The wall clock has no hands: the log has no line for this day.'),
     ];
   }
   if (tab === 'scanner') {
-    const events = eventsFor(data, botId, s.date, 40);
-    return [tabs, lead,
-      r.meter ? gauge(r.meter) : null,
+    const folds = foldEvents(eventsFor(data, botId, s.date, 40)).reverse();
+    const stamp = (e) => `${short(e.day)}${e.clock ? `, ${e.clock}` : ''}`;
+    return [tabs, lead, ...review,
+      el('h3', {}, 'Evidence'),
       facts(r.rows),
-      el('h3', {}, 'Event history'),
-      el('p', { class: 'small' }, 'Every line is from the bot\u2019s own log, oldest first. Nothing is added between lines.'),
-      events.length
-        ? el('ol', { class: 'events' }, ...events.map((e) => el('li', { 'data-kind': e.kind, class: e.today ? 'today' : '' }, el('time', {}, `${short(e.day)}${e.clock ? `, ${e.clock}` : ''}`), el('span', {}, e.kind === 'failed' ? 'Broken run: ' : e.kind === 'shut' ? 'Idle market: ' : '', e.text))))
+      el('h3', {}, 'Log, newest first'),
+      el('p', { class: 'small' }, 'Every line is from the bot\u2019s own log. Lines that say the same thing in a row are folded into one.'),
+      folds.length
+        ? el('ol', { class: 'events' }, ...folds.map((f) => el('li', { 'data-kind': f.kind, class: f.today ? 'today' : '' },
+          el('time', {}, f.n > 1 ? `${short(f.first.day)} to ${short(f.last.day)}` : stamp(f.first)),
+          f.n > 1
+            ? el('details', {}, el('summary', {}, `${folded(f)} \u00B7 ${f.text}`), el('p', { class: 'small' }, f.items.map(stamp).join(' \u00B7 ')))
+            : el('span', {}, f.kind === 'failed' ? 'Broken run: ' : '', f.text))))
         : el('p', { class: 'empty' }, 'No log lines up to this day.'),
     ];
   }
@@ -543,8 +659,12 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
     const picked = m.trades.find((t) => t.key === slip) ?? m.allocs.find((a) => a.key === slip) ?? null;
     const select = el('select', { id: 'span', 'data-focus': 'span', onchange: (e) => on.span(Number(e.target.value)) },
       ...SPANS.map(([n, name]) => el('option', { value: n, selected: n === span ? '' : null }, name)));
+    const gap = chartGap(m);
     const out = [tabs,
-      facts([['Instrument', m.symbol], ['Days shown', `${dayName(m.from)} to ${dayName(m.to)}`], ['Resolution', 'One mark a day']]),
+      el('div', { class: 'stat' }, el('strong', {}, TITLE[kind]), el('span', {}, SOURCE[kind](m))),
+      gap ? el('p', { class: 'empty' }, gap) : null,
+      gap && last ? last : null,
+      facts([['Days shown', `${dayName(m.from)} to ${dayName(m.to)}`], ['Resolution', 'One mark a day'], ['Axis', kind === 'dip' ? 'Day\u2019s low (0) to day\u2019s high (1)' : kind === 'sizing' ? 'Share of the book, 0% to 100%' : 'Held or not held']]),
       el('label', { class: 'field', for: 'span' }, el('span', {}, 'Range'), select),
       el('p', { class: 'small' }, `${NO_BARS} ${PLOTTED[kind]}`),
     ];
@@ -553,7 +673,7 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
       drawChart(canvas, m, slip);
       out.push(canvas);
     }
-    if (picked) out.push(picked.key.startsWith('a') ? allocationSlip(picked, b, () => on.slip(null)) : receipt(picked, b, { onClose: () => on.slip(null) }));
+    if (picked) out.push(picked.key.startsWith('a') ? allocationSlip(picked, b, () => on.slip(null)) : receipt(picked, b, { onClose: () => on.slip(null), onDay: dayAt(picked.exit_day) >= 0 ? () => on.best(dayAt(picked.exit_day)) : null }));
     if (kind === 'sizing') {
       const list = [...m.allocs].reverse();
       out.push(el('h3', {}, 'Allocation records'),
@@ -586,33 +706,33 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
     if (d.kind === 'sold') fillBar.style.height = `${Math.max(8, Math.round((Math.abs(d.pct) / big) * 100))}%`;
     return el('button', { type: 'button', class: `bar ${d.kind} ${d.kind === 'sold' ? tone(d.pct) : ''}${rc.best?.date === d.date ? ' best' : ''}`, 'aria-current': d.index === index ? 'date' : null, 'aria-label': `${dayName(d.date)}: ${words}`, title: `${dayName(d.date)}: ${words}`, onclick: () => on.go(d.index) }, fillBar, el('span', {}, d.kind === 'failed' ? '!' : d.kind === 'missing' ? '?' : ''));
   };
+  const runs = (k) => w.weeks.flat().filter((c) => k.includes(c.kind)).length;
   return [tabs,
-    el('div', { class: 'stat' }, el('strong', {}, w.sizer ? 'No sales by design' : w.n ? count(w.n, 'finished trade') : 'No completed trades'),
-      el('span', {}, w.sizer ? 'It changes its size; there are no rounds to count.' : w.n ? `${w.wins} won, ${w.winShare.toFixed(1)}% of trades, up to ${dayName(s.date)}` : `Nothing to count up to ${dayName(s.date)}.`)),
-    el('h3', {}, 'Recent trades'),
+    el('div', { class: 'stat' }, el('strong', {}, w.sizer ? `${b.name} \u00B7 no sales by design` : w.n ? `${b.name} \u00B7 ${w.n} completed \u00B7 ${count(w.wins, 'win')}` : `${b.name} \u00B7 no completed trades yet`),
+      el('span', {}, `This tower only, up to ${dayName(s.date)}.${w.sizer ? ' It changes its size; there are no rounds to count.' : ''}`)),
+    dip ? el('p', { class: 'small' }, `Both dip bots \u00B7 ${dip.n}/${dip.need} completed trades toward judging. The count in the page header is this one.`) : null,
+    w.n || w.sizer ? null : facts([['Last recorded check', r.lastCheck ? dayName(r.lastCheck) : 'none yet'], ['Runs in eight weeks', `${runs(['ran', 'win', 'loss', 'even'])} ran, ${runs(['failed'])} failed, ${runs(['missing'])} no record`], ['Next milestone', milestone ?? 'not known']]),
+    !w.n && !w.sizer ? last : null,
+    el('h3', {}, `${dayName(`${rc.month}-01`, { month: 'long', year: 'numeric' })} by day`),
+    el('p', { class: 'small' }, `Percent per completed trade, measured from the zero line. ${rc.sales ? `${count(rc.sales, 'sale')}, ${pct(rc.total)} when added up.` : 'No sales this month up to this day.'} This is not how much the pretend book grew. Pick a bar to open that day.`),
+    el('div', { class: 'bars' }, ...rc.days.map(bar)),
+    rc.best
+      ? el('button', { type: 'button', 'data-focus': 'best', onclick: () => on.best(rc.best.index, true) }, `Best day \u00B7 ${short(rc.best.date)} \u00B7 ${pct(rc.best.pct)} \u00B7 open its record`)
+      : null,
+    w.recent.length ? el('h3', {}, 'Latest completed trades') : null,
     w.recent.length
       ? el('ul', { class: 'records' }, ...w.recent.map((t) => el('li', {}, el('button', { type: 'button', 'data-focus': `r-${t.key}`, onclick: () => on.slip(t.key, true) }, el('strong', {}, `${short(t.entry_day)} to ${short(t.exit_day)}`), el('span', { class: tone(t.result_pct) }, pct(t.result_pct))))))
-      : el('p', { class: 'empty' }, w.sizer ? 'None: see the allocation records on the chart monitor.' : 'None yet.'),
-    el('h3', {}, 'Worker activity'),
-    el('p', { class: 'small' }, 'The last eight weeks, Monday to Friday, oldest week first. Tap a day to replay it here.'),
-    el('div', { class: 'heatgrid' }, ...w.weeks.flat().map(cell)),
-    el('p', { class: 'small legend' }, '\u25B2 won \u00B7 \u25BC lost \u00B7 \u25A0 even \u00B7 filled: ran, no sale \u00B7 ! failed \u00B7 ? no record \u00B7 outline: closed, not started or not in the file'),
-    el('h3', {}, `${dayName(`${rc.month}-01`, { month: 'long', year: 'numeric' })} so far`),
-    el('p', { class: 'small' }, `One bar a day: percent per finished trade, added up for the day. ${rc.sales ? `${count(rc.sales, 'sale')} add up to ${pct(rc.total)}.` : 'No sales this month up to this day.'} This is not how much the pretend book grew.`),
-    el('div', { class: 'bars' }, ...rc.days.map(bar)),
-    el('p', { class: 'small' }, `${count(rc.flat, 'day')} ran without a sale, ${rc.failed} failed, ${rc.missing} with no record, ${rc.closed} closed. A flat tick is a day it ran; a dashed box is a day with no record.`),
-    rc.best
-      ? el('button', { type: 'button', 'data-focus': 'best', onclick: () => on.best(rc.best.index) }, `Best day: ${dayName(rc.best.date)}, ${pct(rc.best.pct)}. Show its evidence`)
-      : el('p', { class: 'empty' }, 'No best day: nothing was sold this month up to this day.'),
-    el('h3', {}, 'Ranking'),
-    el('p', { class: 'small' }, 'Bots that trade in rounds, by average percent per finished trade. Few trades each, so the order means little yet.'),
-    w.rankings.length
-      ? el('ol', { class: 'rank' }, ...w.rankings.map((x) => el('li', { class: x.id === botId ? 'me' : '' }, el('strong', {}, x.name), el('span', { class: tone(x.avg) }, pct(x.avg)), el('em', {}, count(x.trades, 'trade')))))
-      : el('p', { class: 'empty' }, 'No finished trades to rank.'),
-    el('h3', {}, 'Milestones'),
-    facts(w.milestones.map((x) => [x.label, x.date ? dayName(x.date) : 'not yet'])),
-    el('h3', {}, 'Next scheduled run'),
-    el('p', {}, nextRun),
-    el('p', { class: 'small' }, 'From today\u2019s clock, not from the day being replayed.'),
+      : w.sizer ? el('p', { class: 'empty' }, 'Its records are on the chart monitor.') : null,
+    el('details', {}, el('summary', {}, 'Activity \u00B7 eight weeks'),
+      el('p', { class: 'small' }, 'Monday to Friday, oldest week first. Pick a day to open it here.'),
+      el('div', { class: 'heatgrid' }, ...w.weeks.flat().map(cell)),
+      el('p', { class: 'small legend' }, '\u25B2 won \u00B7 \u25BC lost \u00B7 \u25A0 even \u00B7 filled: ran, no sale \u00B7 ! failed \u00B7 ? no record \u00B7 outline: closed, not started or not in the file'),
+      el('p', { class: 'small' }, `This month: ${count(rc.flat, 'day')} ran without a sale, ${rc.failed} failed, ${rc.missing} with no record, ${rc.closed} closed.`)),
+    w.rankings.length ? el('details', {}, el('summary', {}, 'Comparisons'),
+      el('p', { class: 'small' }, 'Average percent per completed trade, for bots that trade in rounds. With this few trades the order means little, so no one is marked as ahead.'),
+      el('ol', { class: 'rank plain' }, ...w.rankings.map((x) => el('li', { class: x.id === botId ? 'me' : '' }, el('strong', {}, x.name), el('span', {}, pct(x.avg)), el('em', {}, count(x.trades, 'trade')))))) : null,
+    el('details', {}, el('summary', {}, 'Milestones and schedule'),
+      facts(w.milestones.map((x) => [x.label, x.date ? dayName(x.date) : 'not yet'])),
+      el('p', { class: 'small' }, nextRun || 'Sample data: no schedule is shown.')),
   ];
 }

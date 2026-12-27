@@ -25,6 +25,10 @@ let inside = null; // the bot whose room is open
 let tab = 'room';
 let slip = null; // the receipt or allocation record that is open
 let span = 30; // days on the chart monitor; kept when a receipt opens and closes
+let insideShown = false; // the controls and panel switch to the room only once the lift doors have shut
+let monthBack = null; // where 'back to the month' returns to after a day was opened from the results wall
+let sampleMode = false;
+let tabTimer = null;
 let replay = null; // while the desk button steps through a day's log lines
 let chartMarks = [];
 // "Review Dec 24": where to come back to
@@ -46,7 +50,8 @@ start().catch((err) => {
 async function start() {
   const loaded = await loadData();
   data = loaded.data;
-  $('sample').hidden = !isSample(data, loaded.source);
+  sampleMode = isSample(data, loaded.source);
+  $('sample').hidden = !sampleMode;
   states = data.days.map((_, i) => stateAt(data, i));
   starts = startDays(data);
   index = states.length - 1;
@@ -187,7 +192,7 @@ function stop() {
 
 function buildViews() {
   const bar = $('views');
-  if (inside) {
+  if (inside && insideShown) {
     bar.setAttribute('aria-label', 'Inside the tower');
     bar.replaceChildren(
       ...TABS.map(([id, name]) => el('button', { type: 'button', 'data-tab': id, 'aria-pressed': String(tab === id), onclick: () => setTab(id) }, name)),
@@ -203,6 +208,12 @@ function buildViews() {
 }
 
 function setCam(id) {
+  // a way into a tower that has not reached the room is dropped, so a city view never lands inside a room
+  if (inside && !insideShown) {
+    leaveDoors();
+    exitTower(true);
+    render();
+  }
   settleDoors(); // a way out of a tower still in progress lands first, so it cannot move the camera after this
   cam = id;
   for (const b of $('views').querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', b.dataset.cam === id);
@@ -388,6 +399,7 @@ function warmRoom() {
 
 async function enterTower(id, to = 'room', instant = false, quiet = false) {
   if (!isBot(id)) return;
+  if (inside === id && !insideShown) return; // already on the way into this tower, the room still loading or the doors still closing
   if (!quiet) endGuide(false);
   settleDoors();
   view = id;
@@ -396,9 +408,17 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
   tab = to;
   slip = null;
   cancelReplay();
-  buildViews();
-  render();
-  mark();
+  monthBack = null;
+  // the room's controls and panel appear behind the shut doors, never while the camera is still outside
+  const show = () => {
+    if (inside !== id || insideShown) return;
+    insideShown = true;
+    buildViews();
+    render();
+    mark();
+  };
+  insideShown = false;
+  if (!scene || instant || reducedMotion) show();
   if (!scene) return;
   if (!quiet && narrow()) $('scene').scrollIntoView({ behavior: 'auto', block: 'start' }); // at once: the picture is in place before the camera moves
   if (!room) {
@@ -410,6 +430,8 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
       console.error(err);
       if (inside !== id) return;
       roomProblem = true;
+      show();
+      updatePanel(states[index]); // the panel now carries the only way out
       $('problem').hidden = false;
       $('problem').textContent = 'The room inside the tower could not be drawn. Its figures are in the panel.';
       return;
@@ -423,6 +445,7 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
     room.setKind(kindOfBot(b), TRIM[id]);
     // for the layout, and only once the doors are shut: inside a tower the phone picture is shorter, and a screen read close up has no date card over it
     $('scene').dataset.look = tab;
+    show();
     scene.enterRoom(room, id);
     room.setView(tab, true);
     paintRoom(false);
@@ -449,6 +472,7 @@ function exitTower(quiet = false) {
     $('problem').hidden = true;
   }
   slip = null;
+  monthBack = null;
   cancelReplay();
   const back = (pull) => {
     delete $('scene').dataset.look;
@@ -457,14 +481,23 @@ function exitTower(quiet = false) {
     if (pull && !narrow()) scene.depart(id, 0.45);
     else scene?.setView(id, true);
   };
-  if (early) scene.setView(id);
-  else if (quiet || !scene) back(false);
-  else doors(() => back(true), { hold: 250, sign: '\u25BC Paper City', dir: 'down', bot: id });
-  buildViews();
-  if (quiet) return;
-  render();
-  mark();
-  $('panel').querySelector('[data-focus="enter"]')?.focus({ preventScroll: true });
+  // the city's controls and panel come back behind the shut doors, in step with the picture
+  const finish = () => {
+    if (inside) return; // already inside another tower
+    insideShown = false;
+    buildViews();
+    if (quiet) return;
+    render();
+    mark();
+    $('panel').querySelector('[data-focus="enter"]')?.focus({ preventScroll: true });
+  };
+  if (early) {
+    scene.setView(id);
+    finish();
+  } else if (quiet || !scene) {
+    back(false);
+    finish();
+  } else doors(() => { back(true); finish(); }, { hold: 250, sign: '\u25BC Paper City', dir: 'down', bot: id });
 }
 
 function setTab(t) {
@@ -474,8 +507,12 @@ function setTab(t) {
   room?.setView(t);
   scene?.redraw();
   for (const b of $('views').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === t));
-  updatePanel(states[index]);
+  if (t === 'results') monthBack = null;
   mark();
+  // the words change as the camera arrives, not before it has left: the picture and the panel stay in the same place
+  clearTimeout(tabTimer);
+  if (scene?.inRoom && room && !reducedMotion && !narrow()) tabTimer = setTimeout(() => inside && updatePanel(states[index]), 520);
+  else updatePanel(states[index]);
 }
 
 /** Open or close a receipt (or an allocation record). The chart's range is left as it was. */
@@ -490,6 +527,7 @@ function setSlip(key, toChart = false) {
   if (key) body.querySelector('.receipt')?.scrollIntoView({ block: 'nearest' });
 }
 
+const MILESTONE = 'First completed trade';
 const LAMP = { sold: null, bought: 0xffc04a, held: 0xffd59a, waited: 0xffd59a, kept: 0xffd59a, resized: 0x52e5ff, missed: 0xff4d42, shut: 0x8f97c8, norecord: 0x8f97c8, notstarted: 0x8f97c8 };
 
 /** Put the selected day on the room's screens, clock, desk prop and worker. `react` lets the worker move once for the day's outcome. */
@@ -500,14 +538,17 @@ function paintRoom(react = true) {
   const r = reading(data, s, inside, starts);
   const events = eventsFor(data, inside, s.date, 12);
   const sc = room.screens;
-  drawScanner(sc.scanner.canvas, r, events, s.date, replay ? events.filter((e) => !e.today).length + replay.n : null);
+  const first = events.findIndex((e) => e.today);
+  drawScanner(sc.scanner.canvas, r, events, s.date, replay && first >= 0 ? { index: Math.min(events.length - 1, first + replay.n - 1), n: replay.n, of: events.length - first } : null);
   chartMarks = drawChart(sc.chart.canvas, chartModel(data, states, index, inside, span, starts), slip);
-  drawWall(sc.wall.canvas, wall(data, states, index, inside, starts), recap(data, states, index, inside, starts), s.date, nextRunText());
+  const g = gate(data, s.date);
+  drawWall(sc.wall.canvas, wall(data, states, index, inside, starts), recap(data, states, index, inside, starts), s.date, runNote(s),
+    { dip: r.kind === 'dip' ? { n: g.n, need: g.need } : null, lastCheck: r.lastCheck, milestone: MILESTONE });
   drawClock(sc.clock.canvas, r.time);
   for (const x of Object.values(sc)) x.refresh();
   const lamp = r.outcome === 'sold' ? (b.soldPct > 0 ? 0x6ee7b0 : b.soldPct < 0 ? 0xff7b6b : 0xffc04a) : LAMP[r.outcome] ?? 0xffd59a;
   const pose = r.what === 'missed' ? 'slump' : r.what === 'shut' ? 'rest' : r.what === 'norecord' || r.what === 'notstarted' ? 'off' : 'work';
-  room.setPose(pose, lamp, { mic: r.what === 'missed' ? 0xff4d42 : 0x52e5ff, flick: r.what === 'missed' });
+  room.setPose(pose, lamp, { mic: r.what === 'missed' ? 0xff4d42 : 0x52e5ff });
   const today = r.target != null;
   room.setProp({
     ibs: r.kind === 'dip' && pose === 'work' ? r.ibs : null,
@@ -515,38 +556,44 @@ function paintRoom(react = true) {
     target: r.kind === 'sizing' ? r.target ?? b.lastTarget : null,
     tint: r.kind === 'sizing' && !today ? 0x8f97c8 : 0xffd59a, // a target carried over from an earlier day is shown cold
   });
-  if (react && pose === 'work') room.react(['sold', 'bought', 'resized'].includes(r.outcome) ? 'stamp' : 'nod');
+  // a recorded decision: a look from the input to the outcome, or a hand down on the desk for a trade; a failed run: one drop of the head, then still
+  if (react && pose === 'work') room.react(['sold', 'bought', 'resized'].includes(r.outcome) ? 'stamp' : 'glance');
+  else if (react && pose === 'slump') room.react('drop');
   scene.redraw();
 }
 
-/** The desk button: step through the day's own log lines, in the order they were written, then show the outcome. */
+/** The desk button: go back over the day's own log lines. The feed records lines, not steps, so the review only stands on
+ *  each line in the order written; the decision on the screens stays the recorded one throughout. */
 function replayDecision() {
   if (!inside || replay) return;
   const s = states[index];
   const todays = eventsFor(data, inside, s.date, 12).filter((e) => e.today);
   if (!todays.length) {
-    $('announce').textContent = 'Nothing to replay: the log has no line for this day.';
+    $('announce').textContent = 'Nothing to review: the log has no line for this day.';
     return;
   }
   room?.react('press');
+  const say = (e, n) => { $('announce').textContent = `Line ${n} of ${todays.length}, ${e.clock} New York time: ${e.text}`; };
   const finish = () => {
     replay = null;
     paintRoom(true);
     updatePanel(states[index]);
-    $('announce').textContent = `Replayed ${count(todays.length, 'log line')} for ${dayName(s.date)}. ${reading(data, s, inside, starts).headline}`;
+    $('announce').textContent = `${count(todays.length, 'log line')} for ${dayName(s.date)}. ${reading(data, s, inside, starts).headline}`;
   };
-  if (reducedMotion || !room) return finish();
-  replay = { n: 0, timer: null };
+  // one line: its time and words are shown at once, with nothing stepped through
+  replay = { n: 1, timer: null };
   const step = () => {
     if (!replay) return;
     if (replay.n >= todays.length) return finish();
     replay.n += 1;
+    say(todays[replay.n - 1], replay.n);
     paintRoom(false);
-    replay.timer = setTimeout(step, 950);
+    replay.timer = setTimeout(step, 1300);
   };
+  say(todays[0], 1);
   paintRoom(false);
   updatePanel(states[index]);
-  replay.timer = setTimeout(step, 700);
+  replay.timer = setTimeout(step, todays.length === 1 || reducedMotion ? 2600 : 1500);
 }
 
 function cancelReplay() {
@@ -646,10 +693,10 @@ function updateLabels(s) {
     labels[b.id].setAttribute('aria-pressed', String(view === b.id));
   }
   const late = missedRefreshes();
-  fill(labels.keeper, late ? '!' : 'R', 'Record keeper', late ? 'file not rewritten' : `file written ${short(String(data.generated_et).slice(0, 10))}`, null, late ? 'missed' : '');
+  fill(labels.keeper, late ? '!' : '\u270E\uFE0E', 'Record keeper', late ? 'file not rewritten' : `file written ${short(String(data.generated_et).slice(0, 10))}`, null, late ? 'missed' : '');
   const n = dipTrades(data, s.date).length;
-  fill(labels.judge, 'J', 'Judge', `${n} of ${data.gate.needed} completed trades`, null);
-  fill(labels[LOT_ID], '+', 'Plot reserved', 'nothing built here', null);
+  fill(labels.judge, '\u2696\uFE0E', 'Judge', `${n} of ${data.gate.needed} completed trades`, null);
+  fill(labels[LOT_ID], '\u2302', 'Plot reserved', 'nothing built here', null);
   const trades = s.bots.reduce((x, b) => x + b.trades, 0);
   fill(labels.house, '\u25C6', 'Counting House', trades ? `${pct(s.sum)}, all sales added up` : 'No completed trades', null);
   labels.house.setAttribute('aria-pressed', String(view === 'house'));
@@ -761,17 +808,24 @@ function updatePanel(s) {
   const title = bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'Where things stand';
   $('panel-head').replaceChildren(...[
     el('div', { class: 'row' },
-      view === 'home' ? null : el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => (inside ? exitTower() : open('home')) }, inside ? 'Exit tower' : 'Overview'),
+      // inside a room the one way out is the Exit beside the room's views; the panel keeps its own only when the room cannot be drawn
+      view === 'home' || (inside && insideShown && scene && !roomProblem) ? null : el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => (inside && insideShown ? exitTower() : open('home')) }, inside && insideShown ? 'Exit tower' : 'Overview'),
       el('h2', {}, title)),
     el('p', { class: 'asof' }, el('strong', {}, dayName(s.date)), s.latest ? ' \u00B7 newest day in the file' : ' \u00B7 replay of an earlier day',
       s.latest ? null : el('button', { type: 'button', class: 'link', 'data-focus': 'newest', onclick: () => go(states.length - 1, true) }, 'Newest')),
-    el('p', { class: 'nextrun' }, el('span', {}, 'Next run'), ` ${nextRunText()}`),
+    sampleMode ? el('p', { class: 'nextrun' }, el('span', {}, 'Sample data'), ' no schedule is shown')
+      : el('p', { class: 'nextrun' }, el('span', {}, s.latest ? 'Next run' : 'Next run, outside this replay'), ` ${nextRunText()}`),
   ]);
-  const content = inside
-    ? towerPanel({ data, states, starts, index, botId: inside, tab, slip, span, has3d: !!scene, nextRun: nextRunText(), replaying: !!replay,
-      on: { tab: setTab, replay: replayDecision, slip: setSlip, span: (n) => { span = n; paintRoom(false); updatePanel(states[index]); }, go: (i) => go(i, true), best: (i) => { go(i, true); setTab('scanner'); } } })
+  const content = inside && insideShown
+    ? towerPanel({ data, states, starts, index, botId: inside, tab, slip, span, has3d: !!scene, nextRun: runNote(s), replaying: !!replay, dip: bot && kindOfBot(bot) === 'dip' ? gate(data, s.date) : null, milestone: MILESTONE,
+      on: { tab: setTab, replay: replayDecision, slip: setSlip, span: (n) => { span = n; paintRoom(false); updatePanel(states[index]); }, go: (i) => go(i, true), best: openDay } })
     : bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : view === 'gate' ? judgingBoard(s) : view === 'crew' ? crewBoard() : view === LOT_ID ? lotPanel() : overview(s);
-  body.replaceChildren(...[noticeBox(s), ...content].filter(Boolean));
+  const monthLink = inside && insideShown && monthBack && tab !== 'results'
+    ? el('button', { type: 'button', class: 'link', 'data-focus': 'month-back', onclick: backToMonth }, `\u2190 Back to ${dayName(states[monthBack.index].date, { month: 'long' })} on the results wall`) : null;
+  // a section the reader opened stays open when the same board is drawn again
+  const wasOpen = new Set(`${view}|${inside ? tab : ''}` === panelKey ? [...body.querySelectorAll('details[open] > summary')].map((x) => x.textContent) : []);
+  body.replaceChildren(...[noticeBox(s), monthLink, ...content].filter(Boolean));
+  for (const d of body.querySelectorAll('details')) if (wasOpen.has(d.querySelector('summary')?.textContent)) d.open = true;
   // a different board starts at its top; the same board, redrawn, stays where it was read to
   const key = `${view}|${inside ? tab : ''}`;
   if (key !== panelKey) {
@@ -820,7 +874,8 @@ function overview(s) {
     alertBox(),
     el('h3', {}, 'Places'),
     el('ul', { class: 'roster' },
-      ...s.bots.map((b) => place(b.id, b.name, words(b, s), () => open(b.id))),
+      // on a closed day the day's line above says so once; each row then says what the bot is carrying
+      ...s.bots.map((b) => place(b.id, b.name, s.shut && begun(b, s) ? (b.position ? `Holding ${b.position.qty} ${b.symbol}` : b.sizer ? (b.lastTarget != null ? `Last target ${b.lastTarget}%` : 'No target on record') : 'Nothing held') : words(b, s), () => open(b.id))),
       place('house', 'Counting House', trades ? `${pct(s.sum)} added up` : 'No completed trades', () => open('house')),
       place('judge', 'Judge', `${dipTrades(data, s.date).length} of ${data.gate.needed} trades`, () => visit('judge')),
       place('keeper', 'Record keeper', missedRefreshes() ? 'file not rewritten' : 'file on time', () => visit('keeper')),
@@ -855,6 +910,34 @@ function nextRun() {
   if (!weekday(run) || run.getHours() * 60 + run.getMinutes() >= 15 * 60 + 45) do run.setDate(run.getDate() + 1); while (!weekday(run));
   return run;
 }
+/** The schedule as a note for the room: none for sample data, and marked as outside the replay on an earlier day. */
+const runNote = (s) => (sampleMode ? '' : s.latest ? `Next daily run: ${nextRunText()}` : `Next daily run (today\u2019s schedule, outside this replay): ${nextRunText()}`);
+/** Open a day from a bar or a receipt: its receipt if this bot finished a trade that day, otherwise its scanner. */
+function openDay(i, fromMonth = false) {
+  if (fromMonth) monthBack = { index };
+  const date = states[i].date;
+  go(i, true);
+  const t = data.trades.findIndex((x) => x.bot === inside && x.exit_day === date);
+  if (t >= 0 && fromMonth) setSlip(`t${t}`, true);
+  else {
+    slip = null;
+    setTab('scanner');
+  }
+  clearTimeout(tabTimer);
+  updatePanel(states[index]); // at once, so the way back exists to take the focus
+  $('panel-body').querySelector('[data-focus="month-back"]')?.focus({ preventScroll: true });
+}
+function backToMonth() {
+  if (!monthBack) return;
+  const m = monthBack;
+  monthBack = null;
+  slip = null;
+  go(m.index, true);
+  setTab('results');
+  clearTimeout(tabTimer);
+  updatePanel(states[index]);
+  $('panel-body').querySelector('[data-focus="best"]')?.focus({ preventScroll: true });
+}
 const nextRunText = () => `${fmt(nextRun())}, 3:45 pm New York time, if the market is open`;
 
 function whatsNext() {
@@ -872,7 +955,7 @@ function whatsNext() {
   return [
     el('h3', {}, 'What happens next'),
     el('dl', { class: 'next' },
-      el('dt', {}, 'Next daily run'), el('dd', {}, nextRunText()),
+      el('dt', {}, 'Next daily run'), el('dd', {}, sampleMode ? 'not shown for sample data' : nextRunText()),
       el('dt', {}, 'Month-end window'), el('dd', {}, month)),
     el('p', { class: 'small' }, 'Worked out from the date today, not from the day being replayed. A market holiday can move either by a day.'),
   ];
@@ -1127,12 +1210,27 @@ function buildStrip() {
   }));
 }
 
+let stripTimer = null;
+addEventListener('resize', () => {
+  clearTimeout(stripTimer);
+  stripTimer = setTimeout(() => states?.length && $('days').children[index] && updateStrip(), 160);
+});
 function updateStrip() {
   const list = $('days');
   for (const b of list.querySelectorAll('button')) b.setAttribute('aria-current', Number(b.dataset.i) === index ? 'date' : 'false');
   const tile = list.children[index];
   // the selected day stays in view, in the middle where there is room
   list.scrollLeft += tile.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - tile.offsetWidth) / 2;
+  // the first day on show is whole: the list rests with a tile's edge just clear of the fade at the left, and the chosen day stays in view
+  const edge = list.getBoundingClientRect().left;
+  const FADE = 30;
+  const max = list.scrollWidth - list.clientWidth;
+  const at = (li) => li.getBoundingClientRect().left - edge + list.scrollLeft; // a tile's left edge within the scrolled content
+  const stops = [...list.children].map((li) => at(li) - FADE).filter((x) => x > 0 && x <= max);
+  const fits = (x) => at(tile) - x >= FADE - 1 && at(tile) + tile.offsetWidth - x <= list.clientWidth;
+  const want = list.scrollLeft;
+  const best = stops.filter(fits).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
+  if (want > 0 && best != null) list.scrollLeft = best;
   const s = states[index];
   $('day-detail').textContent = `${dayName(s.date)}${stripFor ? `, ${s.bots.find((b) => b.id === stripFor).name}` : ''}: ${dayMark(s, starts, stripFor).detail}`;
 }
