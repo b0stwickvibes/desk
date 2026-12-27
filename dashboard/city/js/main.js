@@ -690,7 +690,7 @@ function updateLabels(s) {
   for (const b of s.bots) {
     const key = s.shut ? 'shut' : stateKey(b, s);
     fill(labels[b.id], GLYPH[key] ?? '?', b.name, words(b, s), b.sizer ? null : b.trades ? `${pct(b.sum)} over ${count(b.trades, 'trade')}` : 'no completed trades', key);
-    labels[b.id].setAttribute('aria-pressed', String(view === b.id));
+    labels[b.id].toggleAttribute('data-open', view === b.id); // a label opens a board; it is not a toggle, so it carries no pressed state
   }
   const late = missedRefreshes();
   fill(labels.keeper, late ? '!' : '\u270E\uFE0E', 'Record keeper', late ? 'file not rewritten' : `file written ${short(String(data.generated_et).slice(0, 10))}`, null, late ? 'missed' : '');
@@ -699,7 +699,8 @@ function updateLabels(s) {
   fill(labels[LOT_ID], '\u2302', 'Plot reserved', 'nothing built here', null);
   const trades = s.bots.reduce((x, b) => x + b.trades, 0);
   fill(labels.house, '\u25C6', 'Counting House', trades ? `${pct(s.sum)}, all sales added up` : 'No completed trades', null);
-  labels.house.setAttribute('aria-pressed', String(view === 'house'));
+  labels.house.toggleAttribute('data-open', view === 'house');
+  labels[LOT_ID].toggleAttribute('data-open', view === LOT_ID);
   bump();
 }
 
@@ -826,6 +827,9 @@ function updatePanel(s) {
   const wasOpen = new Set(`${view}|${inside ? tab : ''}` === panelKey ? [...body.querySelectorAll('details[open] > summary')].map((x) => x.textContent) : []);
   body.replaceChildren(...[noticeBox(s), monthLink, ...content].filter(Boolean));
   for (const d of body.querySelectorAll('details')) if (wasOpen.has(d.querySelector('summary')?.textContent)) d.open = true;
+  // the month's bars scroll sideways when there are many days: the day shown is brought into view
+  const cur = body.querySelector('.bars [aria-current]');
+  if (cur) cur.parentElement.scrollLeft += cur.getBoundingClientRect().left - cur.parentElement.getBoundingClientRect().left - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
   // a different board starts at its top; the same board, redrawn, stays where it was read to
   const key = `${view}|${inside ? tab : ''}`;
   if (key !== panelKey) {
@@ -1219,20 +1223,17 @@ function updateStrip() {
   const list = $('days');
   for (const b of list.querySelectorAll('button')) b.setAttribute('aria-current', Number(b.dataset.i) === index ? 'date' : 'false');
   const tile = list.children[index];
-  // the selected day stays in view, in the middle where there is room
-  list.scrollLeft += tile.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - tile.offsetWidth) / 2;
-  // the first day on show is whole: the list rests with a tile's edge just clear of the fade at the left, and the chosen day stays in view
-  const edge = list.getBoundingClientRect().left;
+  // read every position first, then write the scroll once.
+  // The selected day stays in view, near the middle, and the list rests with a tile's edge just clear of the fade at the left.
   const FADE = 30;
-  const max = list.scrollWidth - list.clientWidth;
-  const at = (li) => li.getBoundingClientRect().left - edge + list.scrollLeft; // a tile's left edge within the scrolled content
-  const stops = [...list.children].map((li) => at(li) - FADE).filter((x) => x > 0 && x <= max);
-  const fits = (x) => at(tile) - x >= FADE - 1 && at(tile) + tile.offsetWidth - x <= list.clientWidth;
-  const want = list.scrollLeft;
-  const best = stops.filter(fits).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
-  if (want > 0 && best != null) list.scrollLeft = best;
-  const s = states[index];
-  $('day-detail').textContent = `${dayName(s.date)}${stripFor ? `, ${s.bots.find((b) => b.id === stripFor).name}` : ''}: ${dayMark(s, starts, stripFor).detail}`;
+  const wide = list.clientWidth;
+  const max = Math.max(0, list.scrollWidth - wide);
+  const lefts = [...list.children].map((li) => li.offsetLeft); // the list is the tiles' offset parent
+  const left = lefts[index], width = tile.offsetWidth;
+  const want = Math.max(0, Math.min(max, left - (wide - width) / 2));
+  const fits = (x) => left - x >= FADE - 1 && left + width - x <= wide;
+  const best = lefts.map((x) => x - FADE).filter((x) => x > 0 && x <= max && fits(x)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0];
+  list.scrollLeft = want > 0 && best != null ? best : want;
 }
 
 function gaugeNeedle(v) {

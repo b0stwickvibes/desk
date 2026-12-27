@@ -379,13 +379,17 @@ export function gate(data, date) {
   const perLost = lost ? Math.floor((100 * gain) / lost + 1e-9) / 100 : 0;
   const none = 'no completed trades';
   const ok = (v) => (v ? 'pass' : 'fail');
-  const dropStatus = !n ? 'none' : shown === 15 ? 'conflict' : drop < 15 ? 'pass' : 'fail';
+  // the bot's own check rounds to two places and accepts 15.00; Devin's rule is under 15. They disagree only for a fall of 15 or a hair over
+  // that still rounds to 15.00. A fall a hair under 15 passes both, and is shown cut, not rounded up onto the line.
+  const under = drop < 15 - 1e-9;
+  const dropStatus = !n ? 'none' : under ? 'pass' : shown === 15 ? 'conflict' : 'fail';
+  const dropText = under && shown === 15 ? '14.99' : shown.toFixed(2);
   const rows = [
     { key: 'trades', name: 'Completed trades', now: `${n} of ${need}`, needs: `${need} or more`, status: n >= need ? 'pass' : 'collecting' },
     { key: 'win', name: 'Share that won', now: n ? `${winShare.toFixed(1)}%` : none, needs: '56% or more', status: n ? ok(winShare >= 56) : 'none' },
     { key: 'pf', name: 'Money won for each $1 lost', now: !n ? none : lost ? `$${perLost.toFixed(2)}` : gain ? 'no losses yet' : 'no wins or losses yet', needs: '$1.30 or more', status: !n ? 'none' : lost ? ok(perLost >= 1.3) : gain ? 'pass' : 'none' },
     { key: 'avg', name: 'Average trade', now: n ? pct(avg) : none, needs: '+0.15% or more', status: n ? ok(avg >= 0.15) : 'none' },
-    { key: 'drop', name: 'Worst fall from a high', now: n ? `${shown.toFixed(2)}%` : none, needs: 'under 15%', status: dropStatus,
+    { key: 'drop', name: 'Worst fall from a high', now: n ? `${dropText}%` : none, needs: 'under 15%', status: dropStatus,
       note: dropStatus === 'conflict' ? "On the line. Devin's rule is under 15%; the bot's own check accepts 15.00% or less. The two disagree here, so this line gets no verdict." : null },
     { key: 'fill', name: 'Fill price against the close', now: 'not measured', needs: 'within 0.05%', status: 'unmeasured', note: 'The dry run sends no orders, so there are no fills to measure. Unverified.' },
   ];
@@ -395,7 +399,7 @@ export function gate(data, date) {
     : failing.length
       ? { kind: 'failing', text: `Not passing: ${listOf(failing)}`, more: 'Enough trades to judge, and at least one line misses its mark.' }
       : dropStatus === 'conflict'
-        ? { kind: 'conflict', text: 'No verdict: the worst fall sits exactly on 15%', more: "Devin's rule and the bot's own check disagree at exactly 15%. A person has to settle it." }
+        ? { kind: 'conflict', text: 'No verdict: the worst fall is 15.00% to two places', more: "Devin's rule and the bot's own check disagree when the fall is 15% or a hair over and still rounds to 15.00%. A person has to settle it." }
         : { kind: 'unverified', text: 'No passing verdict: the fill price is not measured', more: 'Every measured line meets its mark, but one line cannot be checked, so nothing has passed.' };
   return { n, need, rows, verdict, drop };
 }

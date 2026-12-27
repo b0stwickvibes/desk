@@ -86,6 +86,13 @@ def test_a_fall_of_exactly_fifteen_percent_is_flagged_and_gets_no_verdict() -> N
     assert not any(v["kind"] == "pass" for v in got.values())
 
 
+def test_a_fall_a_hair_under_fifteen_passes_and_a_hair_over_is_the_disagreement() -> None:
+    # the bot rounds to two places and accepts 15.00; the written rule is under 15
+    got = _node(GATE + "console.log(JSON.stringify({ hairUnder: g([...wins(49), -14.996]), hairOver: g([...wins(49), -15.004]) }));")
+    assert (got["hairUnder"]["rows"]["drop"], got["hairUnder"]["drop"]) == ("pass", "14.99%")       # under by both rules; never shown as 15.00
+    assert (got["hairOver"]["rows"]["drop"], got["hairOver"]["drop"], got["hairOver"]["kind"]) == ("conflict", "15.00%", "conflict")
+
+
 def test_the_failure_notice_and_the_quiet_day_point_at_days_in_the_feed() -> None:
     got = _node("const n = c.failureNotice(states); const s = c.story(states, states.length - 1);"
                 "console.log(JSON.stringify({ n, s, target: c.lastTargetAt(d, 'vol-spy', '2027-03-02'), busy: c.story(states, 1) }));")

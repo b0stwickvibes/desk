@@ -62,7 +62,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas
 .label[data-level="dot"] strong { display: none; }
 .label[data-level="dot"] .more b { display: block; }
 .label[data-level="dot"] .mark { color: var(--text); }
-.label[aria-pressed="true"] { border-color: var(--cyan); background: #24184a; }
+.label[data-open] { border-color: var(--cyan); background: #24184a; }
 .label[data-id="house"] { border-top-color: var(--magenta); }
 .label[data-id="lot"] { border-style: dashed; }
 .label[data-state="holding"] { border-top-color: #ffc04a; }
@@ -141,7 +141,6 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .strip li button.closed { border-style: dotted; opacity: .7; }
 .strip li button[aria-current="date"] { background: var(--paper); color: var(--paper-ink); opacity: 1; }
 .strip li button[aria-current="date"] :is(span, em, b) { color: var(--paper-ink); }
-.day-detail { display: none; } /* the same words head the overview and sit on the selected tile */
 
 .views { position: absolute; right: 10px; top: 10px; z-index: 4; display: flex; gap: 4px; padding: 4px; background: rgba(13, 9, 32, .82); border: 1px solid var(--line); }
 .views button { min-height: 34px; padding: 4px 10px; font-size: 12.5px; background: none; border-color: transparent; }
@@ -201,7 +200,6 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 @media (max-width: 1023px) {
   .strip { position: sticky; bottom: 0; z-index: 15; background: var(--ink); }
-  .day-detail { display: none; } /* the same words are on the overview; the strip stays short where it is pinned */
 }
 
 @media (min-width: 1024px) {
@@ -243,7 +241,7 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   .label strong, .label .more b { font-size: 12px; }
   .label .state, .label .sum { font-size: 10.5px; }
   .strip { grid-template-columns: auto minmax(0, 1fr); }
-  .strip ol, .day-detail { grid-column: 1 / -1; }
+  .strip ol { grid-column: 1 / -1; }
   .guide { left: 8px; right: 8px; bottom: 8px; transform: none; width: auto; }
   .when p:first-child { font-size: 13px; }
   .when .small { font-size: 11px; }
@@ -331,8 +329,9 @@ details p { margin-top: 6px; }
 .heat.missing { border: 1px dashed var(--muted); color: var(--muted); }
 .heat.later, .heat.nofile { border-color: transparent; }
 .legend { line-height: 1.5; }
-.bars { display: flex; align-items: stretch; gap: 2px; height: 86px; border-bottom: 1px solid var(--line); }
-.bar { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.bars { display: flex; align-items: stretch; gap: 2px; height: 86px; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; flex: none; /* keeps its height inside the scrolling panel */ }
+.bar:focus-visible { outline-offset: -2px; } /* the strip clips, so the focus ring sits inside the bar */
+.bar { flex: 1 0 24px; min-width: 24px; /* each day is wide enough to hit; a long month scrolls sideways */ min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; position: relative; display: flex; align-items: flex-end; justify-content: center; }
 .bar i { display: block; width: 100%; height: 0; }
 .bar.flat i { height: 4px; background: #5d4fa0; }
 .bar.sold.win i { background: var(--jade); }
