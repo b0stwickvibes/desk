@@ -198,8 +198,9 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
 }
 
 @media (max-width: 700px) {
-  .when { top: 54px; bottom: auto; }
-  .views { left: 8px; right: 8px; top: 8px; justify-content: space-between; }
+  .when { top: 92px; bottom: auto; }
+  .views { left: 8px; right: 8px; top: 8px; flex-wrap: wrap; }
+  .views button { flex: 1 0 auto; }
   .views button { padding: 4px 6px; font-size: 12px; }
   .panel { scroll-margin-top: 112px; }
   .scene { height: clamp(700px, 100svh, 900px); }

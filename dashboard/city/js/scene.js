@@ -612,6 +612,32 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   airship.position.set(-22, 15, -34);
   scene.add(airship);
 
+  // gulls wheeling over the bay, a ferry crossing in front, and now and then a shooting star: decoration only, none carries a reading
+  const wingGeo = new THREE.PlaneGeometry(0.5, 0.16).rotateX(-Math.PI / 2).translate(0.25, 0, 0);
+  const wingMat = new THREE.MeshBasicMaterial({ color: 0xe9e2ff, side: THREE.DoubleSide });
+  // with motion off they would hang still in a row and read as a marker, so they are left out
+  const gulls = Array.from({ length: reducedMotion ? 0 : 7 }, (_, i) => {
+    const g = new THREE.Group();
+    const wings = [1, -1].map((s) => {
+      const w = mesh(wingGeo, wingMat, 0, 0, 0, g);
+      w.scale.x = s;
+      return w;
+    });
+    g.position.set(-6 + i * 0.9, 9 + (i % 3) * 0.5, 4 - (i % 2) * 0.8);
+    scene.add(g);
+    return { g, wings, phase: rnd() * 6, r: 9 + rnd() * 5, h: 8.5 + rnd() * 3, lag: i * 0.22 };
+  });
+  const ferry = new THREE.Group();
+  mesh(new THREE.BoxGeometry(3.2, 0.4, 0.9), std(0xd9d2f2), 0, 0.22, 0, ferry);
+  mesh(new THREE.BoxGeometry(2.2, 0.36, 0.7), std(0x2a2350), -0.1, 0.6, 0, ferry);
+  mesh(new THREE.BoxGeometry(2.1, 0.1, 0.72), neon(C.warm, 1.6), -0.1, 0.6, 0, ferry);
+  mesh(new THREE.SphereGeometry(0.09, 6, 5), neon(C.cyan, 2.4), 1.5, 0.55, 0, ferry);
+  ferry.position.set(-30, 0, 15);
+  scene.add(ferry);
+  const star = mesh(new THREE.PlaneGeometry(9, 0.14),
+    new THREE.MeshBasicMaterial({ map: glowDot, color: 0xfff2e0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }), 0, 36, -150, scene);
+  star.rotation.z = -0.5;
+
   const chopper = new THREE.Group();
   mesh(new THREE.BoxGeometry(0.9, 0.3, 0.32), std(0x2a2350), 0, 0, 0, chopper);
   mesh(new THREE.BoxGeometry(0.7, 0.08, 0.08), std(0x2a2350), -0.7, 0.05, 0, chopper);
@@ -814,6 +840,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   let viewName = 'skyline';
   let baseAz = 0;
   let fly = null;
+  let swayT0 = 0; // the idle sway starts from the middle each time a view is taken up, so it never has to catch up
   const applySlide = () => camera.setViewOffset(size.w, size.h, 0, (slide * slideK * size.h) / 2, size.w, size.h);
 
   /** Where the camera stands for a named view, or for one building. Angles in radians, from straight ahead and from straight up. */
@@ -828,6 +855,12 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       helicopter: { target: new THREE.Vector3(0, 3, layoutName === 'tall' ? 2 : 0), az: 0.42, polar: 0.74, dist: fitDist * 1.5, slide: 0 },
       waterline: { target: new THREE.Vector3(0, 5.5, 0), az: -0.32, polar: 1.62, dist: fitDist * 0.8, slide: 0 },
       bridge: { target: new THREE.Vector3(0, 4, 0), az: 1.02, polar: 1.34, dist: fitDist * 0.9, slide: 0 },
+      // close and high, looking across the tower tops toward the sunset
+      rooftop: layoutName === 'tall'
+        ? { target: new THREE.Vector3(0, 5, -4), az: -0.16, polar: 0.98, dist: fitDist * 0.98, slide: 0 }
+        : { target: new THREE.Vector3(0, 5, -1), az: -0.4, polar: 0.98, dist: fitDist * 0.86, slide: 0 },
+      // a slow swing from one side of the bay to the other
+      drift: { target: new THREE.Vector3(0, 4, 0), az: 0, polar: 1.3, dist: fitDist * 0.95, slide: 0 },
     }[name];
   }
   const standAt = (v) => v.target.clone().add(
@@ -844,6 +877,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     [controls.minPolarAngle, controls.maxPolarAngle] = TILT; // a touch narrows these to the current tilt
     if (instant || reducedMotion) {
       fly = null;
+      swayT0 = null;
       camera.position.copy(standAt(v));
       controls.target.copy(v.target);
       slideK = v.slide;
@@ -930,6 +964,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
         spots[id].rx = rx;
       }
       bigWheel.place(next === 'tall' ? -6.5 : -15);
+      ferry.position.z = next === 'tall' ? 27 : 15; // always on open water in front of the counting house
       // the cyan searchlight rises between towers on either screen, never looking like one bot's beam
       skyBeams[0].light.position.x = next === 'tall' ? 2.5 : -6;
       buildBridges();
@@ -1126,6 +1161,19 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     chopperLamp.visible = (t * 1.5) % 1 < 0.22;
     airship.position.set(((t * 0.55 + 38) % 120) - 60, 15 + Math.sin(t * 0.3) * 0.4, -34);
     airshipLamp.visible = (t * 0.9) % 1 < 0.25;
+    for (const b of gulls) {
+      const a = t * 0.25 + b.lag;
+      b.g.position.set(-2 + Math.cos(a) * b.r, b.h + Math.sin(t * 0.6 + b.phase) * 0.4, 2 + Math.sin(a) * b.r * 0.6);
+      b.g.rotation.y = -a;
+      const flap = Math.sin(t * 7 + b.phase) * 0.6;
+      b.wings[0].rotation.z = flap;
+      b.wings[1].rotation.z = -flap;
+    }
+    ferry.position.x = ((t * 0.8 + 45) % 150) - 75; // it turns round far outside every view
+    // one shooting star every eleven seconds, from a different place each time
+    const sk = (t % 11) / 0.9;
+    star.material.opacity = sk < 1 ? Math.sin(sk * Math.PI) * 0.9 : 0;
+    if (sk < 1) star.position.set(((Math.floor(t / 11) * 37) % 120) - 60 + sk * 19, 36 - sk * 10.5, -150);
     bigWheel.spin.rotation.z = t * 0.06;
     skyBeams.forEach(({ light, lean }, i) => (light.rotation.z = lean + Math.sin(t * 0.11 + i * 2) * 0.07));
     for (const f of floaters) {
@@ -1186,6 +1234,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     const t = clock.getElapsedTime();
     // a machine that cannot keep up gets a lighter picture, once
     slowFrames = t - lastT > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    const dt = Math.min(0.1, t - lastT);
     lastT = t;
     if (slowFrames > 90 && renderer.getPixelRatio() > 1) {
       renderer.setPixelRatio(1);
@@ -1202,12 +1251,18 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
         controls.target.lerpVectors(fly.q0, fly.q1, e);
         slideK = fly.s0 + (fly.s1 - fly.s0) * e;
         applySlide();
-        if (k === 1) fly = null;
+        if (k === 1) {
+          fly = null;
+          swayT0 = t;
+        }
       } else if (!userMoved) {
         // wider round one building or crew member than across the whole skyline
-        const want = baseAz + Math.sin(t * 0.12) * (plots[viewName] || spots[viewName] ? 0.2 : 0.07);
+        const drift = viewName === 'drift';
+        swayT0 ??= t;
+        const want = baseAz + Math.sin((t - swayT0) * (drift ? 0.06 : 0.12)) * (drift ? (layoutName === 'tall' ? 0.5 : 0.95) : plots[viewName] || spots[viewName] ? 0.2 : 0.07);
         const offset = camera.position.clone().sub(controls.target);
-        offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, want - Math.atan2(offset.x, offset.z));
+        // eased toward the sway, so the camera never jumps when a flight ends
+        offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, (want - Math.atan2(offset.x, offset.z)) * (1 - Math.exp(-dt * 1.6)));
         camera.position.copy(controls.target).add(offset);
       }
       controls.update();

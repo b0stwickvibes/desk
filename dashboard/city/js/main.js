@@ -22,7 +22,8 @@ let view = 'home';
 const PANELS = ['home', 'ops', 'gate', 'crew']; // panel pages that are not a building
 let cam = 'skyline';
 let tour = null;
-const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge']];
+// Drift is nothing but a moving camera, so it is not offered when motion is switched off
+const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge'], ['rooftop', 'Rooftop'], ...(reducedMotion ? [] : [['drift', 'Drift']])];
 let timer = null;
 const labels = {};
 // crew members that stand in the city, and the board each one opens
@@ -170,7 +171,7 @@ function setCam(id) {
 
 /** A slow flight around the city: each viewpoint, then each tower in turn. */
 function startTour() {
-  const stops = ['helicopter', ...data.bots.map((b) => b.id), 'house', 'keeper', 'judge', 'waterline', 'bridge', 'skyline'];
+  const stops = ['helicopter', ...data.bots.map((b) => b.id), 'house', 'keeper', 'judge', 'waterline', 'bridge', 'rooftop', 'skyline'];
   let i = 0;
   const step = () => {
     const id = stops[i++ % stops.length];
@@ -384,7 +385,7 @@ function overview(s) {
     el('button', { type: 'button', 'data-focus': 'gate', onclick: () => open('gate') }, 'Open the judging board'),
     el('button', { type: 'button', 'data-focus': 'crew', onclick: () => open('crew') }, 'Open the crew board'),
     ...whatsNext(),
-    el('p', { class: 'small keys' }, 'Keys: left and right arrows change the day, space plays, 1 to 4 move the camera, T tours, Esc comes back here.'),
+    el('p', { class: 'small keys' }, `Keys: left and right arrows change the day, space plays, 1 to ${VIEWS.length} move the camera, T tours, Esc comes back here.`),
   ];
 }
 
