@@ -1,0 +1,276 @@
+{
+ "about": "TEST FIXTURE, NOT REAL RESULTS. Made up to exercise the Paper City screens: a sale and a failed run on one day, a sale at exactly 0.00%, a day with missing log lines, a bot that starts late, a closed day, and three completed trades on different days. Never copy this into dashboard/city/data.",
+ "mode": "fixture",
+ "generated_et": "2027-03-08 15:46:00",
+ "book_usd": 10000,
+ "bots": [
+  {
+   "id": "ibs-qqq",
+   "name": "IBS QQQ",
+   "symbol": "QQQM",
+   "rule": "Watches QQQ. After a weak day it buys QQQM; it sells after a strong day or after 10 days.",
+   "state": "shut",
+   "held_days": 0,
+   "held_qty": 0,
+   "entry_px": null,
+   "last_ibs": null,
+   "trades": 2,
+   "wins": 1,
+   "sum_pct": -0.5,
+   "note": "market shut today"
+  },
+  {
+   "id": "ibs-spy",
+   "name": "IBS SPY",
+   "symbol": "SPYM",
+   "rule": "Watches SPY. After a weak day it buys SPYM; it sells after a strong day or after 10 days.",
+   "state": "shut",
+   "held_days": 0,
+   "held_qty": 0,
+   "entry_px": null,
+   "last_ibs": null,
+   "trades": 1,
+   "wins": 0,
+   "sum_pct": 0.0,
+   "note": "market shut today"
+  },
+  {
+   "id": "month-tlt",
+   "name": "Month-End TLT",
+   "symbol": "TLT",
+   "rule": "Buys TLT for the last 5 market days of the month.",
+   "state": "shut",
+   "held_days": 0,
+   "held_qty": 0,
+   "entry_px": null,
+   "last_ibs": null,
+   "trades": 0,
+   "wins": 0,
+   "sum_pct": 0,
+   "note": "market shut today"
+  },
+  {
+   "id": "vol-spy",
+   "name": "Vol Target SPY",
+   "symbol": "SPY",
+   "rule": "Holds more SPY when the market is calm and less when it is jumpy.",
+   "state": "shut",
+   "held_days": 0,
+   "held_qty": 0,
+   "entry_px": null,
+   "last_ibs": null,
+   "trades": 0,
+   "wins": 0,
+   "sum_pct": 0,
+   "note": "market shut today"
+  }
+ ],
+ "trades": [
+  {
+   "bot": "ibs-qqq",
+   "symbol": "QQQM",
+   "entry_day": "2027-03-01",
+   "entry_px": 250.0,
+   "exit_day": "2027-03-02",
+   "exit_px": 253.75,
+   "qty": 16,
+   "held_days": 1,
+   "close_reason": "closed near the high (IBS 0.90 > 0.8)",
+   "result_pct": 1.5
+  },
+  {
+   "bot": "ibs-spy",
+   "symbol": "SPYM",
+   "entry_day": "2027-03-01",
+   "entry_px": 80.0,
+   "exit_day": "2027-03-03",
+   "exit_px": 80.0,
+   "qty": 50,
+   "held_days": 2,
+   "close_reason": "closed near the high (IBS 0.85 > 0.8)",
+   "result_pct": 0.0
+  },
+  {
+   "bot": "ibs-qqq",
+   "symbol": "QQQM",
+   "entry_day": "2027-03-03",
+   "entry_px": 250.0,
+   "exit_day": "2027-03-05",
+   "exit_px": 245.0,
+   "qty": 16,
+   "held_days": 2,
+   "close_reason": "closed near the high (IBS 0.88 > 0.8)",
+   "result_pct": -2.0
+  }
+ ],
+ "thoughts": [
+  {
+   "bot": "ibs-qqq",
+   "time_et": "2027-03-01 15:45",
+   "text": "closed near the low (IBS 0.10 < 0.2)"
+  },
+  {
+   "bot": "ibs-spy",
+   "time_et": "2027-03-01 15:45",
+   "text": "closed near the low (IBS 0.12 < 0.2)"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-01 15:45",
+   "text": "target 60% in SPY: starting"
+  },
+  {
+   "bot": "ibs-qqq",
+   "time_et": "2027-03-02 15:45",
+   "text": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "bot": "ibs-spy",
+   "time_et": "2027-03-02 15:45",
+   "text": "holding (IBS 0.50)"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-02 15:45",
+   "text": "ERROR: price read was out of date, so no plan was made"
+  },
+  {
+   "bot": "ibs-qqq",
+   "time_et": "2027-03-03 15:45",
+   "text": "closed near the low (IBS 0.08 < 0.2)"
+  },
+  {
+   "bot": "ibs-spy",
+   "time_et": "2027-03-03 15:45",
+   "text": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "bot": "month-tlt",
+   "time_et": "2027-03-03 15:45",
+   "text": "waiting for month-end: buys on Mar 25"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-03 15:45",
+   "text": "target 60% in SPY: no change"
+  },
+  {
+   "bot": "month-tlt",
+   "time_et": "2027-03-04 15:45",
+   "text": "waiting for month-end: buys on Mar 25"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-04 15:45",
+   "text": "target 60% in SPY: no change"
+  },
+  {
+   "bot": "ibs-qqq",
+   "time_et": "2027-03-05 15:45",
+   "text": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "bot": "ibs-spy",
+   "time_et": "2027-03-05 15:45",
+   "text": "no signal (IBS 0.50)"
+  },
+  {
+   "bot": "month-tlt",
+   "time_et": "2027-03-05 15:45",
+   "text": "waiting for month-end: buys on Mar 25"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-05 15:45",
+   "text": "target 57% in SPY: trimmed"
+  },
+  {
+   "bot": "ibs-qqq",
+   "time_et": "2027-03-08 15:45",
+   "text": "market shut today"
+  },
+  {
+   "bot": "ibs-spy",
+   "time_et": "2027-03-08 15:45",
+   "text": "market shut today"
+  },
+  {
+   "bot": "month-tlt",
+   "time_et": "2027-03-08 15:45",
+   "text": "market shut today"
+  },
+  {
+   "bot": "vol-spy",
+   "time_et": "2027-03-08 15:45",
+   "text": "market shut today"
+  }
+ ],
+ "days": [
+  {
+   "date": "2027-03-01",
+   "result_pct": 0,
+   "by_bot": {
+    "ibs-qqq": 0,
+    "ibs-spy": 0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  },
+  {
+   "date": "2027-03-02",
+   "result_pct": 1.5,
+   "by_bot": {
+    "ibs-qqq": 1.5,
+    "ibs-spy": 0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  },
+  {
+   "date": "2027-03-03",
+   "result_pct": 0.0,
+   "by_bot": {
+    "ibs-qqq": 0,
+    "ibs-spy": 0.0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  },
+  {
+   "date": "2027-03-04",
+   "result_pct": 0,
+   "by_bot": {
+    "ibs-qqq": 0,
+    "ibs-spy": 0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  },
+  {
+   "date": "2027-03-05",
+   "result_pct": -2.0,
+   "by_bot": {
+    "ibs-qqq": -2.0,
+    "ibs-spy": 0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  },
+  {
+   "date": "2027-03-08",
+   "result_pct": 0,
+   "by_bot": {
+    "ibs-qqq": 0,
+    "ibs-spy": 0,
+    "month-tlt": 0,
+    "vol-spy": 0
+   }
+  }
+ ],
+ "gate": {
+  "trades": 3,
+  "needed": 50,
+  "win_pct": 33.3,
+  "profit_factor": 0.75
+ }
+}
