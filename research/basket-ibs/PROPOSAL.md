@@ -1,6 +1,7 @@
 # Basket dip-buyer: one test, written before it is run
 
-**Status: PROPOSED on 2026-12-27. Not approved. Nothing has been run and no prices have been looked at.**
+**Status: APPROVED by Devin on 2026-12-27 for the first look only (2022 to 2024). The held-back years stay shut.**
+Not yet run: one of the 30 stocks has no price history from a free source (see "Blocked" at the end).
 Paper research only: market-data requests, no orders of any kind. Raw prices stay out of Git and Drive.
 
 ## The question
@@ -57,15 +58,51 @@ gate again on its own paper trades before any real money.
 AAPL, AMGN, AXP, BA, CAT, CRM, CSCO, CVX, DIS, DOW, GS, HD, HON, IBM, INTC, JNJ, JPM, KO, MCD, MMM, MRK, MSFT, NKE, PG,
 TRV, UNH, V, VZ, WBA, WMT
 
-This list was written from memory. It must be checked against the published index record for 2022-01-03 before the
-run, and the checked list saved here with its source.
+Checked on 2026-12-27 against the published record: the list in force from 2020-08-31 until 2024-02-26, when Amazon
+replaced Walgreens (WBA). All 30 names match. Source: Wikipedia, "Historical components of the Dow Jones Industrial
+Average", read 2026-12-27; the 2020 and 2024 changes also match the index owner's own announcements.
+
+## Details fixed on 2026-12-27, before any price was downloaded
+
+The table above left these open. They are fixed here and in `run.py`, which was committed before the run.
+
+- **Size of a holding:** 20% of what the book is worth that day, counted at that day's closes.
+- **Deepest drop:** measured on the book's value at every day's close, not on the list of finished trades. It must be
+  strictly under 15%.
+- **A freed slot** can be filled at the same close. A stock sold today is not bought back today.
+- **Days held** are market sessions after the buy day. The sale comes on the 10th if nothing sold it sooner.
+- **A winner** is a trade above zero after both costs.
+- **A day with no price for a held stock:** it stays held and the day counts.
+- **Still held on the last day of the period:** sold at that close and counted as a trade.
+- **All 30 or nothing:** the script refuses to run if any stock's prices are missing.
+- **Prices:** daily, adjusted for splits and dividends, 2022-01-03 to 2024-12-31 only. The script refuses to download
+  anything later.
+
+Added the same day after a code review, still before any price was downloaded:
+
+- **Pass or fail is decided on the exact figure.** Rounding is for reading only. A profit factor of 1.2996 fails.
+- **Deepest drop is counted from the starting value**, so a fall on the very first day counts.
+- **A tie on "nearest the low"** means equal to four decimal places; ties then go A to Z.
+- **A price file that starts late or stops early is refused.** All 30 stocks traded through the whole of 2022 to 2024,
+  so a short file is a bad download, not a delisting. Together the files must cover 2022-01-03 to 2024-12-31 in
+  exactly 753 market days. One stock may be missing up to 3 days in the middle; more is refused.
+- **Short of cash:** a new holding is 20% of the book, or whatever cash is left if that is less.
+- **No price on the 10th session:** the sale comes on the next day that has one.
+- **Exactly on the line:** the rule is the bots' own code, unchanged. Because of how computers store decimals, a close
+  that sits exactly 20% or exactly 80% up the day's range can fall either side of the line. This is disclosed, not
+  changed.
+- **The results file** holds each trade's stock, dates, days held, reason and percentage, plus how many days of
+  prices each stock had. It holds no prices.
 
 ## Work to run it
 
 A small script under `research/basket-ibs/` (not in `desk/`, which is at its size limit) that reuses the desk's own
 rule code, adds the 5-slot limit, and saves a results file. About half a day, including an independent re-count.
 
-## Needs Devin's word
+## Blocked
 
-1. Approve the basket and the fixed values above, or change them now, before anything is run.
-2. Approve the run.
+Walgreens (WBA) stopped trading in 2025. The free quote source the daily job uses no longer serves it, and neither does
+any other source this machine can reach without a key. Leaving it out would flatter the result, because it is the
+kind of stock the fixed list exists to keep in. Its prices can come from Alpaca's market-data service, which needs a
+paper data key and Devin's word to use one. Its file would then come from a second source, adjusted the same way
+(splits and dividends), and the results would record that one stock came from a different source.
