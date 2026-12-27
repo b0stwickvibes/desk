@@ -195,7 +195,7 @@ export function createRoom({ reducedMotion }) {
   let aspect = 1.3;
   const out = new THREE.Vector3();
   /** Stand square on to a flat thing so all of it fits, whatever the shape of the picture. */
-  function facing(centre, normal, w, h, pad = 1.08) {
+  function facing(centre, normal, w, h, pad = 1.16) {
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const d = Math.max((h * pad) / 2 / t, (w * pad) / 2 / (t * aspect));
     return { pos: centre.clone().addScaledVector(normal, d), look: centre.clone() };
@@ -219,6 +219,7 @@ export function createRoom({ reducedMotion }) {
   }
   let viewName = 'room';
   let move = null;
+  let sway = 0;
   const look = new THREE.Vector3(0, 1.75, -2.3);
   function setView(name, instant = false) {
     const v = viewpoint(name);
@@ -231,6 +232,19 @@ export function createRoom({ reducedMotion }) {
       look.copy(v.look);
       camera.lookAt(look);
     } else move = { t0: null, p0: camera.position.clone(), q0: look.clone(), p1: v.pos, q1: v.look, long: name === 'room' && camera.position.z < -2 };
+  }
+  /** Stepping out of the lift: the camera starts a little back and low and settles into the view. Text is nearly still by half way. */
+  function arrive() {
+    if (reducedMotion) return;
+    const v = viewpoint(viewName);
+    const p0 = v.pos.clone().add(v.pos.clone().sub(v.look).normalize().multiplyScalar(0.55));
+    p0.y -= 0.14;
+    const q0 = v.look.clone();
+    q0.y -= 0.06;
+    camera.position.copy(p0);
+    look.copy(q0);
+    sway = 0;
+    move = { t0: null, p0, q0, p1: v.pos, q1: v.look, span: 0.45, out: true };
   }
   function resize(w, h) {
     aspect = w / h;
@@ -274,17 +288,19 @@ export function createRoom({ reducedMotion }) {
   function update(t, dt) {
     if (move) {
       move.t0 ??= t;
-      const span = move.long ? 2.4 : 1.1;
+      const span = move.span ?? (move.long ? 2.4 : 1.1);
       const k = Math.min(1, (t - move.t0) / span);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      const e = move.out ? 1 - (1 - k) ** 3 : k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
       camera.position.lerpVectors(move.p0, move.p1, e);
       look.lerpVectors(move.q0, move.q1, e);
       if (k === 1) move = null;
     }
     // the camera breathes a little when it is standing back, never when a screen is being read
     const still = reducedMotion || move || viewName === 'scanner' || viewName === 'chart' || viewName === 'results';
+    // the sway fades in and out, so the view never snaps sideways when a move ends
+    sway += ((still ? 0 : 1) - sway) * (1 - Math.exp(-dt * 1.5));
     out.copy(look);
-    if (!still) out.x += Math.sin(t * 0.25) * 0.12;
+    out.x += Math.sin(t * 0.25) * 0.12 * sway;
     camera.lookAt(out);
     // with motion off the pose is already settled by setPose; it is still put on the figure, just without any movement
     if (!reducedMotion) settle(1 - Math.exp(-dt * 3), t);
@@ -347,7 +363,7 @@ export function createRoom({ reducedMotion }) {
   setKind('dip', 0x52e5ff);
   setView('room', true);
   return {
-    scene, camera, resize, update, setView, setPose, react, setKind, setProp, pick,
+    scene, camera, resize, update, setView, arrive, setPose, react, setKind, setProp, pick,
     screens: { scanner: monitors.scanner, chart: monitors.chart, wall: board, clock },
     setWindow: (texture) => { windowMat.map = texture; windowMat.needsUpdate = true; },
     get view() { return viewName; },

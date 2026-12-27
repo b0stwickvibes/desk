@@ -306,8 +306,8 @@ export function drawWall(canvas, w, rc, date, nextRun) {
   g.fillStyle = TEXT;
   g.fillText(`${w.name} \u00B7 results up to ${dayName(date)}`, 44, 66);
   // left: the count, then the latest trades
-  g.font = `600 64px ${SERIF}`;
-  g.fillStyle = w.n ? TEXT : MUTED;
+  g.font = `600 52px ${SERIF}`;
+  g.fillStyle = TEXT;
   g.fillText(w.sizer ? 'No sales by design' : w.n ? count(w.n, 'finished trade') : 'No completed trades', 44, 158);
   g.font = `26px ${SANS}`;
   g.fillStyle = MUTED;
@@ -516,7 +516,7 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
   if (tab === 'room' || tab === 'side') {
     const about = { dip: 'This desk is about two lines: buy under 0.20, sell over 0.80. The rail on the desk shows where the day\u2019s close sat.', calendar: 'This desk is about the calendar: the five blocks on the desk are the month\u2019s last five market days, lit while it holds.', sizing: 'This desk is about how much to hold: the tube on the desk is filled to the target share of the book.' }[kind];
     return [tabs, lead,
-      el('button', { type: 'button', class: 'primary', 'data-focus': 'replay', disabled: replaying || !r.time, onclick: on.replay }, replaying ? 'Replaying\u2026' : 'Replay the recorded decision'),
+      el('button', { type: 'button', 'data-focus': 'replay', disabled: replaying || !r.time, onclick: on.replay }, replaying ? 'Replaying\u2026' : 'Replay the recorded decision'),
       el('p', { class: 'small' }, r.time ? `Steps through this day\u2019s log lines for ${b.name}, in the order they were written. The desk button does the same.` : 'Nothing to replay: the log has no line for this day.'),
       el('p', { class: 'small' }, about),
       el('ul', { class: 'roster' },

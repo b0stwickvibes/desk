@@ -243,7 +243,7 @@ const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0,
 /** One day in a sentence or two, built only from that day's log lines. It claims nothing the log does not say:
  *  a bot with no line is a gap even if it still holds shares, and the quiet-day sentence needs every bot's word. */
 export function brief(s) {
-  if (s.shut) return 'The market was shut. Nothing was bought or sold.';
+  if (s.shut) return 'The market was closed. Nothing was bought or sold.';
   const names = (list) => listOf(list.map((b) => b.name));
   const kind = (b) => (b.note == null ? 'norecord' : b.state); // the same test the masts and the operations board use
   const pick = (k) => s.bots.filter((b) => kind(b) === k);
@@ -309,8 +309,12 @@ export function plain(text) {
   if (/^no signal/i.test(text)) return 'No buy signal today.';
   if (/out at the month's last close/i.test(text)) return "Sold at the month's last close.";
   if ((m = /^target (\d+)% in (\w+): (.+)$/i.exec(text))) return `Target is ${m[1]}% in ${m[2]}: ${m[3]}.`;
-  if (/market shut/i.test(text)) return 'The market was shut.';
-  if ((m = /^(?:ERROR|MISSED):?\s*(.*)$/i.exec(text))) return `The run failed: ${m[1] || 'no reason was written down'}.`;
+  if (/market shut/i.test(text)) return 'The market was closed.';
+  if ((m = /^(?:ERROR|MISSED):?\s*(.*)$/i.exec(text))) {
+    // a reason that already says the run failed is not said twice
+    if (/run failed/i.test(m[1])) return `${m[1][0].toUpperCase()}${m[1].slice(1)}.`;
+    return `The run failed: ${m[1] || 'no reason was written down'}.`;
+  }
   const t = text.replace(/^month-end: /i, 'Month-end: ');
   return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.');
 }
@@ -326,7 +330,7 @@ const kindOf = (b) => (b.note == null ? 'norecord' : b.state);
  *  are worked out apart, so a failure never hides a sale and a missing line never reads as "no sale". */
 export function dayMark(s, starts, botId = null) {
   const none = { result: null, tone: null, failed: [], missing: [], sold: [] };
-  if (s.shut) return { ...none, kind: 'closed', icon: '\u2013', text: 'closed', detail: 'The market was closed.' };
+  if (s.shut) return { ...none, kind: 'closed', icon: '\u25CB', text: 'closed', detail: 'The market was closed.' };
   const active = s.bots.filter((b) => (!botId || b.id === botId) && starts[b.id] && starts[b.id] <= s.date);
   if (!active.length) {
     const text = botId ? 'not started' : 'no record';

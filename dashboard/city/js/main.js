@@ -284,10 +284,11 @@ function endGuide(restore) {
 function open(id, quiet = false) {
   if (!known(id)) return;
   if (!quiet) endGuide(false);
-  settleDoors();
+  leaveDoors();
   if (inside) exitTower(true);
   const leaving = !VIEWS.some(([v]) => v === cam); // the camera is at a building or a crew member
   view = id;
+  if (isBot(id)) warmRoom();
   if (!quiet) mark();
   render();
   scene?.select(view);
@@ -312,7 +313,7 @@ function mark() {
 /** Fly to a crew member standing in the city and open its board. */
 function visit(spot, quiet = false) {
   if (!quiet) endGuide(false);
-  settleDoors();
+  leaveDoors();
   if (inside) exitTower(true);
   view = SPOTS[spot];
   if (!quiet) mark();
@@ -337,26 +338,52 @@ let doorTimer = null;
 let roomProblem = false; // the message that a room could not be drawn is on show
 let doorChange = null;
 /** Finish a door change that is still on its way, now, so it can never land on top of whatever is opened next. */
+let doorSeq = 0; // a newer door movement makes an older one's last step a no-op
 function settleDoors() {
   clearTimeout(doorTimer);
+  doorSeq += 1;
   $('veil').classList.remove('shut');
   const change = doorChange;
   doorChange = null;
   change?.();
 }
-function doors(change, lead = 0) {
+/** Drop a door change that has not happened yet, without doing it. */
+function cancelDoors() {
+  clearTimeout(doorTimer);
+  doorSeq += 1;
+  doorChange = null;
+  $('veil').classList.remove('shut');
+}
+/** Going somewhere else: a way in that has not reached the room yet is dropped, anything else is finished at once. */
+function leaveDoors() {
+  if (doorChange && scene && !scene.inRoom) cancelDoors();
+  else settleDoors();
+}
+/** `lead` ms for a camera move first; the doors then shut, stay shut for `hold` ms in all while the picture changes, and open.
+ *  `sign` is the word over the doors, `dir` which way the lift is going, `bot` whose colour the seam takes. */
+function doors(change, { lead = 0, hold = 340, sign = '', dir = 'up', bot = '' } = {}) {
   settleDoors();
   if (reducedMotion) return change();
+  const veil = $('veil');
+  veil.dataset.dir = dir;
+  veil.dataset.bot = bot;
+  $('veil-name').textContent = sign;
   doorChange = change;
+  const seq = doorSeq;
   doorTimer = setTimeout(() => {
-    $('veil').classList.add('shut');
+    veil.classList.add('shut');
     doorTimer = setTimeout(() => {
       doorChange = null;
       change();
       // two pictures, so the room is drawn before the doors part
-      requestAnimationFrame(() => requestAnimationFrame(() => $('veil').classList.remove('shut')));
-    }, 260);
+      requestAnimationFrame(() => requestAnimationFrame(() => seq === doorSeq && veil.classList.remove('shut')));
+    }, hold);
   }, lead);
+}
+/** Build the room ahead of time, when a tower is opened, so pressing Enter starts moving at once. */
+function warmRoom() {
+  if (room || !scene) return;
+  import('./room.js').then((m) => { room ??= m.createRoom({ reducedMotion }); }).catch(() => {}); // enterTower reports a failure
 }
 
 async function enterTower(id, to = 'room', instant = false, quiet = false) {
@@ -373,11 +400,11 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
   render();
   mark();
   if (!scene) return;
-  if (!quiet && narrow()) $('scene').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  if (!quiet && narrow()) $('scene').scrollIntoView({ behavior: 'auto', block: 'start' }); // at once: the picture is in place before the camera moves
   if (!room) {
     try {
       const { createRoom } = await import('./room.js');
-      room = createRoom({ reducedMotion });
+      room ??= createRoom({ reducedMotion });
     } catch (err) {
       // the words in the side panel still work; say why the picture did not change
       console.error(err);
@@ -394,20 +421,26 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
     if (inside !== id) return;
     const b = states[index].bots.find((x) => x.id === id);
     room.setKind(kindOfBot(b), TRIM[id]);
+    // for the layout, and only once the doors are shut: inside a tower the phone picture is shorter, and a screen read close up has no date card over it
+    $('scene').dataset.look = tab;
     scene.enterRoom(room, id);
-    room.setView(tab, true); // the doors open straight onto the desk: the screens are readable at once
+    room.setView(tab, true);
     paintRoom(false);
+    if (!instant) room.arrive(); // a short settle as the doors part; the screens are readable about 1.2 s after the press
   };
   if (instant || reducedMotion) return change();
-  // push in to the tower (0.55 s), lift doors shut (0.26 s), open on the room (0.4 s): about 1.2 s in all
-  scene.approach(id, 0.55);
-  doors(change, 520);
+  // push up to the tower (0.66 s), doors start at 0.47 s and meet at 0.71 s, the room is behind them at 0.77 s, doors open by about 1.15 s
+  scene.approach(id, 0.66);
+  doors(change, { lead: 470, hold: 300, sign: `\u25B2 ${states[index].bots.find((x) => x.id === id)?.name ?? ''}`, dir: 'up', bot: id });
 }
 
 function exitTower(quiet = false) {
   if (!inside) return;
   if (!quiet) endGuide(false); // leaving by hand ends a tour that stopped in here
-  settleDoors();
+  // left again before the doors had shut: never show the room, just fly back
+  const early = !!doorChange && !!scene && !scene.inRoom;
+  if (early) cancelDoors();
+  else settleDoors();
   if (!inside) return;
   const id = inside;
   inside = null;
@@ -417,12 +450,16 @@ function exitTower(quiet = false) {
   }
   slip = null;
   cancelReplay();
-  const back = () => {
+  const back = (pull) => {
+    delete $('scene').dataset.look;
     scene?.exitRoom();
-    scene?.setView(id, true);
+    // the camera pulls back from the tower as the doors open; not on a phone, where the picture changes height here and the city is laid out again
+    if (pull && !narrow()) scene.depart(id, 0.45);
+    else scene?.setView(id, true);
   };
-  if (quiet || !scene) back();
-  else doors(back);
+  if (early) scene.setView(id);
+  else if (quiet || !scene) back(false);
+  else doors(() => back(true), { hold: 250, sign: '\u25BC Paper City', dir: 'down', bot: id });
   buildViews();
   if (quiet) return;
   render();
@@ -433,6 +470,7 @@ function exitTower(quiet = false) {
 function setTab(t) {
   if (!inside) return;
   tab = t;
+  if (scene?.inRoom) $('scene').dataset.look = t;
   room?.setView(t);
   scene?.redraw();
   for (const b of $('views').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === t));
@@ -568,7 +606,7 @@ function render() {
 // from the card and takes no room. Only the selected tower and a tower with a fault keep their note open, and that is
 // decided by the day shown, not by the pointer. A label that would cover another shrinks before it moves.
 
-const GLYPH = { notstarted: '\u25CB', holding: '\u25CF', watching: '\u25D0', win: '\u25B2', loss: '\u25BC', flat: '\u25A0', resting: '\u25CB', missed: '!', shut: '\u2013', norecord: '?' };
+const GLYPH = { notstarted: '\u25CB', holding: '\u25CF', watching: '\u25D0', win: '\u25B2', loss: '\u25BC', flat: '\u25A0', resting: '\u25CB', missed: '!', shut: '\u25CB', norecord: '?' };
 let labelVersion = 0;
 const bump = () => { labelVersion += 1; scene?.redraw(); };
 /** Open the note on one label (from the 3D picture or the list of places), or close it with null. */
@@ -608,9 +646,9 @@ function updateLabels(s) {
     labels[b.id].setAttribute('aria-pressed', String(view === b.id));
   }
   const late = missedRefreshes();
-  fill(labels.keeper, late ? '!' : '\u2022', 'Record keeper', late ? 'file not rewritten' : `file written ${short(String(data.generated_et).slice(0, 10))}`, null, late ? 'missed' : '');
+  fill(labels.keeper, late ? '!' : 'R', 'Record keeper', late ? 'file not rewritten' : `file written ${short(String(data.generated_et).slice(0, 10))}`, null, late ? 'missed' : '');
   const n = dipTrades(data, s.date).length;
-  fill(labels.judge, '\u2022', 'Judge', `${n} of ${data.gate.needed} completed trades`, null);
+  fill(labels.judge, 'J', 'Judge', `${n} of ${data.gate.needed} completed trades`, null);
   fill(labels[LOT_ID], '+', 'Plot reserved', 'nothing built here', null);
   const trades = s.bots.reduce((x, b) => x + b.trades, 0);
   fill(labels.house, '\u25C6', 'Counting House', trades ? `${pct(s.sum)}, all sales added up` : 'No completed trades', null);
@@ -720,7 +758,7 @@ function updatePanel(s) {
   const body = $('panel-body');
   const hadFocus = $('panel').contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
-  const title = inside ? `${bot.name}, inside` : bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'Where things stand';
+  const title = bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'Where things stand';
   $('panel-head').replaceChildren(...[
     el('div', { class: 'row' },
       view === 'home' ? null : el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => (inside ? exitTower() : open('home')) }, inside ? 'Exit tower' : 'Overview'),
@@ -764,7 +802,7 @@ function noticeBox(s) {
     open(to.view);
     if (PANELS.includes(to.view)) setCam(to.cam);
   };
-  return el('div', { class: 'notice' },
+  return el('div', { class: 'notice failed' },
     el('p', {}, el('strong', {}, n.name), ` \u00B7 ${count(n.count, 'failed run')} in the last ${n.days} tracked days`, n.others ? `, and ${count(n.others, 'other bot')} with failures` : ''),
     el('div', {},
       s.latest ? null : el('span', { class: 'small' }, `Counted in the newest file, up to ${short(states.at(-1).date)}, not as of the day shown.`),

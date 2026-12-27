@@ -1294,7 +1294,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
       // a slow sway until the viewer takes the camera
       if (fly) {
         const k = Math.min(1, (t - fly.t0) / (fly.dur ?? 1.7));
-        const e = fly.dur ? 1 - (1 - k) ** 2 : k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        // 'push' starts softly and is still moving when the lift doors meet; 'out' lands gently; a view change eases both ways
+        const e = fly.ease === 'push' ? 2.2 * k * k - 1.2 * k * k * k : fly.ease === 'out' ? 1 - (1 - k) ** 3 : k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
         camera.position.lerpVectors(fly.p0, fly.p1, e);
         controls.target.lerpVectors(fly.q0, fly.q1, e);
         slideK = fly.s0 + (fly.s1 - fly.s0) * e;
@@ -1327,13 +1328,30 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
   // ---- rooms: the same renderer draws the inside of a tower, with the city on its window ----
   const windowTarget = new THREE.WebGLRenderTarget(1184, 352, { type: THREE.HalfFloatType });
   const windowCamera = new THREE.PerspectiveCamera(30, 1184 / 352, 0.5, 400);
-  /** A short push toward a tower, on the way in: most of the way from wherever the camera is to the tower itself. */
-  function approach(id, seconds) {
+  /** Where the camera ends its push in: close, nearly level, looking at the floor the room is on. The same from any starting view. */
+  function doorstep(id) {
     const v = viewpoint(id);
-    if (!v || reducedMotion) return;
-    const q1 = v.target.clone();
-    fly = { t0: clock.getElapsedTime(), dur: seconds, p0: camera.position.clone(), q0: controls.target.clone(), s0: slideK, p1: camera.position.clone().lerp(q1, 0.62), q1, s1: slideK };
-    controls.minDistance = 1;
+    const p = plots[id];
+    if (!v || !p) return null;
+    const target = new THREE.Vector3(v.target.x, Math.max(5, p.top * 0.62), v.target.z);
+    return { target, pos: standAt({ target, az: v.az, polar: 1.42, dist: Math.max(9, v.dist * 0.36) }) };
+  }
+  /** A short push up to a tower, on the way in. */
+  function approach(id, seconds) {
+    const d = doorstep(id);
+    if (!d || reducedMotion) return;
+    fly = { t0: clock.getElapsedTime(), dur: seconds, ease: 'push', p0: camera.position.clone(), q0: controls.target.clone(), s0: slideK, p1: d.pos, q1: d.target, s1: slideK };
+    controls.minDistance = 1; // the doorstep is closer than the skyline's limit
+    dirty = true;
+  }
+  /** On the way out: the camera starts at the doorstep and pulls back to the tower's own view. */
+  function depart(id, seconds) {
+    setView(id, true);
+    const d = doorstep(id);
+    if (!d || reducedMotion) return;
+    fly = { t0: clock.getElapsedTime(), dur: seconds, ease: 'out', p0: d.pos, q0: d.target, s0: slideK, p1: camera.position.clone(), q1: controls.target.clone(), s1: slideK };
+    camera.position.copy(d.pos);
+    controls.target.copy(d.target);
     dirty = true;
   }
   function enterRoom(room, id) {
@@ -1362,5 +1380,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     if (inside) inside.fresh = true;
   };
 
-  return { setState, select, project, setView, setPatrol, setHistory, setCrew, approach, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
+  return { setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
 }

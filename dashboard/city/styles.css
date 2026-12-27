@@ -31,10 +31,10 @@ button:disabled { opacity: .4; cursor: default; }
 .brand h1 { font-size: 26px; line-height: 1.1; letter-spacing: .01em; }
 .brand p { font-size: 12.5px; color: var(--muted); }
 .sample { grid-column: 2; background: var(--paper); color: #a3123a; font-weight: 800; font-size: 13px; padding: 6px 12px; border: 2px solid #a3123a; outline: 3px solid var(--paper); text-align: center; }
-.progress { grid-column: 3; justify-self: end; width: min(230px, 100%); }
+.progress { grid-column: 3; justify-self: end; width: min(400px, 100%); }
 .progress strong { font-family: var(--serif); font-size: 18px; color: var(--orange); }
-.meter { height: 6px; margin: 3px 0; background: repeating-linear-gradient(90deg, #35285c 0 3px, transparent 3px 4.6px); }
-.meter span { display: block; height: 100%; background: var(--sunset); }
+.meter { height: 8px; margin: 3px 0; background: repeating-linear-gradient(90deg, #35285c 0 3px, transparent 3px 4.6px); }
+.meter span { display: block; height: 100%; min-width: 2px; background: var(--sunset); }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "strip" "panel"; }
 .stage { grid-area: stage; position: relative; min-width: 0; }
@@ -81,7 +81,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas
 .panel { grid-area: panel; background: var(--ink-2); display: flex; flex-direction: column; min-width: 0; }
 .panel-head { padding: 12px 20px 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
 .panel-head .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.panel-head h2 { font-size: 21px; line-height: 1.2; min-width: 0; }
+.panel-head h2 { font-size: 21px; line-height: 1.2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel-head .asof { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
 .panel-head .asof strong { color: var(--text); font-weight: 600; }
 .panel-head .nextrun { font-size: 12px; color: var(--muted); }
@@ -95,7 +95,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas
 .roster button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; border-width: 0 0 1px; border-radius: 0; background: none; padding: 10px 2px; }
 .roster strong { font-family: var(--serif); font-size: 15px; }
 .roster span { text-align: right; font-size: 13px; color: var(--muted); }
-.now { font-family: var(--serif); font-size: 18px; color: var(--orange); }
+.now { font-family: var(--serif); font-size: 18px; color: var(--text); }
 .now[data-state="win"] { color: var(--jade); }
 .now[data-state="loss"], .now[data-state="missed"] { color: var(--cinnabar); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
@@ -122,7 +122,7 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
 .scope { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); line-height: 1.2; }
 select { font: inherit; font-size: 13px; color: var(--text); background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; min-height: 34px; padding: 2px 6px; max-width: 150px; }
 select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.strip ol { display: flex; gap: 4px; list-style: none; overflow-x: auto; position: relative; padding: 3px; min-width: 0; }
+.strip ol { display: flex; gap: 4px; list-style: none; overflow-x: auto; position: relative; padding: 3px; min-width: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px); mask-image: linear-gradient(90deg, transparent 0, #000 26px); }
 .strip li { flex: none; }
 .strip li button { width: 78px; min-height: 62px; display: flex; flex-direction: column; align-items: center; padding: 3px 2px; line-height: 1.22; border-bottom-width: 4px; }
 .strip li span { font-size: 11px; color: var(--muted); }
@@ -141,7 +141,7 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .strip li button.closed { border-style: dotted; opacity: .7; }
 .strip li button[aria-current="date"] { background: var(--paper); color: var(--paper-ink); opacity: 1; }
 .strip li button[aria-current="date"] :is(span, em, b) { color: var(--paper-ink); }
-.day-detail { grid-column: 1 / -1; min-height: 1.4em; }
+.day-detail { display: none; } /* the same words head the overview and sit on the selected tile */
 
 .views { position: absolute; right: 10px; top: 10px; z-index: 4; display: flex; gap: 4px; padding: 4px; background: rgba(13, 9, 32, .82); border: 1px solid var(--line); }
 .views button { min-height: 34px; padding: 4px 10px; font-size: 12.5px; background: none; border-color: transparent; }
@@ -219,11 +219,18 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 @media (max-width: 700px) {
   .when { top: 92px; bottom: auto; }
-  .views { left: 8px; right: 8px; top: 8px; flex-wrap: wrap; }
+  .views { left: 8px; right: 8px; top: 8px; }
   .views button { flex: 1 0 auto; }
   .views button { padding: 4px 6px; font-size: 12px; }
-  .panel { scroll-margin-top: 112px; }
-  .scene { height: clamp(700px, 100svh, 900px); }
+  .panel { scroll-margin-top: 86px; }
+  /* the picture is what is left between the header and the pinned day strip, so nothing in it hides behind the strip */
+  .scene { height: clamp(440px, calc(100svh - 215px), 900px); }
+  .scene[data-look] { height: clamp(300px, 78vw, 420px); } /* inside a tower: a short picture, with the readable copy straight beneath */
+  .views { flex-wrap: nowrap; overflow-x: auto; }
+  .controls { gap: 4px; }
+  .controls button { min-width: 44px; padding: 6px 8px; }
+  .scope { min-width: 0; }
+  .scope select { width: 100%; max-width: none; min-width: 0; }
   .top { grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 12px; }
   .brand h1 { font-size: 21px; }
   .brand p { font-size: 11.5px; }
@@ -235,7 +242,7 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   .label { padding: 0 7px; gap: 4px; height: 25px; }
   .label strong, .label .more b { font-size: 12px; }
   .label .state, .label .sum { font-size: 10.5px; }
-  .strip { grid-template-columns: minmax(0, 1fr) auto; }
+  .strip { grid-template-columns: auto minmax(0, 1fr); }
   .strip ol, .day-detail { grid-column: 1 / -1; }
   .guide { left: 8px; right: 8px; bottom: 8px; transform: none; width: auto; }
   .when p:first-child { font-size: 13px; }
@@ -291,7 +298,7 @@ details p { margin-top: 6px; }
 .tabs button { flex: 1 0 auto; min-height: 34px; padding: 4px 8px; font-size: 12.5px; }
 .tabs button[aria-pressed="true"], .records button[aria-pressed="true"] { background: var(--paper); color: var(--paper-ink); }
 .lead { padding: 9px 11px; border-left: 4px solid #ffc04a; background: #1f1640; }
-.lead strong { display: block; font-family: var(--serif); font-size: 19px; color: var(--orange); }
+.lead strong { display: block; font-family: var(--serif); font-size: 19px; color: var(--text); }
 .lead p { font-size: 13.5px; }
 .lead[data-what="failed"] { border-left-color: var(--cinnabar); background: #2a0d18; }
 .lead[data-what="failed"] strong { color: var(--cinnabar); }
@@ -343,13 +350,50 @@ details p { margin-top: 6px; }
 .guide { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; width: min(520px, calc(100% - 24px)); padding: 10px 12px; background: rgba(13, 9, 32, .94); border: 1px solid var(--cyan); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
 .guide div { display: flex; flex-wrap: wrap; gap: 6px; }
 .guide button { min-height: 36px; font-size: 13px; text-align: left; }
-/* lift doors over the picture: two leaves that meet in the middle while the city changes to a room or back */
-.veil { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
-.veil::before, .veil::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(90deg, #17103a, #241a55 55%, #17103a); transition: transform .4s cubic-bezier(.3, 0, .2, 1); }
-.veil::before { left: 0; transform: translateX(-101%); border-right: 2px solid var(--cyan); }
-.veil::after { right: 0; transform: translateX(101%); border-left: 2px solid var(--cyan); }
-.veil.shut::before, .veil.shut::after { transform: none; transition-duration: .24s; transition-timing-function: cubic-bezier(.5, 0, .9, .6); }
-@media (prefers-reduced-motion: reduce) { .veil::before, .veil::after { transition: none; } }
+/* lift doors: two metal leaves meet in the middle while the city changes to a room or back. They sit under the camera bar and the date. */
+.veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; --trim: var(--cyan); }
+.veil[data-bot="ibs-qqq"] { --trim: #2fe6ff; }
+.veil[data-bot="ibs-spy"] { --trim: #ff2fa8; }
+.veil[data-bot="month-tlt"] { --trim: #9a5cff; }
+.veil[data-bot="vol-spy"] { --trim: #4a78ff; }
+.veil .leaf { position: absolute; top: 0; bottom: 0; width: 50.5%; will-change: transform; transition: transform .36s cubic-bezier(.22, .61, .25, 1);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px), linear-gradient(90deg, #17103a, #2a1f5f 55%, #17103a);
+  box-shadow: inset 0 0 0 14px rgba(0, 0, 0, .22), inset 0 0 0 15px rgba(255, 255, 255, .06); }
+.veil .leaf.l { left: 0; transform: translateX(-101%); border-right: 1px solid #07041a; }
+.veil .leaf.r { right: 0; transform: translateX(101%); border-left: 1px solid #07041a; }
+.veil.shut .leaf { transform: none; transition: transform .24s cubic-bezier(.55, 0, .85, .45); }
+/* the seam lights in the tower's colour once the leaves meet */
+.veil .seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--trim); box-shadow: 0 0 14px 2px var(--trim); opacity: 0; transition: opacity .2s; }
+.veil.shut .seam { opacity: 1; transition: opacity .08s .2s; }
+/* faint bands passing while the doors are shut: downward when going up, upward when coming down */
+.veil .bands { position: absolute; left: 0; right: 0; top: -60%; height: 220%; opacity: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 21%, rgba(255, 255, 255, .09) 21% 22.5%, transparent 22.5% 33%); }
+.veil.shut .bands { animation: lift-pass .36s linear .2s both; }
+.veil.shut[data-dir="down"] .bands { animation-direction: reverse; }
+@keyframes lift-pass { 0% { opacity: 0; transform: translateY(-18%); } 15% { opacity: 1; } 100% { opacity: 1; transform: translateY(18%); } }
+/* the plate over the doors says where the lift is going */
+.veil .lintel { position: absolute; left: 0; right: 0; top: 0; height: 34px; padding: 0 16px; display: flex; align-items: center; background: #0b0722; border-bottom: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 6px 14px rgba(0, 0, 0, .45);
+  color: var(--trim); font-size: 12.5px; font-weight: 600; letter-spacing: .06em; white-space: nowrap; opacity: 0; transition: opacity .16s; }
+.veil.shut .lintel { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .veil .leaf, .veil .seam, .veil .lintel { transition: none; } .veil.shut .bands { animation: none; } }
 @media (min-width: 701px) { .scene:has(.guide:not([hidden])) .when { bottom: auto; top: 10px; } }
 /* the page header stays pinned on a phone, so the picture stops below it when scrolled to */
 @media (max-width: 1023px) { .scene { scroll-margin-top: 92px; } }
+
+/* second design pass */
+.receipt.empty { color: #5a4a7c; border: 0; }
+.receipt.empty h3 { color: var(--paper-ink, #2a1f4a); }
+.notice.failed { border-left-color: var(--cinnabar); background: #2a0d18; }
+/* a monitor or the wall read close up carries its own title and day, so the date card steps aside */
+.scene:is([data-look="scanner"], [data-look="chart"], [data-look="results"]) .when { display: none; }
+.label[data-level="dot"] .mark { font-family: var(--serif); font-size: 12px; }
+.label::before { content: ""; position: absolute; inset: -8px -2px; } /* a finger-sized target round a small card */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .scene { height: clamp(420px, 50svh, 600px); } /* leaves room for the overview and any failure notice on the first screen */
+  .panel { scroll-margin-top: 98px; }
+}
+@media (min-width: 1024px) { body:has(#views:not([hidden])) .panel .tabs { display: none; } } /* the same tabs are on the picture, which stays in view here */
+@media (pointer: coarse) {
+  button, select, summary, .views button, .tabs button, .back, .link { min-height: 44px; }
+}
+@media (max-width: 700px) { .scene[data-look] .when { display: none; } } /* the short picture inside a tower has no room for the date card; the panel head beneath carries the date */

@@ -169,7 +169,7 @@ def test_the_brief_the_masts_and_the_dispatcher_say_only_what_the_log_shows() ->
         got = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=feed.CITY, capture_output=True, text=True, check=True).stdout)
     finally:
         out.unlink(missing_ok=True)
-    assert got["briefs"]["2027-01-01"] == "The market was shut. Nothing was bought or sold."
+    assert got["briefs"]["2027-01-01"] == "The market was closed. Nothing was bought or sold."
     assert got["briefs"]["2027-01-04"] == "All 4 bots ran without a fault. IBS QQQ bought."
     assert got["briefs"]["2027-01-05"] == "0 of 4 bots ran without a fault. IBS QQQ, IBS SPY, Month-End TLT and Vol Target SPY had a failed or missed run."
     assert got["briefs"]["2027-01-06"] == "3 of 4 bots ran without a fault. No line in the log for Vol Target SPY. IBS QQQ sold for a win of +1.50%."
