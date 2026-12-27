@@ -622,8 +622,15 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       g.add(confetti);
       for (const o of [light, ring, flag, boat, confetti]) o.visible = false;
     }
-    let beacon = null, pulse = null;
+    let beacon = null, pulse = null, drone = null, droneLamp = null;
     if (ring) {
+      drone = new THREE.Group();
+      mesh(new THREE.BoxGeometry(0.55, 0.12, 0.55), std(0x1c1838), 0, 0, 0, drone);
+      mesh(new THREE.BoxGeometry(0.9, 0.03, 0.08), std(0x9088b8), 0, 0.09, 0, drone);
+      droneLamp = mesh(new THREE.SphereGeometry(0.12, 8, 6), neon(C.cinnabar, 2.8), 0, -0.15, 0, drone);
+      drone.position.set(quayR + 1, top + 1.4, 0);
+      drone.visible = false;
+      g.add(drone);
       beacon = mesh(new THREE.SphereGeometry(0.13, 8, 6), neon(C.cinnabar, 2.6), 0, top + 0.25, 0, g);
       pulse = mesh(new THREE.RingGeometry(0.93, 1, 72),
         new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), 0, 0.5, 0, g);
@@ -632,7 +639,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     scene.add(g);
     // the banded tower keeps its windows low so the five bands read first
     const windowScale = five.length ? 0.55 : 1;
-    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null, beacon, pulse, pulseAt: -9, phase: rnd() * 6 };
+    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null, beacon, pulse, drone, droneLamp, pulseAt: -9, phase: rnd() * 6 };
   }
 
   makePlot('ibs-qqq', steppedTower, 2.4, C.cyan);
@@ -909,6 +916,12 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     dirty = true;
   }
 
+  /** The dispatcher sends a drone to circle each tower named here. */
+  function setPatrol(ids) {
+    for (const p of Object.values(plots)) if (p.drone) p.drone.visible = ids.includes(p.id);
+    dirty = true;
+  }
+
   function select(id) {
     for (const p of Object.values(plots)) p.select.visible = p.id === id;
     dirty = true;
@@ -949,6 +962,11 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       if (!p.ring) continue;
       p.ring.rotation.y = t * 0.6;
       p.beacon.visible = (t * 0.8 + p.phase) % 1 < 0.3;
+      if (p.drone.visible) {
+        const a = t * 0.7 + p.phase;
+        p.drone.position.set(Math.cos(a) * (p.quayR + 1), p.top + 1.4 + Math.sin(t * 2) * 0.15, Math.sin(a) * (p.quayR + 1));
+        p.droneLamp.visible = (t * 2.2) % 1 < 0.5;
+      }
       const k = (t - p.pulseAt) / 2;
       p.pulse.material.opacity = k >= 0 && k < 1 ? (1 - k) * 0.9 : 0;
       p.pulse.scale.setScalar(p.quayR * (1 + Math.max(0, k) * 3.4));
@@ -1019,5 +1037,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     onFrame(size);
   });
 
-  return { setState, select, project, setView };
+  return { setState, select, project, setView, setPatrol };
 }

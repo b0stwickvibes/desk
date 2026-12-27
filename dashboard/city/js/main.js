@@ -1,4 +1,4 @@
-import { loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID } from './data.js';
+import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +19,7 @@ const tone = (n) => (n > 0 ? 'win' : n < 0 ? 'loss' : 'flat');
 
 let data, states, index, scene;
 let view = 'home';
-const PANELS = ['home', 'ops', 'gate']; // panel pages that are not a building
+const PANELS = ['home', 'ops', 'gate', 'crew']; // panel pages that are not a building
 let cam = 'skyline';
 let tour = null;
 const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge']];
@@ -52,6 +52,7 @@ async function start() {
     scene.setState(states[index]);
     scene.select(view);
     if (cam !== 'skyline') scene.setView(cam, true);
+    scene.setPatrol(states[index].bots.filter((b) => b.state === 'missed').map((b) => b.id));
     document.body.dataset.scene = 'ready';
   } catch (err) {
     console.error(err);
@@ -73,16 +74,20 @@ async function start() {
       try {
         const res = await fetch('data/live.json', { cache: 'no-store' });
         const next = res.ok ? await res.json() : null;
-        if (next?.generated_et && next.generated_et !== data.generated_et) location.reload();
+        if (next?.generated_et && next.generated_et !== data.generated_et) {
+          check(next, 'data/live.json'); // a newer file that cannot be read never replaces a good screen
+          location.reload();
+        }
       } catch {
         // the next check will try again; the file-age line on the operations board shows if it keeps failing
       }
+      if (!timer) updatePanel(states[index]); // "next run" and file age are worked out from the clock
     }, 5 * 60 * 1000);
   }
   $('wire').onclick = () => $('wire').classList.toggle('paused');
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') open('home');
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
     const onButton = !!e.target.closest?.('button');
     if (e.key === 'ArrowLeft') go(index - 1, true);
     else if (e.key === 'ArrowRight') go(index + 1, true);
@@ -195,6 +200,7 @@ function open(id, touring = false) {
 function render() {
   const s = states[index];
   scene?.setState(s);
+  scene?.setPatrol(s.bots.filter((b) => b.state === 'missed').map((b) => b.id));
   $('when-day').textContent = dayName(s.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   $('when-note').textContent = s.shut
     ? 'The market was shut'
@@ -291,7 +297,7 @@ function updatePanel(s) {
   const panel = $('panel');
   const hadFocus = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
-  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : view === 'gate' ? judgingBoard(s) : overview(s)));
+  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : view === 'gate' ? judgingBoard(s) : view === 'crew' ? crewBoard() : overview(s)));
   if (hadFocus) panel.querySelector(`[data-focus="${hadFocus}"]`)?.focus();
 }
 
@@ -300,6 +306,7 @@ const backButton = () => el('button', { type: 'button', class: 'back', 'data-foc
 function overview(s) {
   return [
     el('h2', {}, s.latest ? 'Where things stand' : `As of ${dayName(s.date)}`),
+    alertBox(),
     el('p', { class: 'small' }, 'Tap a tower for its last receipt, or the Counting House for the pay book.'),
     el('ul', { class: 'roster' },
       ...s.bots.map((b) =>
@@ -310,6 +317,7 @@ function overview(s) {
     el('button', { type: 'button', class: 'primary', 'data-focus': 'book', onclick: () => open('house') }, 'Open the pay book'),
     el('button', { type: 'button', 'data-focus': 'ops', onclick: () => open('ops') }, 'Open the operations board'),
     el('button', { type: 'button', 'data-focus': 'gate', onclick: () => open('gate') }, 'Open the judging board'),
+    el('button', { type: 'button', 'data-focus': 'crew', onclick: () => open('crew') }, 'Open the crew board'),
     ...whatsNext(),
     el('p', { class: 'small keys' }, 'Keys: left and right arrows change the day, space plays, 1 to 4 move the camera, T tours.'),
   ];
@@ -342,6 +350,104 @@ function whatsNext() {
   ];
 }
 
+// ---- the crew: the automatic jobs behind the city, and what needs a person ----
+
+/** Every weekday up to day `s`, oldest first; a weekday the file has no entry for is null. */
+function lastWeekdays(s) {
+  const known = new Map(states.slice(0, s.index + 1).map((d) => [d.date, d]));
+  const recent = [];
+  for (const d = new Date(`${s.date}T12:00:00Z`); recent.length < 10 && d.toISOString().slice(0, 10) >= states[0].date; d.setUTCDate(d.getUTCDate() - 1)) {
+    const day = known.get(d.toISOString().slice(0, 10));
+    if (d.getUTCDay() % 6 && !day?.shut) recent.unshift(day ?? null);
+  }
+  return recent;
+}
+
+const runOf = (recent, botId) => recent.map((d) => {
+  const x = d?.bots.find((y) => y.id === botId);
+  return !x || x.note == null ? 'norecord' : x.state;
+});
+
+const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+const fileTime = () => new Date(`${String(data.generated_et).slice(0, 16).replace(' ', 'T')}:00`);
+const fileAgeHours = () => Math.round((nyNow() - fileTime()) / 36e5);
+
+/** Weekday runs that should have rewritten the file since it was written (the run is at 3:45 pm; half an hour of grace). */
+function missedRefreshes() {
+  const now = nyNow();
+  const written = fileTime();
+  let n = 0;
+  for (const d = new Date(written.getFullYear(), written.getMonth(), written.getDate(), 16, 15); d <= now && n < 99; d.setDate(d.getDate() + 1)) {
+    // a day counts only if the file was written before that day's run could have written it (runs are accepted from 3:40 pm)
+    if (d.getDay() % 6 && written < new Date(d.getFullYear(), d.getMonth(), d.getDate(), 15, 40)) n += 1;
+  }
+  return n;
+}
+
+/** What a person should look at, from the newest file. Each line is something the log itself shows. */
+function alerts() {
+  const now = states.at(-1);
+  const recent = lastWeekdays(now);
+  const out = [];
+  for (const b of now.bots) {
+    const failed = runOf(recent, b.id).filter((x) => x === 'missed').length;
+    if (b.state === 'missed') out.push({ bot: b.id, text: `${b.name}: the newest run failed.` });
+    else if (b.state === 'norecord' && !now.shut) out.push({ bot: b.id, text: `${b.name}: no line in the log on the newest day.` });
+    if (failed >= 3) out.push({ bot: b.id, text: `${b.name}: failed on ${failed} of the last ${count(recent.length, 'weekday')}.` });
+  }
+  const late = missedRefreshes();
+  if (late) out.push({ bot: null, text: `The data file was not rewritten after ${count(late, 'weekday run')}. The daily run may have stopped; nothing newer than ${String(data.generated_et).slice(0, 16)} is shown.` });
+  return out;
+}
+
+function alertBox() {
+  const list = alerts();
+  if (!list.length) return el('p', { class: 'small' }, 'Dispatcher: nothing needs a look on the newest day.');
+  return el('div', { class: 'stale alerts' },
+    el('strong', {}, `Dispatcher: ${count(list.length, 'thing')} to look at, as of the newest day`),
+    el('ul', {}, ...list.map((a) => el('li', {}, a.bot ? el('button', { type: 'button', class: 'link', onclick: () => open(a.bot) }, a.text) : a.text))));
+}
+
+function crewBoard() {
+  const now = states.at(-1);
+  const g = data.gate;
+  const of = (id) => now.bots.find((b) => b.id === id);
+  const lastLine = (ids) => data.thoughts.filter((t) => ids.includes(t.bot)).map((t) => t.time_et).sort().at(-1);
+  const desk = ['ibs-qqq', 'ibs-spy', 'month-tlt'].map(of).filter(Boolean);
+  const list = alerts();
+  // a job with anything on the dispatcher's list needs a look, even on a day the market was shut
+  // and when the file itself was not rewritten, no job can be shown as working: what it did since then is unknown
+  const late = missedRefreshes();
+  const worst = (bots) => (late || bots.some((b) => b.state === 'missed' || list.some((a) => a.bot === b.id)) ? 'bad' : bots.every((b) => b.state === 'shut' || b.state === 'norecord') ? 'idle' : 'ok');
+  const unknown = late ? ` Not confirmed since then: the file missed ${count(late, 'weekday run')}.` : '';
+  const sizer = of('vol-spy');
+  const crew = [
+    ['Daily runner', 'Runs the two dip buyers and the month-end rule each weekday at 3:45 pm.', worst(desk),
+      `${desk.map((b) => `${b.name}: ${stateWords(b)}`).join('. ')}. Last line written ${lastLine(desk.map((b) => b.id)) ?? 'never'}.${unknown}`],
+    ...(sizer ? [['Sizer', 'Sets how much of the book sits in SPY from how rough the market has been.', worst([sizer]),
+      `${stateWords(sizer)}. ${list.filter((a) => a.bot === 'vol-spy').map((a) => a.text.replace('Vol Target SPY: f', 'F')).join(' ')} Last line written ${lastLine(['vol-spy']) ?? 'never'}.${unknown}`]] : []),
+    ['Record keeper', 'Turns the daily logs into the file this city reads, after each daily run.', late ? 'bad' : 'ok',
+      `File written ${String(data.generated_et).slice(0, 16)} New York time.${unknown}`],
+    ['Judge', 'Counts finished dip-buyer trades toward the number needed before judging.', 'idle', `${g.trades} of ${g.needed} trades. Nothing to judge yet.`],
+    ['Risk officer', 'Stops new buys after a 2% loss in a day once paper orders are switched on.', 'idle',
+      'Standing by. This city reads the dry-run log, which sends no orders, so there is nothing to guard yet.'],
+    ['Dispatcher', 'Reads the log for failed runs and gaps, and sends a drone to circle any tower whose run failed on the day shown.', list.length ? 'bad' : 'ok',
+      list.length ? `${count(list.length, 'thing')} to look at, listed on the overview.` : 'Nothing needs a look.'],
+  ];
+  const word = { ok: 'Working', bad: 'Needs a look', idle: 'Standing by' };
+  if (g.trades >= g.needed) crew[crew.findIndex((c) => c[0] === 'Judge')][3] = `${g.trades} of ${g.needed} trades. Open the judging board.`;
+  return [
+    backButton(),
+    el('h2', {}, 'Crew board'),
+    el('p', { class: 'small' }, `The automatic jobs behind the city, as of the newest file (${dayName(now.date)}). These are fixed programs on a timer, not chat assistants; none of them places an order.`),
+    el('ul', { class: 'crew' }, ...crew.map(([name, job, status, line]) =>
+      el('li', { 'data-status': status },
+        el('div', {}, el('strong', {}, name), el('em', {}, word[status])),
+        el('p', { class: 'small' }, job),
+        el('p', {}, line)))),
+  ];
+}
+
 // ---- judging board: the six lines the dip buyers must pass before real money is discussed ----
 
 function judgingBoard(s) {
@@ -351,26 +457,33 @@ function judgingBoard(s) {
   const won = mine.filter((t) => t.result_pct > 0);
   const gain = won.reduce((x, t) => x + t.result_pct, 0);
   const lost = -mine.filter((t) => t.result_pct < 0).reduce((x, t) => x + t.result_pct, 0);
-  let peak = 0, total = 0, drop = 0;
+  // the same sum as the bot's own check (desk/ibs.py max_drawdown_pct): returns compounded, worst fall from a high
+  let total = 0, eq = 1, peak = 1, worst = 0;
   for (const t of mine) {
     total += t.result_pct;
-    peak = Math.max(peak, total);
-    drop = Math.max(drop, peak - total);
+    eq *= 1 + t.result_pct / 100;
+    peak = Math.max(peak, eq);
+    worst = Math.min(worst, eq / peak - 1);
   }
+  const drop = Math.round(-10000 * worst) / 100;
+  const avg = n ? Math.floor((100 * total) / n + 1e-9) / 100 : 0;
+  // cut, never rounded up, so a figure just under the line cannot read as on it
+  const winShare = n ? Math.floor((1000 * won.length) / n) / 10 : 0;
+  const perLost = lost ? Math.floor((100 * gain) / lost + 1e-9) / 100 : 0;
   const none = 'no trades yet';
   const rows = [
     ['Finished trades', `${need} or more`, String(n), n >= need],
-    ['Share that won', '56% or more', n ? `${Math.round((100 * won.length) / n)}%` : none, n ? won.length / n >= 0.56 : null],
-    ['Money won for each $1 lost', '$1.30 or more', !n ? none : lost ? `$${(gain / lost).toFixed(2)}` : 'no losses yet', !n ? null : lost ? gain / lost >= 1.3 : true],
-    ['Average trade', '+0.15% or more', n ? pct(total / n) : none, n ? total / n >= 0.15 : null],
-    ['Worst losing stretch', 'under 15%', n ? `${drop.toFixed(2)}%` : none, n ? drop < 15 : null],
+    ['Share that won', '56% or more', n ? `${winShare.toFixed(1)}%` : none, n ? winShare >= 56 : null],
+    ['Money won for each $1 lost', '$1.30 or more', !n ? none : lost ? `$${perLost.toFixed(2)}` : gain ? 'no losses yet' : 'no wins or losses yet', !n ? null : lost ? perLost >= 1.3 : gain ? true : null],
+    ['Average trade', '+0.15% or more', n ? pct(avg) : none, n ? avg >= 0.15 : null],
+    ['Worst fall from a high', '15% or less', n ? `${drop.toFixed(2)}%` : none, n ? drop <= 15 : null],
     ['Fill price against the close', 'within 0.05%', 'not measured', null],
   ];
   const word = (ok) => (ok === null ? 'no reading' : ok ? 'passing' : 'not passing');
   return [
     backButton(),
     el('h2', {}, 'Judging board'),
-    el('p', { class: 'small' }, `The dip buyers on QQQ and SPY, up to ${dayName(s.date)}. All six lines must pass, and not before ${need} trades.`),
+    el('p', { class: 'small' }, `The dip buyers on QQQ and SPY, up to ${dayName(s.date)}. Every line must pass, and not before ${need} trades. The bot's own check also wants no missed runs; those are on the operations board.`),
     el('table', { class: 'gate' },
       el('thead', {}, el('tr', {}, ...['Line', 'Needs', 'Now', 'Status'].map((h) => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, ...rows.map(([name, needs, now, ok]) =>
@@ -378,37 +491,29 @@ function judgingBoard(s) {
     el('p', { class: n >= need ? 'small' : 'stale' }, n >= need
       ? 'Enough trades to judge.'
       : `Too early to judge: ${n} of ${need} trades. A line that reads as passing now can still fail later.`),
-    el('p', { class: 'small' }, 'Results are in percent a trade, with no costs taken off. The worst losing stretch adds those percents up, so it is a guide, not an account balance. Fill price is not measured because the dry run sends no orders.'),
+    el('p', { class: 'small' }, 'Results are in percent a trade, with no costs taken off. The worst fall counts finished trades only, so a dip while shares are still held is not in it. Fill price is not measured because the dry run sends no orders.'),
   ];
 }
 
 // ---- operations board: did each bot run, and what did it read ----
 
 function opsBoard(s) {
-  // Every weekday up to this one, so a day the log has no line for shows as a gap instead of vanishing.
-  const known = new Map(states.slice(0, s.index + 1).map((d) => [d.date, d]));
-  const recent = [];
-  for (const d = new Date(`${s.date}T12:00:00Z`); recent.length < 10 && d.toISOString().slice(0, 10) >= states[0].date; d.setUTCDate(d.getUTCDate() - 1)) {
-    const day = known.get(d.toISOString().slice(0, 10));
-    if (d.getUTCDay() % 6 && !day?.shut) recent.unshift(day ?? null);
-  }
-  const hours = Math.round((Date.now() - Date.parse(`${String(data.generated_et).slice(0, 16).replace(' ', 'T')}:00-05:00`)) / 36e5);
+  const recent = lastWeekdays(s);
+  const hours = fileAgeHours();
+  const late = missedRefreshes();
   const age = !Number.isFinite(hours) || hours < 0 ? '' : hours < 48 ? `, about ${count(hours, 'hour')} ago` : `, about ${count(Math.round(hours / 24), 'day')} ago`;
   const mark = { missed: ['bad', 'failed'], norecord: ['gap', 'no record'] };
   return [
     backButton(),
     el('h2', {}, 'Operations board'),
-    el('p', { class: hours > 96 ? 'stale' : 'small' }, `File written ${String(data.generated_et).slice(0, 16)} New York time${age}.${hours > 96 ? ' The daily refresh may have stopped.' : ''}`),
+    el('p', { class: late ? 'stale' : 'small' }, `File written ${String(data.generated_et).slice(0, 16)} New York time${age}.${late ? ` It was not rewritten after ${count(late, 'weekday run')}; the daily run may have stopped.` : ''}`),
     el('h3', {}, 'Did each bot run'),
     el('p', { class: 'small' }, `The last ${count(recent.length, 'weekday')} up to ${dayName(s.date)}, oldest first. A day with no line in the log counts as no record.`),
     el('table', { class: 'health' },
       el('thead', {}, el('tr', {}, ...['Bot', 'Day by day', 'Failed', 'No record'].map((h) => el('th', { scope: 'col' }, h)))),
       el('tbody', {},
         ...s.bots.map((b) => {
-          const run = recent.map((d) => {
-            const x = d?.bots.find((y) => y.id === b.id);
-            return !x || x.note == null ? 'norecord' : x.state;
-          });
+          const run = runOf(recent, b.id);
           const n = (k) => run.filter((x) => x === k).length;
           return el('tr', {},
             el('th', { scope: 'row' }, b.name),

@@ -138,8 +138,12 @@ def test_static_calendar() -> None:
     assert sc.close_time(date(2026, 12, 25)) is None            # holiday
     assert sc.close_time(date(2026, 11, 27)).hour == 13         # half day
     assert sc.close_time(date(2026, 12, 8)).hour == 16
+    assert sc.close_time(date(2027, 3, 1)).hour == 16
+    assert sc.close_time(date(2027, 1, 1)) is None and sc.close_time(date(2027, 6, 18)) is None    # New Year, Juneteenth observed
+    assert sc.close_time(date(2027, 7, 5)) is None and sc.close_time(date(2027, 12, 24)) is None   # July 4 and Christmas observed
+    assert sc.close_time(date(2027, 12, 31)).hour == 16 and sc.close_time(date(2027, 11, 26)).hour == 13
     with pytest.raises(sc.CalendarUnknown):
-        sc.close_time(date(2027, 3, 1))
+        sc.close_time(date(2028, 1, 3))
 
 
 def test_missed_run_check_weekend_and_unknown_year() -> None:
@@ -151,3 +155,13 @@ def test_missed_run_check_weekend_and_unknown_year() -> None:
     assert r.returncode == 2
     r = subprocess.run([py, sc, "--day", "2026-12-08"], capture_output=True, text=True, env=env, timeout=30)
     assert r.returncode == 2 and "UNKNOWN" in r.stdout  # no database settings: unknown, never 'ok'
+
+
+def test_plan_script_knows_2027_holidays_without_being_told() -> None:
+    """scripts/plan.py adds the calendar's own holidays; the 10-day time stop must not count Martin Luther King day 2027."""
+    from desk import ibs
+    from desk import static_calendar as sc
+    both = sc.HOLIDAYS_2026 | sc.HOLIDAYS_2027
+    assert ibs.trading_days_held(date(2027, 1, 11), date(2027, 1, 25), both) == 9
+    src = (Path(__file__).resolve().parents[1] / "scripts/plan.py").read_text()
+    assert "static_calendar.HOLIDAYS_2026 | static_calendar.HOLIDAYS_2027" in src

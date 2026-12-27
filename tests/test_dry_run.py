@@ -46,7 +46,7 @@ def test_fresh_prices_at_1545_pass() -> None:
     (NOW.replace(hour=10), {"asof": "2026-12-08T10:44:40-05:00"}, "only runs 15:40"),     # morning
     (NOW.replace(minute=50), {"asof": "2026-12-08T15:49:40-05:00"}, "only runs"),         # at the cutoff
     (datetime(2026, 12, 24, 15, 45, tzinfo=ET), {"day": "2026-12-24", "asof": "2026-12-24T15:44:40-05:00"}, "only runs 12:40"),  # half day
-    (datetime(2027, 1, 4, 15, 45, tzinfo=ET), {"day": "2027-01-04", "asof": "2027-01-04T15:44:40-05:00"}, "close_et"),           # no calendar
+    (datetime(2028, 1, 4, 15, 45, tzinfo=ET), {"day": "2028-01-04", "asof": "2028-01-04T15:44:40-05:00"}, "close_et"),           # no calendar
 ])
 def test_stale_or_mistimed_is_refused(now, patch, word) -> None:
     plan = _load("scripts/plan.py", "desk_plan_f2")

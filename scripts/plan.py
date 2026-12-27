@@ -132,7 +132,7 @@ def plan(data: dict) -> list[ibs.Decision]:
     try:
         if static_calendar.close_time(day) is None:
             raise PlanError(f"{day} is not a trading session")
-        holidays |= static_calendar.HOLIDAYS_2026
+        holidays |= static_calendar.HOLIDAYS_2026 | static_calendar.HOLIDAYS_2027  # both years the calendar holds
     except static_calendar.CalendarUnknown:
         if day.weekday() >= 5:
             raise PlanError(f"{day} is a weekend") from None
