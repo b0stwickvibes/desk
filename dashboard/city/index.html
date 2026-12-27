@@ -17,8 +17,8 @@
     </div>
     <p id="sample" class="sample" hidden>SAMPLE DATA, NOT REAL RESULTS</p>
     <div class="progress" id="progress" hidden>
-      <p><strong id="progress-count"></strong> <span>before judging</span></p>
-      <div class="meter" id="meter" role="progressbar" aria-label="Dip-buyer trades so far, out of the number needed before judging"><span></span></div>
+      <p><strong id="progress-count"></strong> <span id="progress-word"></span></p>
+      <div class="meter" id="meter" role="progressbar" aria-label="Completed dip-buyer trades as of the day shown, out of the number needed before judging"><span></span></div>
       <p class="small" id="progress-note"></p>
     </div>
   </header>
@@ -32,12 +32,17 @@
           <p id="when-day"></p>
           <p class="small" id="when-note"></p>
         </div>
+        <div class="guide" id="guide" role="status" aria-live="polite" hidden></div>
+        <div class="veil" id="veil" aria-hidden="true"></div>
       </div>
       <div class="wire" id="wire" aria-hidden="true" title="Click to pause"><div class="track" id="wire-track"></div></div>
       <p id="problem" class="problem" role="alert" hidden></p>
     </section>
 
-    <aside class="panel" id="panel" aria-label="Details"></aside>
+    <aside class="panel" id="panel" aria-label="Details">
+      <header class="panel-head" id="panel-head"></header>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
 
     <nav class="strip" aria-label="Replay, one tile per market day">
       <div class="controls">
@@ -46,7 +51,9 @@
         <button type="button" id="next" aria-label="Forward one day">&#8594;</button>
         <button type="button" id="latest">Newest</button>
       </div>
+      <label class="scope" for="scope"><span>Days for</span><select id="scope"></select></label>
       <ol id="days"></ol>
+      <p class="day-detail small" id="day-detail"></p>
     </nav>
   </main>
 
