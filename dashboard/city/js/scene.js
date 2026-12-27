@@ -451,7 +451,7 @@ const WATER = {
   }`,
 };
 
-export function createScene(host, { reducedMotion, onPick, onFrame }) {
+export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -475,9 +475,9 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(220, 32, 24),
     new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false,
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec3 p;
+      fragmentShader: `varying vec3 p; uniform float t;
       float hash(vec2 q){ return fract(sin(dot(q, vec2(127.1,311.7))) * 43758.5453); }
       float noise(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.-2.*f);
         return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
@@ -495,6 +495,10 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
         c = mix(c, mix(vec3(1.0,.34,.30), vec3(.55,.09,.52), smoothstep(.04,.14,h)), smoothstep(.54,.78,cloud) * band * .85);
         float glow = distance(n * vec3(1.,2.6,1.), normalize(vec3(.22,.0,-1.)));
         c += vec3(1.0,.36,.08) * exp(-glow*5.) * .8;
+        vec2 sp = vec2(az * 46., h * 70.);
+        float s = hash(floor(sp));
+        float star = step(.962, s) * smoothstep(.24, .5, h) * (1. - smoothstep(.0, .3, length(fract(sp) - .5)));
+        c += vec3(.9, .86, 1.) * star * (.5 + .5 * sin(t * 1.7 + s * 90.));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -522,6 +526,14 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
     scene.add(boat);
     return { m: boat, x, phase: rnd() * 6 };
   });
+
+  const chopper = new THREE.Group();
+  mesh(new THREE.BoxGeometry(0.9, 0.3, 0.32), std(0x2a2350), 0, 0, 0, chopper);
+  mesh(new THREE.BoxGeometry(0.7, 0.08, 0.08), std(0x2a2350), -0.7, 0.05, 0, chopper);
+  const rotor = mesh(new THREE.BoxGeometry(1.7, 0.03, 0.1), std(0x9088b8), 0, 0.2, 0, chopper);
+  const chopperLamp = mesh(new THREE.SphereGeometry(0.12, 8, 6), neon(C.cinnabar, 2.6), 0, -0.22, 0, chopper);
+  chopper.position.set(30, 17, -6);
+  scene.add(chopper);
 
   // ---- the plots ----
   const plots = {};
@@ -602,10 +614,17 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
       g.add(confetti);
       for (const o of [light, ring, flag, boat, confetti]) o.visible = false;
     }
+    let beacon = null, pulse = null;
+    if (ring) {
+      beacon = mesh(new THREE.SphereGeometry(0.13, 8, 6), neon(C.cinnabar, 2.6), 0, top + 0.25, 0, g);
+      pulse = mesh(new THREE.RingGeometry(0.93, 1, 72),
+        new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), 0, 0.5, 0, g);
+      pulse.rotation.x = -Math.PI / 2;
+    }
     scene.add(g);
     // the banded tower keeps its windows low so the five bands read first
     const windowScale = five.length ? 0.55 : 1;
-    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null };
+    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null, beacon, pulse, pulseAt: -9, phase: rnd() * 6 };
   }
 
   makePlot('ibs-qqq', steppedTower, 2.4, C.cyan);
@@ -645,10 +664,10 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
   controls.enableDamping = !reducedMotion;
-  const TILT = [0.55, 1.5];
+  const TILT = [0.5, 1.62];
   [controls.minPolarAngle, controls.maxPolarAngle] = TILT;
-  controls.minAzimuthAngle = -1.1;
-  controls.maxAzimuthAngle = 1.1;
+  controls.minAzimuthAngle = -1.2;
+  controls.maxAzimuthAngle = 1.2;
   // OrbitControls blocks all touch scrolling; give up-and-down swipes back to the page
   renderer.domElement.style.touchAction = 'pan-y';
   let userMoved = false;
@@ -657,7 +676,52 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
   // how far the picture is slid up or down, so the water fills the foot and the sky the head
   let slide = 0;
 
-  const applySlide = () => camera.setViewOffset(size.w, size.h, 0, (slide * size.h) / 2, size.w, size.h);
+  // the slide belongs to the skyline view only; other viewpoints look straight at their subject
+  let slideK = 1;
+  let fitDist = 60;
+  let viewName = 'skyline';
+  let baseAz = 0;
+  let fly = null;
+  const applySlide = () => camera.setViewOffset(size.w, size.h, 0, (slide * slideK * size.h) / 2, size.w, size.h);
+
+  /** Where the camera stands for a named view, or for one building. Angles in radians, from straight ahead and from straight up. */
+  function viewpoint(name) {
+    const p = plots[name];
+    if (p) {
+      const { x, z } = p.g.position;
+      return { target: new THREE.Vector3(x, p.top * 0.45, z), az: x * 0.022, polar: 1.3, dist: Math.max(17, p.top * 2.3 + 8), slide: 0 };
+    }
+    return {
+      skyline: { target: new THREE.Vector3(0, 4, 0), az: 0, polar: Math.PI / 2 - PITCH[layoutName], dist: fitDist, slide: 1 },
+      helicopter: { target: new THREE.Vector3(0, 3, layoutName === 'tall' ? 2 : 0), az: 0.42, polar: 0.74, dist: fitDist * 1.5, slide: 0 },
+      waterline: { target: new THREE.Vector3(0, 5.5, 0), az: -0.32, polar: 1.62, dist: fitDist * 0.8, slide: 0 },
+      bridge: { target: new THREE.Vector3(0, 4, 0), az: 1.02, polar: 1.34, dist: fitDist * 0.9, slide: 0 },
+    }[name];
+  }
+  const standAt = (v) => v.target.clone().add(
+    new THREE.Vector3(Math.sin(v.polar) * Math.sin(v.az), Math.cos(v.polar), Math.sin(v.polar) * Math.cos(v.az)).multiplyScalar(v.dist));
+
+  function setView(name, instant = false) {
+    const v = viewpoint(name);
+    if (!v) return;
+    viewName = name;
+    baseAz = v.az;
+    userMoved = false;
+    controls.minDistance = 8;
+    controls.maxDistance = fitDist * 1.7;
+    [controls.minPolarAngle, controls.maxPolarAngle] = TILT; // a touch narrows these to the current tilt
+    if (instant || reducedMotion) {
+      fly = null;
+      camera.position.copy(standAt(v));
+      controls.target.copy(v.target);
+      slideK = v.slide;
+      applySlide();
+      controls.update();
+    } else {
+      fly = { t0: clock.getElapsedTime(), p0: camera.position.clone(), q0: controls.target.clone(), s0: slideK, p1: standAt(v), q1: v.target, s1: v.slide };
+    }
+    dirty = true;
+  }
 
   function fit() {
     const tall = layoutName === 'tall';
@@ -695,6 +759,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
       if (wide < 0.95 && maxY - minY <= hi - lo) break;
     }
     slide = lo - minY + Math.max(0, hi - lo - (maxY - minY)) * 0.3;
+    fitDist = dist;
     applySlide();
     controls.target.copy(target);
     controls.minDistance = dist * 0.6;
@@ -728,14 +793,20 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
       skyBeams[0].light.position.x = next === 'tall' ? 2.5 : -6;
       buildBridges();
     }
-    if (!userMoved) fit();
-    else applySlide();
+    if (!userMoved) {
+      fit();
+      if (viewName !== 'skyline') setView(viewName, true);
+    } else applySlide();
     dirty = true;
   }
   new ResizeObserver(resize).observe(host);
   resize();
 
-  controls.addEventListener('start', () => (userMoved = true));
+  controls.addEventListener('start', () => {
+    userMoved = true;
+    fly = null;
+    onUserMove?.();
+  });
   controls.addEventListener('change', () => (dirty = true));
 
   // A finger may turn the city sideways, never tilt it: an up-and-down swipe is for scrolling the page.
@@ -776,6 +847,12 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
       if (!p) continue;
       const key = b.state === 'sold' ? (b.soldPct > 0 ? 'win' : 'loss') : b.state;
       const look = LOOK[key] ?? LOOK.norecord;
+      // a ring spreads over the water the moment a tower buys or sells
+      const traded = key === 'win' || key === 'loss' || (key === 'holding' && b.position?.days === 0);
+      if (p.state && p.state !== key && traded && p.pulse) {
+        p.pulseAt = clock.getElapsedTime();
+        p.pulse.material.color.set(look.beam);
+      }
       p.state = key;
       const trimLevel = key === 'missed' || key === 'shut' || key === 'norecord' ? 0.3 : key === 'resting' ? 0.75 : 1;
       p.trims.forEach((full, m) => m.color.copy(full).multiplyScalar(trimLevel));
@@ -838,11 +915,17 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
     const below = id === 'house' || id === 'lot' || (tall && (id === 'month-tlt' || id === 'vol-spy'));
     if (below) anchor.set(p.g.position.x, 0.1, p.g.position.z + p.quayR * 0.8);
     anchor.project(camera);
-    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below };
+    const hidden = anchor.z > 1 || Math.abs(anchor.x) > 1.02 || Math.abs(anchor.y) > 1.02;
+    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below, hidden };
   }
 
   function animate(t) {
     water.material.uniforms.t.value = t;
+    sky.material.uniforms.t.value = t;
+    chopper.position.set(Math.cos(t * 0.09) * 30, 17 + Math.sin(t * 0.4) * 0.8, -6 + Math.sin(t * 0.09) * 15);
+    chopper.rotation.y = -t * 0.09 + Math.PI / 2;
+    rotor.rotation.y = t * 22;
+    chopperLamp.visible = (t * 1.5) % 1 < 0.22;
     bigWheel.spin.rotation.z = t * 0.06;
     skyBeams.forEach(({ light, lean }, i) => (light.rotation.z = lean + Math.sin(t * 0.11 + i * 2) * 0.07));
     for (const f of floaters) {
@@ -852,6 +935,12 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
     for (const p of Object.values(plots)) {
       if (!p.ring) continue;
       p.ring.rotation.y = t * 0.6;
+      p.beacon.visible = (t * 0.8 + p.phase) % 1 < 0.3;
+      const k = (t - p.pulseAt) / 2;
+      p.pulse.material.opacity = k >= 0 && k < 1 ? (1 - k) * 0.9 : 0;
+      p.pulse.scale.setScalar(p.quayR * (1 + Math.max(0, k) * 3.4));
+      // a tower whose run failed has a fault in its lights
+      if (p.state === 'missed') p.glow.emissiveIntensity = p.base + (Math.sin(t * 8 + p.phase * 9) > 0.93 ? 0.45 * p.windowScale : 0);
       if (p.state === 'watching') p.glow.emissiveIntensity = p.base + Math.sin(t * 2.4) * 0.2 * p.windowScale;
       if (p.boat.visible) sail(p, (t * 0.09) % 1);
       if (p.confetti.visible) {
@@ -877,12 +966,31 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
   }
 
   const clock = new THREE.Clock();
+  let lastT = 0;
+  let slowFrames = 0;
   renderer.setAnimationLoop(() => {
     const t = clock.getElapsedTime();
+    // a machine that cannot keep up gets a lighter picture, once
+    slowFrames = t - lastT > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    lastT = t;
+    if (slowFrames > 90 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(1);
+      composer.setPixelRatio(1);
+      composer.setSize(size.w, size.h);
+      slowFrames = -1e9;
+    }
     if (!reducedMotion) {
       // a slow sway until the viewer takes the camera
-      if (!userMoved) {
-        const want = Math.sin(t * 0.12) * 0.07;
+      if (fly) {
+        const k = Math.min(1, (t - fly.t0) / 1.7);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        camera.position.lerpVectors(fly.p0, fly.p1, e);
+        controls.target.lerpVectors(fly.q0, fly.q1, e);
+        slideK = fly.s0 + (fly.s1 - fly.s0) * e;
+        applySlide();
+        if (k === 1) fly = null;
+      } else if (!userMoved) {
+        const want = baseAz + Math.sin(t * 0.12) * 0.07;
         const offset = camera.position.clone().sub(controls.target);
         offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, want - Math.atan2(offset.x, offset.z));
         camera.position.copy(controls.target).add(offset);
@@ -898,5 +1006,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame }) {
     onFrame(size);
   });
 
-  return { setState, select, project };
+  return { setState, select, project, setView };
 }

@@ -19,6 +19,9 @@ const tone = (n) => (n > 0 ? 'win' : n < 0 ? 'loss' : 'flat');
 
 let data, states, index, scene;
 let view = 'home';
+let cam = 'skyline';
+let tour = null;
+const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge']];
 let timer = null;
 const labels = {};
 
@@ -38,18 +41,21 @@ async function start() {
   header();
   buildStrip();
   buildLabels();
+  buildViews();
   render();
 
   // The words and tables above work even if 3D cannot start.
   try {
     const { createScene } = await import('./scene.js');
-    scene = createScene($('scene'), { reducedMotion, onPick: open, onFrame: placeLabels });
+    scene = createScene($('scene'), { reducedMotion, onPick: open, onFrame: placeLabels, onUserMove: stopTour });
     scene.setState(states[index]);
     scene.select(view);
+    if (cam !== 'skyline') scene.setView(cam, true);
     document.body.dataset.scene = 'ready';
   } catch (err) {
     console.error(err);
     $('labels').hidden = true;
+    $('views').hidden = true;
     $('problem').hidden = false;
     $('problem').textContent = 'The 3D city could not start in this browser. The figures below still work.';
   }
@@ -58,6 +64,7 @@ async function start() {
   $('next').onclick = () => go(index + 1, true);
   $('latest').onclick = () => go(states.length - 1, true);
   $('play').onclick = () => (timer ? stop() : play());
+  $('wire').onclick = () => $('wire').classList.toggle('paused');
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') open('home');
   });
@@ -98,11 +105,62 @@ function stop() {
   $('play').textContent = 'Play';
 }
 
-function open(id) {
+// ---- camera ----
+
+function buildViews() {
+  $('views').replaceChildren(
+    ...VIEWS.map(([id, name]) => el('button', { type: 'button', 'data-cam': id, onclick: () => { stopTour(); setCam(id); } }, name)),
+    el('button', { type: 'button', id: 'tour', 'aria-pressed': 'false', onclick: () => (tour ? stopTour() : startTour()) }, 'Tour'),
+  );
+  setCam(cam);
+}
+
+function setCam(id) {
+  cam = id;
+  for (const b of $('views').querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', b.dataset.cam === id);
+  scene?.setView(id);
+}
+
+/** A slow flight around the city: each viewpoint, then each tower in turn. */
+function startTour() {
+  const stops = ['helicopter', ...data.bots.map((b) => b.id), 'house', 'waterline', 'bridge', 'skyline'];
+  let i = 0;
+  const step = () => {
+    const id = stops[i++ % stops.length];
+    if (VIEWS.some(([v]) => v === id)) {
+      if (view !== 'home') open('home', true);
+      setCam(id);
+    } else open(id, true);
+  };
+  $('tour').setAttribute('aria-pressed', 'true');
+  $('tour').textContent = 'Stop tour';
+  step();
+  tour = setInterval(step, reducedMotion ? 9000 : 6500);
+}
+
+function stopTour() {
+  if (!tour) return;
+  clearInterval(tour);
+  tour = null;
+  $('tour').setAttribute('aria-pressed', 'false');
+  $('tour').textContent = 'Tour';
+}
+
+function open(id, touring = false) {
   if (id === LOT_ID) return;
+  if (!touring) stopTour();
+  const leaving = view !== 'home' && view !== 'ops';
   view = id;
   render();
   scene?.select(view);
+  if (id === 'home' || id === 'ops') {
+    if (leaving && !touring) setCam('skyline');
+  } else {
+    cam = id;
+    for (const b of $('views').querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', 'false');
+    scene?.setView(id);
+  }
+  if (touring) return;
   if (view !== 'home' && matchMedia('(max-width: 1023px)').matches) {
     $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
@@ -119,6 +177,7 @@ function render() {
       : 'Replaying an earlier day';
   updateLabels(s);
   updatePanel(s);
+  updateWire(s);
   updateStrip();
   $('prev').disabled = index === 0;
   $('next').disabled = index === states.length - 1;
@@ -162,14 +221,17 @@ function updateLabels(s) {
 function placeLabels({ w, h }) {
   const items = Object.entries(labels).map(([id, node]) => {
     const p = scene.project(id);
+    node.style.visibility = p.hidden ? 'hidden' : '';
+    if (p.hidden) return null;
     const width = node.offsetWidth;
     const height = node.offsetHeight;
     const x = Math.max(4, Math.min(w - width - 4, p.x - width / 2));
     const y = p.below ? p.y : p.y - height - 8;
     return { node, x, y: Math.max(4, Math.min(h - height - 4, y)), width, height };
-  });
+  }).filter(Boolean);
   const when = $('scene').querySelector('.when');
-  const placed = [{ x: when.offsetLeft, y: when.offsetTop, width: when.offsetWidth, height: when.offsetHeight }];
+  const bar = $('views');
+  const placed = [when, bar].map((n) => ({ x: n.offsetLeft, y: n.offsetTop, width: n.offsetWidth, height: n.offsetHeight }));
   // Top to bottom, except that the empty plot's label always yields to the rest.
   const last = (it) => Number(it.node.dataset.id === LOT_ID);
   items.sort((a, b) => last(a) - last(b) || a.y - b.y);
@@ -203,7 +265,7 @@ function updatePanel(s) {
   const panel = $('panel');
   const hadFocus = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
-  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : overview(s)));
+  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : overview(s)));
   if (hadFocus) panel.querySelector(`[data-focus="${hadFocus}"]`)?.focus();
 }
 
@@ -220,7 +282,73 @@ function overview(s) {
             el('strong', {}, b.name),
             el('span', {}, stateWords(b)))))),
     el('button', { type: 'button', class: 'primary', 'data-focus': 'book', onclick: () => open('house') }, 'Open the pay book'),
+    el('button', { type: 'button', 'data-focus': 'ops', onclick: () => open('ops') }, 'Open the operations board'),
   ];
+}
+
+// ---- operations board: did each bot run, and what did it read ----
+
+function opsBoard(s) {
+  // Every weekday up to this one, so a day the log has no line for shows as a gap instead of vanishing.
+  const known = new Map(states.slice(0, s.index + 1).map((d) => [d.date, d]));
+  const recent = [];
+  for (const d = new Date(`${s.date}T12:00:00Z`); recent.length < 10 && d.toISOString().slice(0, 10) >= states[0].date; d.setUTCDate(d.getUTCDate() - 1)) {
+    const day = known.get(d.toISOString().slice(0, 10));
+    if (d.getUTCDay() % 6 && !day?.shut) recent.unshift(day ?? null);
+  }
+  const hours = Math.round((Date.now() - Date.parse(`${String(data.generated_et).slice(0, 16).replace(' ', 'T')}:00-05:00`)) / 36e5);
+  const age = !Number.isFinite(hours) || hours < 0 ? '' : hours < 48 ? `, about ${count(hours, 'hour')} ago` : `, about ${count(Math.round(hours / 24), 'day')} ago`;
+  const mark = { missed: ['bad', 'failed'], norecord: ['gap', 'no record'] };
+  return [
+    backButton(),
+    el('h2', {}, 'Operations board'),
+    el('p', { class: hours > 96 ? 'stale' : 'small' }, `File written ${String(data.generated_et).slice(0, 16)} New York time${age}.${hours > 96 ? ' The daily refresh may have stopped.' : ''}`),
+    el('h3', {}, 'Did each bot run'),
+    el('p', { class: 'small' }, `The last ${count(recent.length, 'weekday')} up to ${dayName(s.date)}, oldest first. A day with no line in the log counts as no record.`),
+    el('table', { class: 'health' },
+      el('thead', {}, el('tr', {}, ...['Bot', 'Day by day', 'Failed', 'No record'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('tbody', {},
+        ...s.bots.map((b) => {
+          const run = recent.map((d) => {
+            const x = d?.bots.find((y) => y.id === b.id);
+            return !x || x.note == null ? 'norecord' : x.state;
+          });
+          const n = (k) => run.filter((x) => x === k).length;
+          return el('tr', {},
+            el('th', { scope: 'row' }, b.name),
+            el('td', {}, el('span', { class: 'dots', 'aria-hidden': 'true' }, ...run.map((x) => el('i', { class: mark[x]?.[0] ?? 'ok', title: mark[x]?.[1] ?? 'ran' })))),
+            el('td', { class: n('missed') ? 'loss' : '' }, String(n('missed'))),
+            el('td', {}, String(n('norecord'))));
+        }))),
+    el('h3', {}, 'What each bot read'),
+    el('ul', { class: 'signals' }, ...s.bots.map((b) => el('li', {}, el('strong', {}, b.name), signal(b)))),
+    el('p', { class: 'small' }, 'Readings come from the same daily log the bots write. Nothing here is a forecast.'),
+  ];
+}
+
+function signal(b) {
+  const ibs = /IBS (\d\.\d+)/.exec(b.note ?? '');
+  if (b.state === 'missed') return el('span', { class: 'loss' }, plain(b.note));
+  if (ibs) {
+    const v = Number(ibs[1]);
+    return el('span', {},
+      el('span', { class: 'gauge', role: 'img', 'aria-label': `Closing position ${v.toFixed(2)} on a scale of 0 to 1` }, gaugeNeedle(v)),
+      `Closed ${Math.round(v * 100)}% of the way up the day's range. Buys under 20%, sells over 80%.`);
+  }
+  if (b.target !== null && b.target !== undefined) return el('span', {}, `Target ${b.target}% of the book in ${b.symbol}.`);
+  return el('span', {}, b.note ? plain(b.note) : 'No reading this day.');
+}
+
+// ---- the wire: one line per bot, running under the city ----
+
+function updateWire(s) {
+  // each half holds the line three times over, so a wide screen never shows a gap
+  const line = () => [0, 1, 2].flatMap(() => s.bots).flatMap((b) => [
+    el('span', { class: `item ${b.state === 'missed' ? 'bad' : ''}` }, el('strong', {}, b.name), ` ${b.note ? plain(b.note) : stateWords(b)}`),
+  ]);
+  const copy = el('div', { class: 'run', 'aria-hidden': 'true' }, ...line());
+  // the same words are on the labels and in the panel, so the moving copy is kept from screen readers
+  $('wire-track').replaceChildren(el('div', { class: 'run' }, ...line()), copy);
 }
 
 function payBook(s) {
@@ -322,4 +450,10 @@ function updateStrip() {
   for (const b of list.querySelectorAll('button')) b.setAttribute('aria-current', Number(b.dataset.i) === index ? 'date' : 'false');
   const tile = list.children[index];
   list.scrollLeft = tile.offsetLeft - list.clientWidth / 2 + tile.offsetWidth / 2;
+}
+
+function gaugeNeedle(v) {
+  const i = document.createElement('i');
+  i.style.left = `${Math.max(0, Math.min(1, v)) * 100}%`;
+  return i;
 }

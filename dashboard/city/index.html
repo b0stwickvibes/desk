@@ -2,18 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YQZYDuDGJg/0alKzFNUfLeQCiX5ScRrzIAEBSIoEXEw='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paper City</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
   <header class="top">
@@ -33,11 +27,13 @@
     <section class="stage" aria-label="City view">
       <div id="scene" class="scene">
         <div id="labels" class="labels"></div>
+        <div class="views" id="views" role="group" aria-label="Camera"></div>
         <div class="when">
           <p id="when-day"></p>
           <p class="small" id="when-note"></p>
         </div>
       </div>
+      <div class="wire" id="wire" aria-hidden="true" title="Click to pause"><div class="track" id="wire-track"></div></div>
       <p id="problem" class="problem" role="alert" hidden></p>
     </section>
 
