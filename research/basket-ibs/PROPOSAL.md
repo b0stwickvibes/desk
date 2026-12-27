@@ -1,7 +1,7 @@
 # Basket dip-buyer: one test, written before it is run
 
-**Status: APPROVED by Devin on 2026-12-27 for the first look only (2022 to 2024). The held-back years stay shut.**
-Not yet run. One of the 30 stocks comes from a second price source (see "Walgreens comes from a second source").
+**Status: FIRST LOOK RUN on 2026-12-27. FAILED. The idea is closed; the held-back years (2025 to 2026) were never
+opened and stay shut.** Result at the end of this page.
 Paper research only: market-data requests, no orders of any kind. Raw prices stay out of Git and Drive.
 
 ## The question
@@ -119,3 +119,28 @@ Added before the run, after 29 of the files were downloaded but before any price
 - The 3-missing-days limit above applies to each stock on its own. The script already worked that way.
 - The second source may round adjusted prices differently from the first. If so, a day that sits almost exactly
   on the 20% or 80% line could fall the other side for that one stock. This is disclosed, not corrected.
+
+## Result of the first look (2022-01-03 to 2024-12-31), run once on 2026-12-27
+
+| Line | Needed | Got | |
+|---|---|---|---|
+| Trades | 50 or more | 773 | pass |
+| Winners | 56% or more | 59.2% | pass |
+| Profit factor | 1.3 or more | 0.97 | FAIL |
+| Average trade | +0.15% or more | -0.03% | FAIL |
+| Deepest drop | under 15% | 30.3% | FAIL |
+
+The book ended 9.0% lower over the three years. Three of five lines failed, so the test fails and, by the rule fixed
+above, nothing is tuned to rescue it.
+
+- More trades won than lost, but the losers were bigger than the winners. The worst single trade lost 33% (Intel,
+  August 2024); the next lost 18% (Salesforce, May 2024). With no stop, one bad earnings day wipes out many small wins.
+- By year the average trade was -0.25% in 2022, +0.04% in 2023 and +0.08% in 2024. Even the better years were below
+  the +0.15% line.
+- Walgreens did not cause the failure: its 41 trades averaged +0.81%. The other 29 stocks' 732 trades averaged -0.08%.
+- An independent re-count with separately written code gave the same 773 trades, 59.2% winners, 0.97 profit factor and
+  -0.03% average; its deepest drop was 30.31% both ways.
+- Files: `result_first_look.json` (every trade, no prices). Prices are not kept in Git.
+
+**Decision by the fixed rule: closed.** Single stocks stay out of the desk. The held-back years are not opened, because
+a pass needed both periods and the first already failed.
