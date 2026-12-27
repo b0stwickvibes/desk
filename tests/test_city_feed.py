@@ -151,3 +151,60 @@ def test_an_undelivered_alert_is_a_failure_with_its_own_words_not_a_size_change(
     said = {(x["bot"], x["time_et"][:10]): x["text"] for x in d["thoughts"]}
     assert said[("vol-spy", "2027-01-05")] == "ERROR: a size change is due but the alert could not be delivered"
     assert {b["id"]: b["state"] for b in d["bots"]}["vol-spy"] == "missed" and "secret detail" not in json.dumps(d)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_the_brief_the_masts_and_the_dispatcher_say_only_what_the_log_shows() -> None:
+    d = feed.build(DESK, VOL, NOW)
+    out = Path(feed.CITY / "data" / "_test_round3.json")
+    script = ("import { check, stateAt, lastWeekdays, runOf, gapsBefore, dipTrades, brief } from './js/data.js'; import { readFileSync } from 'node:fs';"
+              f"const d = JSON.parse(readFileSync('{out}', 'utf8')); check(d, 'x');"
+              "const states = d.days.map((_, i) => stateAt(d, i)); const last = states.length - 1; const recent = lastWeekdays(states, last);"
+              "const refused = (x) => { try { check(x, 'x'); return false; } catch { return true; } };"
+              "console.log(JSON.stringify({ briefs: Object.fromEntries(states.map((s) => [s.date, brief(s)])), days: recent.map((r) => r.date),"
+              " runs: Object.fromEntries(d.bots.map((b) => [b.id, runOf(recent, b.id)])), gaps: Object.fromEntries(d.bots.map((b) => [b.id, gapsBefore(d, recent, b.id, d.days[last].date)])),"
+              " dip: dipTrades(d, d.days[last].date).length, empty: [refused({ ...d, days: [] }), refused({ ...d, bots: [] }), refused({ ...d, trades: undefined })] }));")
+    try:
+        out.write_text(json.dumps(d))
+        got = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=feed.CITY, capture_output=True, text=True, check=True).stdout)
+    finally:
+        out.unlink(missing_ok=True)
+    assert got["briefs"]["2027-01-01"] == "The market was shut. Nothing was bought or sold."
+    assert got["briefs"]["2027-01-04"] == "All 4 bots ran without a fault. IBS QQQ bought."
+    assert got["briefs"]["2027-01-05"] == "0 of 4 bots ran without a fault. IBS QQQ, IBS SPY, Month-End TLT and Vol Target SPY had a failed or missed run."
+    assert got["briefs"]["2027-01-06"] == "3 of 4 bots ran without a fault. No line in the log for Vol Target SPY. IBS QQQ sold for a win of +1.50%."
+    assert got["days"] == ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"]      # the shut day is left out
+    assert got["runs"]["vol-spy"] == ["holding", "missed", "norecord", "norecord", "missed"]
+    assert got["runs"]["ibs-qqq"][1] == "missed" and "norecord" not in got["runs"]["ibs-qqq"]
+    # the sizer wrote nothing on Jan 6 and 7: two earlier gaps; the dip buyers have none
+    assert got["gaps"] == {"ibs-qqq": 0, "ibs-spy": 0, "month-tlt": 0, "vol-spy": 2}
+    assert got["dip"] == d["gate"]["trades"] == 1
+    assert got["empty"] == [True, True, True]                                                          # a refresh can never swap in an empty file
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_a_held_bot_with_no_line_is_a_gap_and_a_shut_newest_day_does_not_hide_it() -> None:
+    rows = _desk(("2027-01-05", "QQQ", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
+                 ("2027-01-06", "QQQ", "hold", "", 601.0, 0.5, "", "holding (IBS 0.50)"),                 # nothing from the desk on Jan 7
+                 ("2027-01-08", "", "CLOSED", "", "", "", "", "market shut today"))
+    vol = _vol(("2027-01-05 15:48", "HOLD", 0.2, 690.0, 0.54, "x"), ("2027-01-06 15:48", "HOLD", 0.2, 690.0, 0.54, "x"),
+               ("2027-01-07 15:48", "SELL", 0.2, 690.0, 0.70, "x"), ("2027-01-08 15:48", "NO_SESSION", "", 690.0, 0.70, "x"),
+               ("2027-01-06 15:49", "ALERT_FAILED", 0.2, 690.0, 0.54, "x"))
+    d = feed.build(rows, vol, NOW)
+    out = Path(feed.CITY / "data" / "_test_round3b.json")
+    script = ("import { check, stateAt, lastWeekdays, gapsBefore, brief } from './js/data.js'; import { readFileSync } from 'node:fs';"
+              f"const d = JSON.parse(readFileSync('{out}', 'utf8')); check(d, 'x');"
+              "const states = d.days.map((_, i) => stateAt(d, i)); const last = states.length - 1; const recent = lastWeekdays(states, last);"
+              "console.log(JSON.stringify({ shut: states[last].shut, held: states[2].bots[0].position?.qty ?? null, days: recent.map((r) => r.date),"
+              " briefs: states.map(brief), gaps: Object.fromEntries(d.bots.map((b) => [b.id, gapsBefore(d, recent, b.id, d.days[last].date)])) }));")
+    try:
+        out.write_text(json.dumps(d))
+        got = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=feed.CITY, capture_output=True, text=True, check=True).stdout)
+    finally:
+        out.unlink(missing_ok=True)
+    assert got["shut"] is True and got["days"] == ["2027-01-05", "2027-01-06", "2027-01-07"] and got["held"] == 16
+    # Jan 6: the sizer's sum ran but its alert did not get out: counted as failed, as everywhere else on the page, with the reason
+    assert got["briefs"][1] == "2 of 4 bots ran without a fault. Vol Target SPY's run counts as failed: a size change is due but the alert could not be delivered. No line in the log for IBS SPY."
+    # Jan 7: IBS QQQ still holds its shares but wrote nothing, so it is a gap; the size change is said, and no quiet-day sentence
+    assert got["briefs"][2] == "1 of 4 bots ran without a fault. No line in the log for IBS QQQ, IBS SPY and Month-End TLT. Vol Target SPY changed its size to 70%."
+    assert got["gaps"]["ibs-qqq"] == 1 and got["gaps"]["vol-spy"] == 0

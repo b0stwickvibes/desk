@@ -61,6 +61,11 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas
 .label[data-state="loss"] .state { color: var(--cinnabar); }
 .label[data-state="missed"] { background: #56101c; border-color: var(--cinnabar); }
 
+.label.mini { padding: 2px 7px 3px; border-top-width: 1px; }
+.label.mini strong { font-size: 12px; }
+.label.mini .state { font-size: 11px; color: var(--muted); }
+.label.mini[data-state="missed"] .state { color: #ffd2c6; }
+
 .win, .label .sum.win, .label .big.win { color: var(--jade); }
 .loss, .label .sum.loss, .label .big.loss { color: var(--cinnabar); }
 
@@ -136,6 +141,9 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
 }
 
 .panel h3 { font-size: 15px; margin-top: 8px; }
+.brief { padding: 8px 10px; border-left: 3px solid var(--orange); background: #1f1640; font-size: 13.5px; }
+.brief strong { font-family: var(--serif); }
+.crew .link { align-self: flex-start; color: var(--cyan); }
 .stale { padding: 8px 10px; background: #56101c; border-left: 3px solid var(--cinnabar); font-size: 13px; }
 .health td:nth-child(2) { text-align: left; }
 .dots { display: inline-flex; gap: 3px; vertical-align: middle; }
@@ -204,6 +212,7 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
   .label .state { font-size: 10.5px; }
   .label .sum { font-size: 10.5px; }
   .label .big { font-size: 17px; }
+  .label.mini strong, .label.mini .state { font-size: 10.5px; }
   .label[data-id="lot"] .state { white-space: normal; max-width: 92px; }
   .when p:first-child { font-size: 13px; }
   .when .small { font-size: 11px; }

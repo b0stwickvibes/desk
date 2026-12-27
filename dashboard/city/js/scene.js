@@ -19,6 +19,13 @@ const LAYOUTS = {
   wide: { 'ibs-qqq': [-12.5, -2], 'ibs-spy': [-5.2, -7], 'month-tlt': [4.2, -7], 'vol-spy': [12, -2], house: [-2.2, 6], lot: [5.8, 7.5] },
   tall: { 'ibs-qqq': [-3.3, -17], 'ibs-spy': [3.3, -17], 'month-tlt': [-5.3, 0], 'vol-spy': [5.3, 0], house: [-2.6, 21], lot: [4.6, 22] },
 };
+// Two crew members stand in the city: the record keeper's lighthouse and the judge's lamp jetty.
+// [x, z, turn, half-width as the camera sees it]
+const SPOTS = {
+  wide: { keeper: [17.4, 2.5, 0, 1.2], judge: [-11.5, 8.2, 0, 5.2] },
+  tall: { keeper: [0, -12.5, 0, 1.2], judge: [-0.6, -7.5, 0, 5.2] },
+};
+const JUDGE_LAMPS = 50;
 // Camera tilt down, in radians: shallow, so the sky and the skyline stay in the picture.
 const PITCH = { wide: 0.105, tall: 0.215 };
 
@@ -255,6 +262,67 @@ function beam() {
     fragmentShader: 'uniform vec3 color; uniform float strength; varying vec2 v; void main(){ gl_FragColor=vec4(color, strength*pow(max(1.-v.y,0.),1.6)); }',
   });
   return new THREE.Mesh(new THREE.CylinderGeometry(1.3, 0.3, 14, 24, 1, true), mat);
+}
+
+// The record keeper's lighthouse: a lamp that sweeps while the data file is being rewritten on time.
+function lighthouse(g) {
+  quay(g, 1.05, C.orange);
+  const wall = std(0xe9e2ff, { emissive: new THREE.Color(0x4a3a80), emissiveIntensity: 0.55 });
+  mesh(new THREE.CylinderGeometry(0.32, 0.62, 3.7, 12), wall, 0, 2.2, 0, g);
+  for (const [y, r] of [[1.25, 0.56], [2.45, 0.44]]) mesh(new THREE.CylinderGeometry(r - 0.04, r + 0.04, 0.5, 12), neon(C.magenta, 0.9), 0, y, 0, g);
+  mesh(new THREE.CylinderGeometry(0.58, 0.5, 0.12, 12), dark, 0, 4.1, 0, g);
+  const lampMat = neon(C.warm, 2.6);
+  const lamp = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.5, 10), lampMat, 0, 4.4, 0, g);
+  mesh(new THREE.ConeGeometry(0.44, 0.5, 10), dark, 0, 4.9, 0, g);
+  const sweep = new THREE.Group();
+  sweep.position.y = 4.4;
+  const beams = [0, Math.PI].map((turn) => {
+    const arm = new THREE.Group();
+    const b = beam();
+    b.geometry = new THREE.CylinderGeometry(1.2, 0.08, 9, 16, 1, true).translate(0, 4.5, 0);
+    b.rotation.z = -Math.PI / 2;
+    b.material.uniforms.color.value.set(C.warm);
+    b.material.uniforms.strength.value = 0.3;
+    b.raycast = () => {}; // light is not something to tap: a beam crossing a tower must not steal its tap
+    arm.rotation.y = turn;
+    arm.add(b);
+    sweep.add(arm);
+    return b;
+  });
+  g.add(sweep);
+  mesh(new THREE.BoxGeometry(1.3, 5.2, 1.3), new THREE.MeshBasicMaterial({ visible: false }), 0, 2.7, 0, g);
+  return { top: 5.3, lamp, lampMat, sweep, beams };
+}
+
+// The judge's jetty: fifty lamps, one lit for each finished dip-buyer trade, and a pair of scales at the far end.
+function jetty(g) {
+  const L = 8;
+  mesh(new THREE.BoxGeometry(L, 0.14, 0.85), concrete, -0.8, 0.3, 0, g);
+  for (let x = -4.4; x <= 2.9; x += 1.8) mesh(new THREE.BoxGeometry(0.16, 0.4, 0.6), dark, x, 0.1, 0, g);
+  const lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.115, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }), JUDGE_LAMPS);
+  const at = new THREE.Matrix4();
+  for (let i = 0; i < JUDGE_LAMPS; i++) {
+    lamps.setMatrixAt(i, at.makeTranslation(-4.55 + Math.floor(i / 2) * 0.31, 0.5, i % 2 ? 0.36 : -0.36));
+    lamps.setColorAt(i, new THREE.Color(0x6a58b0));
+  }
+  g.add(lamps);
+  const end = new THREE.Group();
+  end.position.x = 4;
+  quay(end, 0.95, C.cyan);
+  const trim = neon(C.cyan, 1.2);
+  mesh(new THREE.CylinderGeometry(0.05, 0.09, 2, 6), steel, 0, 1.4, 0, end);
+  mesh(new THREE.BoxGeometry(1.7, 0.07, 0.07), trim, 0, 2.3, 0, end);
+  mesh(new THREE.OctahedronGeometry(0.16), trim, 0, 2.55, 0, end);
+  for (const x of [-0.8, 0.8]) {
+    mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 4), steel, x, 1.95, 0, end);
+    mesh(new THREE.CylinderGeometry(0.3, 0.16, 0.09, 12), trim, x, 1.58, 0, end);
+  }
+  g.add(end);
+  // unseen tap targets kept low over the deck and close round the scales, so they take no tap meant for a tower behind
+  const unseen = new THREE.MeshBasicMaterial({ visible: false });
+  mesh(new THREE.BoxGeometry(8.2, 0.9, 1.2), unseen, -0.8, 0.5, 0, g);
+  mesh(new THREE.BoxGeometry(1.9, 2.8, 1.2), unseen, 4, 1.4, 0, g);
+  return { top: 2.8, lamps, trim };
 }
 
 // The sale boat: its hull and cabin take the colour of the result.
@@ -623,12 +691,32 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       for (const o of [light, ring, flag, boat, confetti]) o.visible = false;
     }
     let beacon = null, pulse = null, drone = null, droneLamp = null;
+    // a signal mast: ten blocks, oldest at the foot, one for each of the bot's last ten weekdays
+    const mast = [];
+    if (ring) {
+      const mx = -quayR * 0.74, mz = quayR * 0.58;
+      mesh(new THREE.BoxGeometry(0.07, 3.9, 0.07), steel, mx, 2.3, mz, g).userData.id = id;
+      for (let i = 0; i < 10; i++) {
+        const b = mesh(new THREE.BoxGeometry(0.62, 0.26, 0.22), new THREE.MeshBasicMaterial({ color: 0x40356e }), mx, 0.75 + i * 0.36, mz, g);
+        b.userData.id = id;
+        b.visible = false;
+        mast.push(b);
+      }
+    }
     if (ring) {
       drone = new THREE.Group();
       mesh(new THREE.BoxGeometry(0.55, 0.12, 0.55), std(0x1c1838), 0, 0, 0, drone);
       mesh(new THREE.BoxGeometry(0.9, 0.03, 0.08), std(0x9088b8), 0, 0.09, 0, drone);
       droneLamp = mesh(new THREE.SphereGeometry(0.12, 8, 6), neon(C.cinnabar, 2.8), 0, -0.15, 0, drone);
-      drone.position.set(quayR + 1, top + 1.4, 0);
+      // a red cone of light under it, sweeping the tower it was sent to look at
+      const scan = beam();
+      scan.geometry = new THREE.CylinderGeometry(0.75, 0.04, 2.2, 12, 1, true).translate(0, 1.1, 0);
+      scan.rotation.x = Math.PI;
+      scan.material.uniforms.color.value.set(C.cinnabar);
+      scan.material.uniforms.strength.value = 0.55;
+      drone.add(scan);
+      drone.scale.setScalar(1.7);
+      drone.position.set(quayR + 0.7, top * 0.74, 0);
       drone.visible = false;
       g.add(drone);
       beacon = mesh(new THREE.SphereGeometry(0.13, 8, 6), neon(C.cinnabar, 2.6), 0, top + 0.25, 0, g);
@@ -639,7 +727,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     scene.add(g);
     // the banded tower keeps its windows low so the five bands read first
     const windowScale = five.length ? 0.55 : 1;
-    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null, beacon, pulse, drone, droneLamp, pulseAt: -9, phase: rnd() * 6 };
+    plots[id] = { id, g, trims, glow, five, windowScale, column, columnHeight, cap, top, select, streak, halo, light, ring, flag, boat, confetti, quayR, state: null, beacon, pulse, drone, droneLamp, pulseAt: -9, phase: rnd() * 6, mast, mastKey: '', mastAt: null, mastTo: [] };
   }
 
   makePlot('ibs-qqq', steppedTower, 2.4, C.cyan);
@@ -648,6 +736,18 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   makePlot('vol-spy', atriumTower, 2.4, C.blue);
   makePlot('house', arena, 3.9, C.orange);
   makePlot('lot', emptyLot, 2.3, C.orange);
+
+  // ---- the crew in the city ----
+  const spots = {};
+  for (const [id, build] of [['keeper', lighthouse], ['judge', jetty]]) {
+    const g = new THREE.Group();
+    const parts = build(g);
+    g.traverse((o) => (o.userData.id = id));
+    pickables.push(g);
+    scene.add(g);
+    spots[id] = { id, g, rx: 1, ...parts };
+  }
+  let keeperBad = false;
 
   function buildBridges() {
     bridges.traverse((o) => o.geometry?.dispose());
@@ -701,10 +801,10 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
 
   /** Where the camera stands for a named view, or for one building. Angles in radians, from straight ahead and from straight up. */
   function viewpoint(name) {
-    const p = plots[name];
+    const p = plots[name] ?? spots[name];
     if (p) {
       const { x, z } = p.g.position;
-      return { target: new THREE.Vector3(x, p.top * 0.45, z), az: x * 0.022, polar: 1.3, dist: Math.max(17, p.top * 2.3 + 8), slide: 0 };
+      return { target: new THREE.Vector3(x, p.top * 0.45, z), az: x * 0.022, polar: spots[name] ? 1.2 : 1.3, dist: Math.max(17, p.top * 2.3 + 8), slide: 0 };
     }
     return {
       skyline: { target: new THREE.Vector3(0, 4, 0), az: 0, polar: Math.PI / 2 - PITCH[layoutName], dist: fitDist, slide: 1 },
@@ -752,6 +852,10 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       const { x, z } = p.g.position;
       const r = p.quayR * 0.9;
       points.push([x - r, 0, z], [x + r, 0, z], [x, 0, z + r * 0.7], [x, p.top, z]);
+    }
+    for (const p of Object.values(spots)) {
+      const { x, z } = p.g.position;
+      points.push([x - p.rx, 0, z], [x + p.rx, 0, z], [x, p.top, z]);
     }
     camera.clearViewOffset();
     const v = new THREE.Vector3();
@@ -803,6 +907,11 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       layoutName = next;
       userMoved = false;
       for (const [id, [x, z]] of Object.entries(LAYOUTS[next])) plots[id].g.position.set(x, 0, z);
+      for (const [id, [x, z, turn, rx]] of Object.entries(SPOTS[next])) {
+        spots[id].g.position.set(x, 0, z);
+        spots[id].g.rotation.y = turn;
+        spots[id].rx = rx;
+      }
       bigWheel.place(next === 'tall' ? -6.5 : -15);
       // the cyan searchlight rises between towers on either screen, never looking like one bot's beam
       skyBeams[0].light.position.x = next === 'tall' ? 2.5 : -6;
@@ -922,6 +1031,44 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     dirty = true;
   }
 
+  /** Each bot's last weekdays, oldest first: 'missed' is red; 'norecord' and a bot that logged the market as shut stay dark; the rest are green. */
+  function setHistory(runs) {
+    const now = clock.getElapsedTime();
+    for (const [id, run] of Object.entries(runs)) {
+      const p = plots[id];
+      if (!p?.mast.length) continue;
+      const key = run.join();
+      if (key === p.mastKey) continue;
+      p.mastKey = key;
+      const dim = (x) => x === 'norecord' || x === 'shut';
+      p.mastTo = run.slice(-10).map((x) => new THREE.Color(x === 'missed' ? C.cinnabar : dim(x) ? 0x40356e : C.jade).multiplyScalar(x === 'missed' ? 1.7 : dim(x) ? 1 : 1.25));
+      p.mast.forEach((b, i) => {
+        b.visible = i < p.mastTo.length;
+        if (b.visible) b.material.color.copy(p.mastTo[i]).multiplyScalar(reducedMotion ? 1 : 0.15);
+      });
+      p.mastAt = reducedMotion ? null : now;
+    }
+    dirty = true;
+  }
+
+  /** The record keeper's lamp and the judge's lamps. */
+  function setCrew({ keeper, trades, needed }) {
+    keeperBad = keeper !== 'ok';
+    const k = spots.keeper;
+    k.lampMat.color.set(keeperBad ? C.cinnabar : C.warm).multiplyScalar(2.6);
+    k.lamp.visible = true;
+    for (const b of k.beams) b.visible = !keeperBad;
+    const j = spots.judge;
+    // fifty lamps stand for the number needed, whatever that number is
+    const lit = Math.min(JUDGE_LAMPS, Math.floor((JUDGE_LAMPS * trades) / needed));
+    const on = new THREE.Color(C.warm).multiplyScalar(2.3);
+    const off = new THREE.Color(0x6a58b0);
+    for (let i = 0; i < JUDGE_LAMPS; i++) j.lamps.setColorAt(i, i < lit ? on : off);
+    j.lamps.instanceColor.needsUpdate = true;
+    j.trim.color.set(trades >= needed ? C.jade : C.cyan).multiplyScalar(1.2);
+    dirty = true;
+  }
+
   function select(id) {
     for (const p of Object.values(plots)) p.select.visible = p.id === id;
     dirty = true;
@@ -929,15 +1076,18 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
 
   const anchor = new THREE.Vector3();
   function project(id) {
-    const p = plots[id];
+    const p = plots[id] ?? spots[id];
     anchor.set(p.g.position.x, p.top + 0.3, p.g.position.z);
     // The arena and the empty lot are labelled in front, and on a phone so are the two near towers.
     const tall = layoutName === 'tall';
     const below = id === 'house' || id === 'lot' || (tall && (id === 'month-tlt' || id === 'vol-spy'));
     if (below) anchor.set(p.g.position.x, 0.1, p.g.position.z + p.quayR * 0.8);
+    // the judge's label hangs by the scales at the jetty's end, not over the middle of the deck
+    if (id === 'judge') p.g.localToWorld(anchor.set(4, tall ? 0.1 : p.top + 0.3, 0));
+    if (id === 'judge' && tall) anchor.z += 1.3;
     anchor.project(camera);
     const hidden = anchor.z > 1 || Math.abs(anchor.x) > 1.02 || Math.abs(anchor.y) > 1.02;
-    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below, hidden };
+    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below: below || (id === 'judge' && tall), hidden };
   }
 
   function animate(t) {
@@ -958,13 +1108,22 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       f.m.position.x = f.x + Math.sin(t * 0.15 + f.phase) * 0.9;
       f.m.position.y = Math.sin(t * 1.3 + f.phase) * 0.03;
     }
+    spots.keeper.sweep.rotation.y = t * 0.55;
+    spots.keeper.lamp.visible = !keeperBad || (t * 1.2) % 1 < 0.55;
     for (const p of Object.values(plots)) {
       if (!p.ring) continue;
+      if (p.mastAt !== null) {
+        // the blocks light one after another, foot to head
+        const k = (t - p.mastAt) / 0.07;
+        p.mastTo.forEach((c, i) => p.mast[i].material.color.copy(c).multiplyScalar(Math.max(0.15, Math.min(1, k - i))));
+        if (k > p.mastTo.length) p.mastAt = null;
+      }
       p.ring.rotation.y = t * 0.6;
       p.beacon.visible = (t * 0.8 + p.phase) % 1 < 0.3;
       if (p.drone.visible) {
         const a = t * 0.7 + p.phase;
-        p.drone.position.set(Math.cos(a) * (p.quayR + 1), p.top + 1.4 + Math.sin(t * 2) * 0.15, Math.sin(a) * (p.quayR + 1));
+        p.drone.position.set(Math.cos(a) * (p.quayR + 0.7), p.top * 0.74 + Math.sin(t * 2) * 0.15, Math.sin(a) * (p.quayR + 0.7));
+        p.drone.rotation.y = -a;
         p.droneLamp.visible = (t * 2.2) % 1 < 0.5;
       }
       const k = (t - p.pulseAt) / 2;
@@ -1021,7 +1180,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
         applySlide();
         if (k === 1) fly = null;
       } else if (!userMoved) {
-        const want = baseAz + Math.sin(t * 0.12) * 0.07;
+        // wider round one building or crew member than across the whole skyline
+        const want = baseAz + Math.sin(t * 0.12) * (plots[viewName] || spots[viewName] ? 0.2 : 0.07);
         const offset = camera.position.clone().sub(controls.target);
         offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, want - Math.atan2(offset.x, offset.z));
         camera.position.copy(controls.target).add(offset);
@@ -1037,5 +1197,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     onFrame(size);
   });
 
-  return { setState, select, project, setView, setPatrol };
+  return { setState, select, project, setView, setPatrol, setHistory, setCrew };
 }

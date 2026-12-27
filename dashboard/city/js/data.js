@@ -39,6 +39,9 @@ export function check(data, name = 'data') {
   };
   const num = (v) => typeof v === 'number' && Number.isFinite(v);
   const str = (v) => typeof v === 'string' && v.length > 0;
+  // the same floor loadData asks for, so a refresh can never swap a good screen for an empty one
+  for (const key of ['bots', 'trades', 'thoughts', 'days']) if (!Array.isArray(data?.[key])) bad(`the "${key}" list is missing`);
+  if (!data.bots.length || !data.days.length || !data.gate) bad('it has no bots, days or progress');
   if (!str(data.generated_et) || !DAY.test(data.generated_et.slice(0, 10))) bad('the time it was written is missing');
   if (!num(data.book_usd)) bad('the book size is not a number');
   if (!num(data.gate.trades) || !num(data.gate.needed) || data.gate.needed <= 0) bad('the trade count is missing');
@@ -201,6 +204,68 @@ export function stateAt(data, index) {
   };
 }
 
+// ---- run history: one derivation for the operations board, the dispatcher and the masts in the scene ----
+
+/** Up to `n` weekdays ending at day `index`, oldest first, less the days the file marks as shut.
+ *  `day` is null for a weekday the file has no entry for: a gap, never guessed at. */
+export function lastWeekdays(states, index, n = 10) {
+  const known = new Map(states.slice(0, index + 1).map((d) => [d.date, d]));
+  const recent = [];
+  for (const d = new Date(`${states[index].date}T12:00:00Z`); recent.length < n && d.toISOString().slice(0, 10) >= states[0].date; d.setUTCDate(d.getUTCDate() - 1)) {
+    const date = d.toISOString().slice(0, 10);
+    const day = known.get(date) ?? null;
+    if (d.getUTCDay() % 6 && !day?.shut) recent.unshift({ date, day });
+  }
+  return recent;
+}
+
+/** What one bot did on each of those days: its state, or 'norecord' when the log has no line. */
+export const runOf = (recent, botId) => recent.map(({ day }) => {
+  const x = day?.bots.find((y) => y.id === botId);
+  return !x || x.note == null ? 'norecord' : x.state;
+});
+
+/** Weekdays before `newest` with no line for this bot, counted only after its first line ever: before that it had not started.
+ *  By date, not by position: when the newest day is shut it is not in `recent`, and the last open weekday must still count. */
+export function gapsBefore(data, recent, botId, newest) {
+  const first = data.thoughts.filter((t) => t.bot === botId).map((t) => String(t.time_et).slice(0, 10)).sort()[0];
+  if (!first) return 0;
+  const run = runOf(recent, botId);
+  return recent.filter((r, i) => r.date < newest && r.date > first && run[i] === 'norecord').length;
+}
+
+/** Finished dip-buyer trades up to a day, oldest first: what the judge counts. */
+export const dipTrades = (data, date) =>
+  data.trades.filter((t) => t.bot.startsWith('ibs-') && t.exit_day <= date).sort((a, b) => a.exit_day.localeCompare(b.exit_day));
+
+const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/** One day in a sentence or two, built only from that day's log lines. It claims nothing the log does not say:
+ *  a bot with no line is a gap even if it still holds shares, and the quiet-day sentence needs every bot's word. */
+export function brief(s) {
+  if (s.shut) return 'The market was shut. Nothing was bought or sold.';
+  const names = (list) => listOf(list.map((b) => b.name));
+  const kind = (b) => (b.note == null ? 'norecord' : b.state); // the same test the masts and the operations board use
+  const pick = (k) => s.bots.filter((b) => kind(b) === k);
+  const [missed, gone, shut, sold] = ['missed', 'norecord', 'shut', 'sold'].map(pick);
+  // the sum ran but the message to the owner did not get out: the page counts that run as failed, and says why
+  const undelivered = missed.filter((b) => /alert could not be delivered/i.test(b.note));
+  const failed = missed.filter((b) => !undelivered.includes(b));
+  const bought = s.bots.filter((b) => kind(b) === 'holding' && !b.sizer && b.position?.days === 0);
+  const resized = s.bots.filter((b) => b.sizer && kind(b) === 'holding' && /size changed/i.test(b.note));
+  const clean = s.bots.length - missed.length - gone.length - shut.length;
+  const out = [clean === s.bots.length ? `All ${s.bots.length} bots ran without a fault.` : `${clean} of ${count(s.bots.length, 'bot')} ran without a fault.`];
+  if (failed.length) out.push(`${names(failed)} had a failed or missed run.`);
+  for (const b of undelivered) out.push(`${b.name}'s run counts as failed: a size change is due but the alert could not be delivered.`);
+  if (gone.length) out.push(`No line in the log for ${names(gone)}.`);
+  if (shut.length) out.push(`${names(shut)} logged the market as shut.`);
+  for (const b of sold) out.push(b.soldPct == null ? `${b.name} sold.` : b.soldPct === 0 ? `${b.name} sold even.` : `${b.name} sold for a ${b.soldPct > 0 ? 'win' : 'loss'} of ${pct(b.soldPct)}.`);
+  if (bought.length) out.push(`${names(bought)} bought.`);
+  for (const b of resized) out.push(b.target == null ? `${b.name} changed its size.` : `${b.name} changed its size to ${b.target}%.`);
+  if (clean === s.bots.length && !sold.length && !bought.length && !resized.length) out.push('No buy counted today, and nothing added to the pay book.'); // only what this page counted, never "nothing happened"
+  return out.join(' ');
+}
+
 export const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 // ---- plain words ----
@@ -218,7 +283,7 @@ export function stateWords(b) {
       if (b.position?.days === 0) return 'Bought today';
       return b.position?.days > 0 ? `Holding ${count(b.position.days, 'day')}` : 'Holding';
     case 'sold':
-      return b.soldPct == null ? 'Sold today' : `Sold today: ${b.soldPct > 0 ? 'win' : 'loss'} ${pct(b.soldPct)}`;
+      return b.soldPct == null ? 'Sold today' : `Sold today: ${b.soldPct > 0 ? 'win' : b.soldPct < 0 ? 'loss' : 'even'} ${pct(b.soldPct)}`;
     case 'watching':
       return 'Watching: close to a buy';
     case 'missed':

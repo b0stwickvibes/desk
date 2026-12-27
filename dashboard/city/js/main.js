@@ -1,4 +1,4 @@
-import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID } from './data.js';
+import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID, lastWeekdays, runOf, gapsBefore, dipTrades, brief } from './data.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,6 +25,8 @@ let tour = null;
 const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge']];
 let timer = null;
 const labels = {};
+// crew members that stand in the city, and the board each one opens
+const SPOTS = { keeper: 'crew', judge: 'gate' };
 
 start().catch((err) => {
   console.error(err);
@@ -48,11 +50,11 @@ async function start() {
   // The words and tables above work even if 3D cannot start.
   try {
     const { createScene } = await import('./scene.js');
-    scene = createScene($('scene'), { reducedMotion, onPick: open, onFrame: placeLabels, onUserMove: stopTour });
+    scene = createScene($('scene'), { reducedMotion, onPick: (id) => (SPOTS[id] ? visit(id) : open(id)), onFrame: placeLabels, onUserMove: stopTour });
     scene.setState(states[index]);
     scene.select(view);
     if (cam !== 'skyline') scene.setView(cam, true);
-    scene.setPatrol(states[index].bots.filter((b) => b.state === 'missed').map((b) => b.id));
+    paint(states[index]);
     document.body.dataset.scene = 'ready';
   } catch (err) {
     console.error(err);
@@ -81,7 +83,11 @@ async function start() {
       } catch {
         // the next check will try again; the file-age line on the operations board shows if it keeps failing
       }
-      if (!timer) updatePanel(states[index]); // "next run" and file age are worked out from the clock
+      if (!timer) {
+        updatePanel(states[index]); // "next run" and file age are worked out from the clock
+        updateLabels(states[index]);
+        paint(states[index]);
+      }
     }, 5 * 60 * 1000);
   }
   $('wire').onclick = () => $('wire').classList.toggle('paused');
@@ -154,11 +160,12 @@ function setCam(id) {
 
 /** A slow flight around the city: each viewpoint, then each tower in turn. */
 function startTour() {
-  const stops = ['helicopter', ...data.bots.map((b) => b.id), 'house', 'waterline', 'bridge', 'skyline'];
+  const stops = ['helicopter', ...data.bots.map((b) => b.id), 'house', 'keeper', 'judge', 'waterline', 'bridge', 'skyline'];
   let i = 0;
   const step = () => {
     const id = stops[i++ % stops.length];
-    if (VIEWS.some(([v]) => v === id)) {
+    if (SPOTS[id]) visit(id, true);
+    else if (VIEWS.some(([v]) => v === id)) {
       if (view !== 'home') open('home', true);
       setCam(id);
     } else open(id, true);
@@ -180,7 +187,7 @@ function stopTour() {
 function open(id, touring = false) {
   if (id === LOT_ID) return;
   if (!touring) stopTour();
-  const leaving = !PANELS.includes(view);
+  const leaving = !VIEWS.some(([v]) => v === cam); // the camera is at a building or a crew member
   view = id;
   render();
   scene?.select(view);
@@ -197,10 +204,35 @@ function open(id, touring = false) {
   }
 }
 
+/** Fly to a crew member standing in the city and open its board. */
+function visit(spot, touring = false) {
+  if (!touring) stopTour();
+  view = SPOTS[spot];
+  render();
+  scene?.select(view);
+  flyTo(spot);
+  if (!touring && matchMedia('(max-width: 1023px)').matches) $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+function flyTo(spot) {
+  cam = spot;
+  for (const b of $('views').querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', 'false');
+  scene?.setView(spot);
+}
+
+/** Everything the scene shows beyond the towers' own state, from the same sums the boards use. */
+function paint(s) {
+  if (!scene) return;
+  scene.setPatrol(s.bots.filter((b) => b.state === 'missed').map((b) => b.id));
+  const recent = lastWeekdays(states, s.index);
+  scene.setHistory(Object.fromEntries(s.bots.map((b) => [b.id, runOf(recent, b.id)])));
+  scene.setCrew({ keeper: missedRefreshes() ? 'bad' : 'ok', trades: dipTrades(data, s.date).length, needed: data.gate.needed });
+}
+
 function render() {
   const s = states[index];
   scene?.setState(s);
-  scene?.setPatrol(s.bots.filter((b) => b.state === 'missed').map((b) => b.id));
+  paint(s);
   $('when-day').textContent = dayName(s.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   $('when-note').textContent = s.shut
     ? 'The market was shut'
@@ -226,6 +258,11 @@ function buildLabels() {
   for (const b of data.bots) make(b.id, true);
   make('house', true);
   make(LOT_ID, false);
+  for (const spot of Object.keys(SPOTS)) {
+    const node = el('button', { class: 'label mini', 'data-id': spot, type: 'button', onclick: () => visit(spot) });
+    $('labels').append(node);
+    labels[spot] = node;
+  }
   labels[LOT_ID].append(el('strong', {}, 'Plot reserved'), el('span', { class: 'state' }, 'Future QQQ same-day bot, not built'));
 }
 
@@ -240,6 +277,10 @@ function updateLabels(s) {
       el('span', { class: `sum ${tone(b.sum)}` }, b.sizer ? 'no sales to count' : b.trades ? `${pct(b.sum)} total` : 'no sales yet'),
     );
   }
+  const late = missedRefreshes();
+  labels.keeper.dataset.state = late ? 'missed' : '';
+  labels.keeper.replaceChildren(el('strong', {}, 'Record keeper'), el('span', { class: 'state' }, late ? 'file not rewritten' : `file written ${dayName(String(data.generated_et).slice(0, 10), { month: 'short', day: 'numeric' })}`));
+  labels.judge.replaceChildren(el('strong', {}, 'Judge'), el('span', { class: 'state' }, `${dipTrades(data, s.date).length} of ${data.gate.needed} trades`));
   const sold = s.bots.filter((b) => b.state === 'sold').length;
   labels.house.setAttribute('aria-pressed', view === 'house');
   labels.house.replaceChildren(
@@ -264,8 +305,8 @@ function placeLabels({ w, h }) {
   const when = $('scene').querySelector('.when');
   const bar = $('views');
   const placed = [when, bar].map((n) => ({ x: n.offsetLeft, y: n.offsetTop, width: n.offsetWidth, height: n.offsetHeight }));
-  // Top to bottom, except that the empty plot's label always yields to the rest.
-  const last = (it) => Number(it.node.dataset.id === LOT_ID);
+  // Top to bottom, except that the crew's small labels yield to the buildings', and the empty plot's to all.
+  const last = (it) => (it.node.dataset.id === LOT_ID ? 2 : SPOTS[it.node.dataset.id] ? 1 : 0);
   items.sort((a, b) => last(a) - last(b) || a.y - b.y);
   const hits = (a, o) => a.x < o.x + o.width + 4 && a.x + a.width + 4 > o.x && a.y < o.y + o.height + 4 && a.y + a.height + 4 > o.y;
   for (const it of items) {
@@ -306,6 +347,7 @@ const backButton = () => el('button', { type: 'button', class: 'back', 'data-foc
 function overview(s) {
   return [
     el('h2', {}, s.latest ? 'Where things stand' : `As of ${dayName(s.date)}`),
+    el('p', { class: 'brief' }, el('strong', {}, `${dayName(s.date)}: `), brief(s)),
     alertBox(),
     el('p', { class: 'small' }, 'Tap a tower for its last receipt, or the Counting House for the pay book.'),
     el('ul', { class: 'roster' },
@@ -319,7 +361,7 @@ function overview(s) {
     el('button', { type: 'button', 'data-focus': 'gate', onclick: () => open('gate') }, 'Open the judging board'),
     el('button', { type: 'button', 'data-focus': 'crew', onclick: () => open('crew') }, 'Open the crew board'),
     ...whatsNext(),
-    el('p', { class: 'small keys' }, 'Keys: left and right arrows change the day, space plays, 1 to 4 move the camera, T tours.'),
+    el('p', { class: 'small keys' }, 'Keys: left and right arrows change the day, space plays, 1 to 4 move the camera, T tours, Esc comes back here.'),
   ];
 }
 
@@ -352,22 +394,6 @@ function whatsNext() {
 
 // ---- the crew: the automatic jobs behind the city, and what needs a person ----
 
-/** Every weekday up to day `s`, oldest first; a weekday the file has no entry for is null. */
-function lastWeekdays(s) {
-  const known = new Map(states.slice(0, s.index + 1).map((d) => [d.date, d]));
-  const recent = [];
-  for (const d = new Date(`${s.date}T12:00:00Z`); recent.length < 10 && d.toISOString().slice(0, 10) >= states[0].date; d.setUTCDate(d.getUTCDate() - 1)) {
-    const day = known.get(d.toISOString().slice(0, 10));
-    if (d.getUTCDay() % 6 && !day?.shut) recent.unshift(day ?? null);
-  }
-  return recent;
-}
-
-const runOf = (recent, botId) => recent.map((d) => {
-  const x = d?.bots.find((y) => y.id === botId);
-  return !x || x.note == null ? 'norecord' : x.state;
-});
-
 const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
 const fileTime = () => new Date(`${String(data.generated_et).slice(0, 16).replace(' ', 'T')}:00`);
 const fileAgeHours = () => Math.round((nyNow() - fileTime()) / 36e5);
@@ -387,13 +413,16 @@ function missedRefreshes() {
 /** What a person should look at, from the newest file. Each line is something the log itself shows. */
 function alerts() {
   const now = states.at(-1);
-  const recent = lastWeekdays(now);
+  const recent = lastWeekdays(states, now.index);
   const out = [];
   for (const b of now.bots) {
     const failed = runOf(recent, b.id).filter((x) => x === 'missed').length;
     if (b.state === 'missed') out.push({ bot: b.id, text: `${b.name}: the newest run failed.` });
     else if (b.state === 'norecord' && !now.shut) out.push({ bot: b.id, text: `${b.name}: no line in the log on the newest day.` });
     if (failed >= 3) out.push({ bot: b.id, text: `${b.name}: failed on ${failed} of the last ${count(recent.length, 'weekday')}.` });
+    // a gap on an earlier day stays on the list until it scrolls out of the last ten weekdays
+    const gaps = gapsBefore(data, recent, b.id, now.date);
+    if (gaps) out.push({ bot: b.id, text: `${b.name}: no line in the log on ${count(gaps, 'earlier weekday')} of the last ${recent.length}.` });
   }
   const late = missedRefreshes();
   if (late) out.push({ bot: null, text: `The data file was not rewritten after ${count(late, 'weekday run')}. The daily run may have stopped; nothing newer than ${String(data.generated_et).slice(0, 16)} is shown.` });
@@ -405,7 +434,7 @@ function alertBox() {
   if (!list.length) return el('p', { class: 'small' }, 'Dispatcher: nothing needs a look on the newest day.');
   return el('div', { class: 'stale alerts' },
     el('strong', {}, `Dispatcher: ${count(list.length, 'thing')} to look at, as of the newest day`),
-    el('ul', {}, ...list.map((a) => el('li', {}, a.bot ? el('button', { type: 'button', class: 'link', onclick: () => open(a.bot) }, a.text) : a.text))));
+    el('ul', {}, ...list.map((a, i) => el('li', {}, a.bot ? el('button', { type: 'button', class: 'link', 'data-focus': `alert-${i}`, onclick: () => open(a.bot) }, a.text) : a.text))));
 }
 
 function crewBoard() {
@@ -426,12 +455,12 @@ function crewBoard() {
       `${desk.map((b) => `${b.name}: ${stateWords(b)}`).join('. ')}. Last line written ${lastLine(desk.map((b) => b.id)) ?? 'never'}.${unknown}`],
     ...(sizer ? [['Sizer', 'Sets how much of the book sits in SPY from how rough the market has been.', worst([sizer]),
       `${stateWords(sizer)}. ${list.filter((a) => a.bot === 'vol-spy').map((a) => a.text.replace('Vol Target SPY: f', 'F')).join(' ')} Last line written ${lastLine(['vol-spy']) ?? 'never'}.${unknown}`]] : []),
-    ['Record keeper', 'Turns the daily logs into the file this city reads, after each daily run.', late ? 'bad' : 'ok',
-      `File written ${String(data.generated_et).slice(0, 16)} New York time.${unknown}`],
-    ['Judge', 'Counts finished dip-buyer trades toward the number needed before judging.', 'idle', `${g.trades} of ${g.needed} trades. Nothing to judge yet.`],
+    ['Record keeper', 'Turns the daily logs into the file this city reads, after each daily run. Keeps the lighthouse: its lamp turns red when the file is not rewritten.', late ? 'bad' : 'ok',
+      `File written ${String(data.generated_et).slice(0, 16)} New York time.${unknown}`, 'keeper'],
+    ['Judge', 'Counts finished dip-buyer trades toward the number needed before judging. Keeps the lamp jetty: its lamps light up as finished trades approach the number needed.', 'idle', `${g.trades} of ${g.needed} trades. Nothing to judge yet.`, 'judge'],
     ['Risk officer', 'Stops new buys after a 2% loss in a day once paper orders are switched on.', 'idle',
       'Standing by. This city reads the dry-run log, which sends no orders, so there is nothing to guard yet.'],
-    ['Dispatcher', 'Reads the log for failed runs and gaps, and sends a drone to circle any tower whose run failed on the day shown.', list.length ? 'bad' : 'ok',
+    ['Dispatcher', 'Reads the log for failed runs and gaps, and sends a drone to circle any tower whose run failed on the day shown. The mast on each quay shows that bot\'s last ten weekdays: green ran, red failed, dark no record or logged as shut.', list.length ? 'bad' : 'ok',
       list.length ? `${count(list.length, 'thing')} to look at, listed on the overview.` : 'Nothing needs a look.'],
   ];
   const word = { ok: 'Working', bad: 'Needs a look', idle: 'Standing by' };
@@ -440,18 +469,19 @@ function crewBoard() {
     backButton(),
     el('h2', {}, 'Crew board'),
     el('p', { class: 'small' }, `The automatic jobs behind the city, as of the newest file (${dayName(now.date)}). These are fixed programs on a timer, not chat assistants; none of them places an order.`),
-    el('ul', { class: 'crew' }, ...crew.map(([name, job, status, line]) =>
+    el('ul', { class: 'crew' }, ...crew.map(([name, job, status, line, spot]) =>
       el('li', { 'data-status': status },
         el('div', {}, el('strong', {}, name), el('em', {}, word[status])),
         el('p', { class: 'small' }, job),
-        el('p', {}, line)))),
+        el('p', {}, line),
+        spot && scene ? el('button', { type: 'button', class: 'link', 'data-focus': `spot-${spot}`, onclick: () => { stopTour(); flyTo(spot); if (matchMedia('(max-width: 1023px)').matches) $('scene').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }); } }, 'Show in the city') : null))),
   ];
 }
 
 // ---- judging board: the six lines the dip buyers must pass before real money is discussed ----
 
 function judgingBoard(s) {
-  const mine = data.trades.filter((t) => t.bot.startsWith('ibs-') && t.exit_day <= s.date).sort((a, b) => a.exit_day.localeCompare(b.exit_day));
+  const mine = dipTrades(data, s.date);
   const n = mine.length;
   const need = data.gate.needed;
   const won = mine.filter((t) => t.result_pct > 0);
@@ -498,11 +528,11 @@ function judgingBoard(s) {
 // ---- operations board: did each bot run, and what did it read ----
 
 function opsBoard(s) {
-  const recent = lastWeekdays(s);
+  const recent = lastWeekdays(states, s.index);
   const hours = fileAgeHours();
   const late = missedRefreshes();
   const age = !Number.isFinite(hours) || hours < 0 ? '' : hours < 48 ? `, about ${count(hours, 'hour')} ago` : `, about ${count(Math.round(hours / 24), 'day')} ago`;
-  const mark = { missed: ['bad', 'failed'], norecord: ['gap', 'no record'] };
+  const mark = { missed: ['bad', 'failed'], norecord: ['gap', 'no record'], shut: ['gap', 'logged the market as shut'] };
   return [
     backButton(),
     el('h2', {}, 'Operations board'),
