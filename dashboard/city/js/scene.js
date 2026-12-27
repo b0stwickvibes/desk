@@ -964,7 +964,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
         spots[id].rx = rx;
       }
       bigWheel.place(next === 'tall' ? -6.5 : -15);
-      ferry.position.z = next === 'tall' ? 27 : 15; // always on open water in front of the counting house
+      // the phone layout has no open water in the picture for it to cross, so there it is left out
+      ferry.visible = next !== 'tall';
       // the cyan searchlight rises between towers on either screen, never looking like one bot's beam
       skyBeams[0].light.position.x = next === 'tall' ? 2.5 : -6;
       buildBridges();
@@ -1169,7 +1170,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       b.wings[0].rotation.z = flap;
       b.wings[1].rotation.z = -flap;
     }
-    ferry.position.x = ((t * 0.8 + 45) % 150) - 75; // it turns round far outside every view
+    ferry.position.x = ((t * 0.8 + 80) % 220) - 110; // it turns round beyond the ends of the shore, past what any view shows
     // one shooting star every eleven seconds, from a different place each time
     const sk = (t % 11) / 0.9;
     star.material.opacity = sk < 1 ? Math.sin(sk * Math.PI) * 0.9 : 0;
