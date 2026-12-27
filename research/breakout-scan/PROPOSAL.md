@@ -1,7 +1,7 @@
 # Breakout track: one aggressive rule, written before it is run
 
-**Status: APPROVED by Devin on 2026-12-27 for the first look only (2022 to 2024). The held-back years stay shut.**
-Not yet run.
+**Status: FIRST LOOK RUN on 2026-12-27. FAILED two of five lines. Closed as written; the held-back years (2025 to
+2026) were never opened and stay shut.** Result at the end of this page.
 Paper research only: market-data requests, no orders of any kind. Raw prices stay out of Git and Drive.
 
 ## Why this exists
@@ -130,3 +130,32 @@ Added the same day after a code review, still before anything was downloaded:
 2. Yes to use the paper data key for market-data requests across all US stocks, 2021-10-01 to 2024-12-31 for the
    first look (three months early, to warm up the averages). Data only, no orders.
 3. About one day of work: download, build with its checks, review, run, independent re-count.
+
+## Result of the first look (2022-01-03 to 2024-12-31), run once on 2026-12-27
+
+| Line | Needed | Got | |
+|---|---|---|---|
+| Trades | 100 or more | 327 | pass |
+| Profit factor | 1.5 or more | 1.11 | FAIL |
+| Average trade | +0.5% or more | +0.37% | FAIL |
+| Deepest drop | under 20% | 14.9% | pass |
+| Worst year | no worse than -10% | -7.9% (2022) | pass |
+| Winners | reported only | 40.7% | |
+
+The book ended 6.5% higher over the three years: -7.9% in 2022, +11.4% in 2023, +3.8% in 2024.
+
+- It made a little money and kept its losses contained, which the 30-stock dip test did not. It did not make enough:
+  winners averaged +9.3% and losers -5.8%, but only 4 trades in 10 won.
+- The gain rests on a handful of trades. The five best added up to more than the whole result; the other 322
+  together lost.
+- The stop did its job on most days: 10 trades left at the stop and 2 opened below it (averaging -21%). 312 of the
+  327 left by closing under the 10-day average, after 9 sessions on average.
+- The true result is likely somewhat worse. Only 1,545 of the 12,615 tickers were stocks that no longer trade; most
+  dead stocks were outside the list (see "Known weak points").
+- Data: 6.1 million daily bars, 8,948 tickers with prices, 3,038 ever liquid enough to qualify, 817 unusable rows
+  dropped, no ticker refused by the service. Partnerships listed as "units" were left out with warrants and rights.
+- An independent re-count with separately written code gave the same figures to four decimal places.
+- Files: `result_first_look.json` (every trade, no prices). Prices are not kept in Git.
+
+**Decision by the fixed rule: this rule, as written, is closed.** No value is tuned to rescue it, and the held-back
+years are not opened. A different rule on the same list would be a new proposal, written and approved before any run.

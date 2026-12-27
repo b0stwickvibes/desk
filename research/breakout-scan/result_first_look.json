@@ -1,0 +1,2690 @@
+{
+ "window": [
+  "2022-01-03",
+  "2024-12-31"
+ ],
+ "warmup_from": "2021-10-01",
+ "gate": {
+  "trades": 100,
+  "profit_factor": 1.5,
+  "avg_trade_pct": 0.5,
+  "max_drop_pct": 20.0,
+  "worst_year_pct": -10.0
+ },
+ "data": {
+  "rows": 6095768,
+  "unusable_rows_dropped": 817,
+  "symbols_with_bars": 8948,
+  "symbols_ever_liquid_enough": 3038,
+  "download": {
+   "chunks": 127,
+   "tickers_asked": 12615,
+   "ticker_list": {
+    "kept_active": 11070,
+    "kept_inactive": 1545,
+    "not_listed_or_odd_ticker": 18535,
+    "leveraged_or_inverse_fund": 1062,
+    "warrant_unit_or_right": 1169
+   },
+   "tickers_refused_by_the_service": 0,
+   "bars_without_unadjusted_twin": 0
+  }
+ },
+ "rule": {
+  "min_price": 5.0,
+  "min_volume": 1500000,
+  "min_range": 0.035,
+  "base": [
+   10,
+   15,
+   0.12
+  ],
+  "surge": 1.5,
+  "max_hold": 30,
+  "risk": 0.01,
+  "cap": 0.2,
+  "min_buy": 0.02,
+  "slots": 8,
+  "cost_each_side": 0.0005
+ },
+ "result": {
+  "trades": 327,
+  "win_pct": 40.672783,
+  "profit_factor": 1.106737,
+  "avg_trade_pct": 0.365934,
+  "max_drop_pct": 14.925359,
+  "worst_year_pct": -7.881963,
+  "by_year_pct": {
+   "2022": -7.882,
+   "2023": 11.4166,
+   "2024": 3.7548
+  },
+  "book_change_pct": 6.49,
+  "lines": {
+   "trades": true,
+   "profit_factor": false,
+   "avg_trade_pct": false,
+   "worst_year_pct": true,
+   "max_drop_pct": true
+  },
+  "passes": false
+ },
+ "trades": [
+  {
+   "symbol": "NUE",
+   "entry_day": "2022-01-05",
+   "exit_day": "2022-01-07",
+   "sessions": 2,
+   "result_pct": -6.846537,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "WYNN",
+   "entry_day": "2022-01-14",
+   "exit_day": "2022-01-21",
+   "sessions": 4,
+   "result_pct": -6.456504,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ZIM",
+   "entry_day": "2022-01-11",
+   "exit_day": "2022-01-21",
+   "sessions": 7,
+   "result_pct": -5.463711,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LVS",
+   "entry_day": "2022-01-14",
+   "exit_day": "2022-01-27",
+   "sessions": 8,
+   "result_pct": -2.197327,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TEVA",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-11",
+   "sessions": 2,
+   "result_pct": -5.211632,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DINO",
+   "entry_day": "2022-02-11",
+   "exit_day": "2022-02-16",
+   "sessions": 3,
+   "result_pct": -5.469925,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "WOOF",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-17",
+   "sessions": 6,
+   "result_pct": -7.047314,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VYX",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-22",
+   "sessions": 8,
+   "result_pct": -6.35226,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YUMC",
+   "entry_day": "2022-02-10",
+   "exit_day": "2022-02-24",
+   "sessions": 9,
+   "result_pct": 0.87163,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BDSI",
+   "entry_day": "2022-02-14",
+   "exit_day": "2022-03-01",
+   "sessions": 10,
+   "result_pct": -0.459303,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TSEM",
+   "entry_day": "2022-02-15",
+   "exit_day": "2022-03-01",
+   "sessions": 9,
+   "result_pct": -0.970123,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HMHC",
+   "entry_day": "2022-02-22",
+   "exit_day": "2022-03-07",
+   "sessions": 9,
+   "result_pct": -0.195548,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EXEL",
+   "entry_day": "2022-02-18",
+   "exit_day": "2022-03-08",
+   "sessions": 11,
+   "result_pct": 4.343457,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FCX",
+   "entry_day": "2022-02-25",
+   "exit_day": "2022-03-08",
+   "sessions": 7,
+   "result_pct": 0.61461,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "COP",
+   "entry_day": "2022-02-28",
+   "exit_day": "2022-03-09",
+   "sessions": 7,
+   "result_pct": 1.32327,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LNG",
+   "entry_day": "2022-02-24",
+   "exit_day": "2022-03-10",
+   "sessions": 10,
+   "result_pct": 3.479877,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GDXJ",
+   "entry_day": "2022-02-11",
+   "exit_day": "2022-03-14",
+   "sessions": 20,
+   "result_pct": 9.310553,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "WSM",
+   "entry_day": "2022-03-17",
+   "exit_day": "2022-03-23",
+   "sessions": 4,
+   "result_pct": -7.438547,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NTAP",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-03-25",
+   "sessions": 5,
+   "result_pct": -4.55425,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PBI",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-03-28",
+   "sessions": 6,
+   "result_pct": -3.816637,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-03-31",
+   "sessions": 9,
+   "result_pct": -3.058223,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ADI",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-04-04",
+   "sessions": 11,
+   "result_pct": 0.540986,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CG",
+   "entry_day": "2022-03-31",
+   "exit_day": "2022-04-05",
+   "sessions": 3,
+   "result_pct": -4.320403,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MAC",
+   "entry_day": "2022-03-29",
+   "exit_day": "2022-04-05",
+   "sessions": 5,
+   "result_pct": -7.890321,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FLEX",
+   "entry_day": "2022-03-31",
+   "exit_day": "2022-04-06",
+   "sessions": 4,
+   "result_pct": -7.431384,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TRMB",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-04-06",
+   "sessions": 13,
+   "result_pct": -1.282446,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BCRX",
+   "entry_day": "2022-04-07",
+   "exit_day": "2022-04-08",
+   "sessions": 1,
+   "result_pct": -21.946102,
+   "reason": "opened below the stop"
+  },
+  {
+   "symbol": "URA",
+   "entry_day": "2022-04-07",
+   "exit_day": "2022-04-19",
+   "sessions": 7,
+   "result_pct": -1.576513,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CNDT",
+   "entry_day": "2022-04-07",
+   "exit_day": "2022-04-21",
+   "sessions": 9,
+   "result_pct": 2.871055,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SAIL",
+   "entry_day": "2022-04-11",
+   "exit_day": "2022-04-25",
+   "sessions": 9,
+   "result_pct": -0.006367,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ATNM",
+   "entry_day": "2022-04-12",
+   "exit_day": "2022-04-26",
+   "sessions": 9,
+   "result_pct": -4.363977,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ALKS",
+   "entry_day": "2022-04-27",
+   "exit_day": "2022-04-29",
+   "sessions": 2,
+   "result_pct": -5.131124,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SBRA",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-06-03",
+   "sessions": 20,
+   "result_pct": 2.360013,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "QCOM",
+   "entry_day": "2022-05-31",
+   "exit_day": "2022-06-08",
+   "sessions": 6,
+   "result_pct": -2.559243,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BWA",
+   "entry_day": "2022-05-31",
+   "exit_day": "2022-06-09",
+   "sessions": 7,
+   "result_pct": -2.943973,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "COLD",
+   "entry_day": "2022-05-26",
+   "exit_day": "2022-06-14",
+   "sessions": 12,
+   "result_pct": 6.942259,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ALKS",
+   "entry_day": "2022-06-24",
+   "exit_day": "2022-07-12",
+   "sessions": 11,
+   "result_pct": 3.329806,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AGL",
+   "entry_day": "2022-07-21",
+   "exit_day": "2022-07-22",
+   "sessions": 1,
+   "result_pct": -8.427985,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BJ",
+   "entry_day": "2022-06-24",
+   "exit_day": "2022-07-25",
+   "sessions": 20,
+   "result_pct": 5.274468,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DHI",
+   "entry_day": "2022-07-21",
+   "exit_day": "2022-08-02",
+   "sessions": 8,
+   "result_pct": -2.296315,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BLDR",
+   "entry_day": "2022-08-01",
+   "exit_day": "2022-08-09",
+   "sessions": 6,
+   "result_pct": -9.035651,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "OPCH",
+   "entry_day": "2022-07-15",
+   "exit_day": "2022-08-11",
+   "sessions": 19,
+   "result_pct": 8.093246,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ULCC",
+   "entry_day": "2022-07-28",
+   "exit_day": "2022-08-11",
+   "sessions": 10,
+   "result_pct": 4.093204,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AU",
+   "entry_day": "2022-08-08",
+   "exit_day": "2022-08-17",
+   "sessions": 7,
+   "result_pct": -4.874319,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-08-01",
+   "exit_day": "2022-08-17",
+   "sessions": 12,
+   "result_pct": -1.204895,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BKD",
+   "entry_day": "2022-08-09",
+   "exit_day": "2022-08-17",
+   "sessions": 6,
+   "result_pct": -2.483251,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BRSL",
+   "entry_day": "2022-08-02",
+   "exit_day": "2022-08-19",
+   "sessions": 13,
+   "result_pct": 0.410488,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GFS",
+   "entry_day": "2022-07-29",
+   "exit_day": "2022-08-22",
+   "sessions": 16,
+   "result_pct": 14.57629,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NTNX",
+   "entry_day": "2022-08-18",
+   "exit_day": "2022-08-26",
+   "sessions": 6,
+   "result_pct": -4.1678,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EXE",
+   "entry_day": "2022-08-11",
+   "exit_day": "2022-08-30",
+   "sessions": 13,
+   "result_pct": 2.97484,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HAL",
+   "entry_day": "2022-08-23",
+   "exit_day": "2022-08-30",
+   "sessions": 5,
+   "result_pct": -2.877882,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "COTY",
+   "entry_day": "2022-08-25",
+   "exit_day": "2022-08-31",
+   "sessions": 4,
+   "result_pct": -8.170211,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TCOM",
+   "entry_day": "2022-09-20",
+   "exit_day": "2022-09-21",
+   "sessions": 1,
+   "result_pct": -8.594085,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DHT",
+   "entry_day": "2022-09-09",
+   "exit_day": "2022-09-22",
+   "sessions": 9,
+   "result_pct": 3.318326,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AUPH",
+   "entry_day": "2022-10-20",
+   "exit_day": "2022-10-21",
+   "sessions": 1,
+   "result_pct": -13.231775,
+   "reason": "stop"
+  },
+  {
+   "symbol": "ACI",
+   "entry_day": "2022-10-13",
+   "exit_day": "2022-10-26",
+   "sessions": 9,
+   "result_pct": -5.065896,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NUE",
+   "entry_day": "2022-10-21",
+   "exit_day": "2022-10-31",
+   "sessions": 6,
+   "result_pct": -3.177754,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BVN",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-11-02",
+   "sessions": 5,
+   "result_pct": -5.688325,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CPRI",
+   "entry_day": "2022-10-25",
+   "exit_day": "2022-11-02",
+   "sessions": 6,
+   "result_pct": -2.949227,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FCX",
+   "entry_day": "2022-10-21",
+   "exit_day": "2022-11-02",
+   "sessions": 8,
+   "result_pct": -3.289649,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "STLD",
+   "entry_day": "2022-10-20",
+   "exit_day": "2022-11-02",
+   "sessions": 9,
+   "result_pct": 7.728821,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UBER",
+   "entry_day": "2022-11-01",
+   "exit_day": "2022-11-07",
+   "sessions": 4,
+   "result_pct": -7.017399,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "COP",
+   "entry_day": "2022-11-03",
+   "exit_day": "2022-11-09",
+   "sessions": 4,
+   "result_pct": -6.489653,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BX",
+   "entry_day": "2022-11-10",
+   "exit_day": "2022-11-16",
+   "sessions": 4,
+   "result_pct": -9.242785,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VTRS",
+   "entry_day": "2022-11-07",
+   "exit_day": "2022-11-17",
+   "sessions": 8,
+   "result_pct": -0.197859,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AU",
+   "entry_day": "2022-11-04",
+   "exit_day": "2022-11-21",
+   "sessions": 11,
+   "result_pct": 17.202488,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BRSL",
+   "entry_day": "2022-11-08",
+   "exit_day": "2022-11-21",
+   "sessions": 9,
+   "result_pct": -1.98371,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GDXJ",
+   "entry_day": "2022-11-04",
+   "exit_day": "2022-11-21",
+   "sessions": 11,
+   "result_pct": 6.86824,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HOG",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-11-21",
+   "sessions": 18,
+   "result_pct": 11.822496,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DHT",
+   "entry_day": "2022-11-08",
+   "exit_day": "2022-11-28",
+   "sessions": 13,
+   "result_pct": -1.342649,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LSCC",
+   "entry_day": "2022-11-01",
+   "exit_day": "2022-11-28",
+   "sessions": 18,
+   "result_pct": 28.304496,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MCHP",
+   "entry_day": "2022-11-30",
+   "exit_day": "2022-12-06",
+   "sessions": 4,
+   "result_pct": -5.220889,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MSOS",
+   "entry_day": "2022-12-01",
+   "exit_day": "2022-12-06",
+   "sessions": 3,
+   "result_pct": -6.368188,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NWSA",
+   "entry_day": "2022-11-30",
+   "exit_day": "2022-12-06",
+   "sessions": 4,
+   "result_pct": -3.606161,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "INTU",
+   "entry_day": "2022-12-13",
+   "exit_day": "2022-12-15",
+   "sessions": 2,
+   "result_pct": -7.529436,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YUMC",
+   "entry_day": "2022-11-30",
+   "exit_day": "2022-12-15",
+   "sessions": 11,
+   "result_pct": 1.106243,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NTNX",
+   "entry_day": "2022-12-01",
+   "exit_day": "2022-12-16",
+   "sessions": 11,
+   "result_pct": 1.960857,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EL",
+   "entry_day": "2022-11-30",
+   "exit_day": "2022-12-19",
+   "sessions": 13,
+   "result_pct": 0.090612,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YPF",
+   "entry_day": "2022-12-20",
+   "exit_day": "2023-01-03",
+   "sessions": 8,
+   "result_pct": 2.730748,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BBWI",
+   "entry_day": "2023-01-04",
+   "exit_day": "2023-01-17",
+   "sessions": 8,
+   "result_pct": -3.975687,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "JD",
+   "entry_day": "2023-01-04",
+   "exit_day": "2023-01-17",
+   "sessions": 8,
+   "result_pct": -9.372664,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NOV",
+   "entry_day": "2023-01-09",
+   "exit_day": "2023-01-19",
+   "sessions": 7,
+   "result_pct": -1.676565,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "URBN",
+   "entry_day": "2023-01-10",
+   "exit_day": "2023-01-19",
+   "sessions": 6,
+   "result_pct": -4.253423,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "WYNN",
+   "entry_day": "2023-01-04",
+   "exit_day": "2023-01-25",
+   "sessions": 14,
+   "result_pct": 8.352604,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BABA",
+   "entry_day": "2023-01-04",
+   "exit_day": "2023-01-30",
+   "sessions": 17,
+   "result_pct": 6.900196,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TECK",
+   "entry_day": "2023-01-31",
+   "exit_day": "2023-02-06",
+   "sessions": 4,
+   "result_pct": -3.429148,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AMAT",
+   "entry_day": "2023-02-01",
+   "exit_day": "2023-02-08",
+   "sessions": 5,
+   "result_pct": -2.66549,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ARKG",
+   "entry_day": "2023-02-01",
+   "exit_day": "2023-02-08",
+   "sessions": 5,
+   "result_pct": -2.35856,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MIR",
+   "entry_day": "2023-01-11",
+   "exit_day": "2023-02-08",
+   "sessions": 19,
+   "result_pct": 8.994399,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VSXY",
+   "entry_day": "2023-01-31",
+   "exit_day": "2023-02-08",
+   "sessions": 6,
+   "result_pct": 1.037702,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "INMD",
+   "entry_day": "2023-02-02",
+   "exit_day": "2023-02-09",
+   "sessions": 5,
+   "result_pct": -7.768518,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GEO",
+   "entry_day": "2023-02-09",
+   "exit_day": "2023-02-14",
+   "sessions": 3,
+   "result_pct": -9.558925,
+   "reason": "stop"
+  },
+  {
+   "symbol": "AGL",
+   "entry_day": "2023-01-31",
+   "exit_day": "2023-02-21",
+   "sessions": 14,
+   "result_pct": 2.057818,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DHT",
+   "entry_day": "2023-02-07",
+   "exit_day": "2023-03-09",
+   "sessions": 21,
+   "result_pct": 33.605091,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AUPH",
+   "entry_day": "2023-02-28",
+   "exit_day": "2023-03-10",
+   "sessions": 8,
+   "result_pct": -3.396981,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PAYO",
+   "entry_day": "2023-03-01",
+   "exit_day": "2023-03-10",
+   "sessions": 7,
+   "result_pct": -6.457226,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SNAP",
+   "entry_day": "2023-03-06",
+   "exit_day": "2023-03-10",
+   "sessions": 4,
+   "result_pct": -11.40939,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FSLR",
+   "entry_day": "2023-03-01",
+   "exit_day": "2023-03-13",
+   "sessions": 8,
+   "result_pct": 3.933218,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ROIV",
+   "entry_day": "2023-03-15",
+   "exit_day": "2023-03-21",
+   "sessions": 4,
+   "result_pct": -12.776441,
+   "reason": "stop"
+  },
+  {
+   "symbol": "ASO",
+   "entry_day": "2023-03-16",
+   "exit_day": "2023-03-29",
+   "sessions": 9,
+   "result_pct": -2.938291,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HIMS",
+   "entry_day": "2023-04-03",
+   "exit_day": "2023-04-05",
+   "sessions": 2,
+   "result_pct": -5.332348,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PD",
+   "entry_day": "2023-03-31",
+   "exit_day": "2023-04-05",
+   "sessions": 3,
+   "result_pct": -9.238891,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SNOW",
+   "entry_day": "2023-03-31",
+   "exit_day": "2023-04-11",
+   "sessions": 6,
+   "result_pct": -9.876933,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ASO",
+   "entry_day": "2023-04-12",
+   "exit_day": "2023-04-17",
+   "sessions": 3,
+   "result_pct": -4.774438,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HL",
+   "entry_day": "2023-04-13",
+   "exit_day": "2023-04-17",
+   "sessions": 2,
+   "result_pct": -6.162024,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "XOP",
+   "entry_day": "2023-04-03",
+   "exit_day": "2023-04-17",
+   "sessions": 9,
+   "result_pct": -1.492314,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FANG",
+   "entry_day": "2023-04-03",
+   "exit_day": "2023-04-19",
+   "sessions": 11,
+   "result_pct": -0.626609,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HLIT",
+   "entry_day": "2023-04-10",
+   "exit_day": "2023-04-19",
+   "sessions": 7,
+   "result_pct": -5.062727,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TECK",
+   "entry_day": "2023-04-03",
+   "exit_day": "2023-04-24",
+   "sessions": 14,
+   "result_pct": 3.585178,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TDOC",
+   "entry_day": "2023-04-18",
+   "exit_day": "2023-04-25",
+   "sessions": 5,
+   "result_pct": -3.1693,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ROIV",
+   "entry_day": "2023-04-17",
+   "exit_day": "2023-04-27",
+   "sessions": 8,
+   "result_pct": -1.155232,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SOFI",
+   "entry_day": "2023-04-28",
+   "exit_day": "2023-05-01",
+   "sessions": 1,
+   "result_pct": -10.041849,
+   "reason": "stop"
+  },
+  {
+   "symbol": "EDR",
+   "entry_day": "2023-04-25",
+   "exit_day": "2023-05-02",
+   "sessions": 5,
+   "result_pct": -3.316206,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EDU",
+   "entry_day": "2023-04-19",
+   "exit_day": "2023-05-02",
+   "sessions": 9,
+   "result_pct": -1.428016,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FLG",
+   "entry_day": "2023-04-28",
+   "exit_day": "2023-05-04",
+   "sessions": 4,
+   "result_pct": -11.222222,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ONON",
+   "entry_day": "2023-05-05",
+   "exit_day": "2023-05-10",
+   "sessions": 3,
+   "result_pct": -3.782494,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NCLH",
+   "entry_day": "2023-05-01",
+   "exit_day": "2023-05-11",
+   "sessions": 8,
+   "result_pct": -6.14617,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BCRX",
+   "entry_day": "2023-05-03",
+   "exit_day": "2023-05-16",
+   "sessions": 9,
+   "result_pct": 1.948664,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FTI",
+   "entry_day": "2023-05-05",
+   "exit_day": "2023-05-16",
+   "sessions": 7,
+   "result_pct": -5.614146,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SHOP",
+   "entry_day": "2023-05-04",
+   "exit_day": "2023-05-16",
+   "sessions": 8,
+   "result_pct": 4.816597,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TOST",
+   "entry_day": "2023-05-08",
+   "exit_day": "2023-05-16",
+   "sessions": 6,
+   "result_pct": -3.300882,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MOMO",
+   "entry_day": "2023-05-12",
+   "exit_day": "2023-05-18",
+   "sessions": 4,
+   "result_pct": -5.638091,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GT",
+   "entry_day": "2023-05-05",
+   "exit_day": "2023-05-23",
+   "sessions": 12,
+   "result_pct": 20.264627,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ON",
+   "entry_day": "2023-05-17",
+   "exit_day": "2023-05-23",
+   "sessions": 4,
+   "result_pct": -3.704892,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TME",
+   "entry_day": "2023-05-15",
+   "exit_day": "2023-05-23",
+   "sessions": 6,
+   "result_pct": -7.515537,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MAC",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-05-24",
+   "sessions": 2,
+   "result_pct": -7.454625,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NIO",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-05-24",
+   "sessions": 2,
+   "result_pct": -12.147055,
+   "reason": "stop"
+  },
+  {
+   "symbol": "GGB",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-05-25",
+   "sessions": 3,
+   "result_pct": -4.28724,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DDOG",
+   "entry_day": "2023-06-02",
+   "exit_day": "2023-06-07",
+   "sessions": 3,
+   "result_pct": -5.339216,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NU",
+   "entry_day": "2023-05-05",
+   "exit_day": "2023-06-20",
+   "sessions": 30,
+   "result_pct": 40.518752,
+   "reason": "time limit"
+  },
+  {
+   "symbol": "PDD",
+   "entry_day": "2023-05-26",
+   "exit_day": "2023-06-20",
+   "sessions": 15,
+   "result_pct": 3.956479,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SIX",
+   "entry_day": "2023-06-07",
+   "exit_day": "2023-06-20",
+   "sessions": 8,
+   "result_pct": -3.30092,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CARG",
+   "entry_day": "2023-06-05",
+   "exit_day": "2023-06-21",
+   "sessions": 11,
+   "result_pct": 4.948973,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HLMN",
+   "entry_day": "2023-06-06",
+   "exit_day": "2023-06-21",
+   "sessions": 10,
+   "result_pct": 4.668271,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HOOD",
+   "entry_day": "2023-06-02",
+   "exit_day": "2023-06-22",
+   "sessions": 13,
+   "result_pct": 1.076603,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PLAY",
+   "entry_day": "2023-06-07",
+   "exit_day": "2023-07-05",
+   "sessions": 18,
+   "result_pct": 8.110327,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VRT",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-07-06",
+   "sessions": 30,
+   "result_pct": 45.65719,
+   "reason": "time limit"
+  },
+  {
+   "symbol": "MP",
+   "entry_day": "2023-07-05",
+   "exit_day": "2023-07-14",
+   "sessions": 7,
+   "result_pct": 0.22559,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VNO",
+   "entry_day": "2023-06-26",
+   "exit_day": "2023-07-17",
+   "sessions": 14,
+   "result_pct": 12.435279,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PDM",
+   "entry_day": "2023-06-26",
+   "exit_day": "2023-07-18",
+   "sessions": 15,
+   "result_pct": 5.412851,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GLBE",
+   "entry_day": "2023-06-29",
+   "exit_day": "2023-07-19",
+   "sessions": 13,
+   "result_pct": 8.778952,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LYFT",
+   "entry_day": "2023-07-10",
+   "exit_day": "2023-07-21",
+   "sessions": 9,
+   "result_pct": 3.526186,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RIG",
+   "entry_day": "2023-06-30",
+   "exit_day": "2023-07-21",
+   "sessions": 14,
+   "result_pct": 15.433724,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MDB",
+   "entry_day": "2023-07-18",
+   "exit_day": "2023-07-26",
+   "sessions": 6,
+   "result_pct": -4.99623,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GNW",
+   "entry_day": "2023-07-07",
+   "exit_day": "2023-07-27",
+   "sessions": 14,
+   "result_pct": 1.33488,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AUPH",
+   "entry_day": "2023-07-28",
+   "exit_day": "2023-08-01",
+   "sessions": 2,
+   "result_pct": -13.941033,
+   "reason": "stop"
+  },
+  {
+   "symbol": "BB",
+   "entry_day": "2023-07-31",
+   "exit_day": "2023-08-02",
+   "sessions": 2,
+   "result_pct": -7.151718,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ETSY",
+   "entry_day": "2023-07-11",
+   "exit_day": "2023-08-02",
+   "sessions": 16,
+   "result_pct": 2.415941,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "XP",
+   "entry_day": "2023-07-20",
+   "exit_day": "2023-08-02",
+   "sessions": 9,
+   "result_pct": 4.827647,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXT",
+   "entry_day": "2023-07-27",
+   "exit_day": "2023-08-03",
+   "sessions": 5,
+   "result_pct": -6.995065,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXH",
+   "entry_day": "2023-07-27",
+   "exit_day": "2023-08-04",
+   "sessions": 6,
+   "result_pct": -3.409032,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TAL",
+   "entry_day": "2023-07-28",
+   "exit_day": "2023-08-07",
+   "sessions": 6,
+   "result_pct": -9.72173,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ESRT",
+   "entry_day": "2023-07-27",
+   "exit_day": "2023-08-09",
+   "sessions": 9,
+   "result_pct": 1.535709,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AGL",
+   "entry_day": "2023-08-04",
+   "exit_day": "2023-08-10",
+   "sessions": 4,
+   "result_pct": -1.895791,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BGC",
+   "entry_day": "2023-08-02",
+   "exit_day": "2023-08-15",
+   "sessions": 9,
+   "result_pct": -4.151562,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "Z",
+   "entry_day": "2023-08-04",
+   "exit_day": "2023-08-15",
+   "sessions": 7,
+   "result_pct": -2.866577,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EXTR",
+   "entry_day": "2023-08-02",
+   "exit_day": "2023-08-16",
+   "sessions": 10,
+   "result_pct": -3.570997,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MNKD",
+   "entry_day": "2023-08-08",
+   "exit_day": "2023-08-16",
+   "sessions": 6,
+   "result_pct": -7.432064,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TEAM",
+   "entry_day": "2023-08-04",
+   "exit_day": "2023-08-16",
+   "sessions": 8,
+   "result_pct": -6.063607,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TDS",
+   "entry_day": "2023-08-04",
+   "exit_day": "2023-08-23",
+   "sessions": 13,
+   "result_pct": 20.55687,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LI",
+   "entry_day": "2023-08-29",
+   "exit_day": "2023-09-05",
+   "sessions": 4,
+   "result_pct": -7.293871,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BB",
+   "entry_day": "2023-08-25",
+   "exit_day": "2023-09-07",
+   "sessions": 8,
+   "result_pct": -10.605691,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PR",
+   "entry_day": "2023-08-21",
+   "exit_day": "2023-09-11",
+   "sessions": 14,
+   "result_pct": 6.203165,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ROIV",
+   "entry_day": "2023-09-08",
+   "exit_day": "2023-09-11",
+   "sessions": 1,
+   "result_pct": -8.742097,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "APP",
+   "entry_day": "2023-08-10",
+   "exit_day": "2023-09-12",
+   "sessions": 22,
+   "result_pct": 11.984733,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PDD",
+   "entry_day": "2023-08-29",
+   "exit_day": "2023-09-13",
+   "sessions": 10,
+   "result_pct": 5.301211,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CRWD",
+   "entry_day": "2023-08-31",
+   "exit_day": "2023-09-15",
+   "sessions": 10,
+   "result_pct": 1.37061,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "INSM",
+   "entry_day": "2023-09-05",
+   "exit_day": "2023-09-19",
+   "sessions": 10,
+   "result_pct": -0.327254,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MSOS",
+   "entry_day": "2023-08-30",
+   "exit_day": "2023-09-19",
+   "sessions": 13,
+   "result_pct": 37.957212,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UUUU",
+   "entry_day": "2023-09-13",
+   "exit_day": "2023-09-21",
+   "sessions": 6,
+   "result_pct": 0.409095,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RCKT",
+   "entry_day": "2023-09-13",
+   "exit_day": "2023-09-22",
+   "sessions": 7,
+   "result_pct": -4.005604,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BCRX",
+   "entry_day": "2023-09-18",
+   "exit_day": "2023-09-28",
+   "sessions": 8,
+   "result_pct": -3.947362,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MBLY",
+   "entry_day": "2023-09-20",
+   "exit_day": "2023-10-03",
+   "sessions": 9,
+   "result_pct": -1.827471,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CNK",
+   "entry_day": "2023-09-21",
+   "exit_day": "2023-10-11",
+   "sessions": 14,
+   "result_pct": 3.755639,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GEO",
+   "entry_day": "2023-09-29",
+   "exit_day": "2023-10-13",
+   "sessions": 10,
+   "result_pct": 3.563866,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BGC",
+   "entry_day": "2023-10-09",
+   "exit_day": "2023-10-19",
+   "sessions": 8,
+   "result_pct": 0.414176,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HLIT",
+   "entry_day": "2023-10-12",
+   "exit_day": "2023-10-25",
+   "sessions": 9,
+   "result_pct": 2.589284,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UAA",
+   "entry_day": "2023-10-17",
+   "exit_day": "2023-10-27",
+   "sessions": 8,
+   "result_pct": -11.06459,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YMM",
+   "entry_day": "2023-10-27",
+   "exit_day": "2023-10-31",
+   "sessions": 2,
+   "result_pct": -9.632342,
+   "reason": "stop"
+  },
+  {
+   "symbol": "AR",
+   "entry_day": "2023-10-26",
+   "exit_day": "2023-11-06",
+   "sessions": 7,
+   "result_pct": -1.828794,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXE",
+   "entry_day": "2023-10-24",
+   "exit_day": "2023-11-06",
+   "sessions": 9,
+   "result_pct": -2.458467,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ACAD",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-09",
+   "sessions": 4,
+   "result_pct": -8.649767,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UA",
+   "entry_day": "2023-11-08",
+   "exit_day": "2023-11-13",
+   "sessions": 3,
+   "result_pct": -6.093953,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GEO",
+   "entry_day": "2023-10-24",
+   "exit_day": "2023-11-21",
+   "sessions": 20,
+   "result_pct": 3.32962,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DOCS",
+   "entry_day": "2023-11-10",
+   "exit_day": "2023-11-24",
+   "sessions": 9,
+   "result_pct": 2.960354,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DASH",
+   "entry_day": "2023-11-02",
+   "exit_day": "2023-11-27",
+   "sessions": 16,
+   "result_pct": 6.909781,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CCJ",
+   "entry_day": "2023-10-31",
+   "exit_day": "2023-11-29",
+   "sessions": 20,
+   "result_pct": 8.089788,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXE",
+   "entry_day": "2023-11-17",
+   "exit_day": "2023-11-29",
+   "sessions": 7,
+   "result_pct": -0.882866,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TAL",
+   "entry_day": "2023-11-24",
+   "exit_day": "2023-12-05",
+   "sessions": 7,
+   "result_pct": -1.162717,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TEAM",
+   "entry_day": "2023-11-29",
+   "exit_day": "2023-12-07",
+   "sessions": 6,
+   "result_pct": -4.033626,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PDD",
+   "entry_day": "2023-11-20",
+   "exit_day": "2023-12-08",
+   "sessions": 13,
+   "result_pct": 16.872461,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "STNE",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-12-11",
+   "sessions": 25,
+   "result_pct": 43.1407,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GAP",
+   "entry_day": "2023-11-17",
+   "exit_day": "2023-12-18",
+   "sessions": 20,
+   "result_pct": 17.374921,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "INDI",
+   "entry_day": "2023-12-11",
+   "exit_day": "2023-12-20",
+   "sessions": 7,
+   "result_pct": 0.928622,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PATH",
+   "entry_day": "2023-11-29",
+   "exit_day": "2023-12-20",
+   "sessions": 15,
+   "result_pct": 24.384863,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TME",
+   "entry_day": "2023-12-12",
+   "exit_day": "2023-12-20",
+   "sessions": 6,
+   "result_pct": -4.232696,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ARM",
+   "entry_day": "2023-12-08",
+   "exit_day": "2024-01-02",
+   "sessions": 15,
+   "result_pct": 2.411296,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MQ",
+   "entry_day": "2023-12-19",
+   "exit_day": "2024-01-02",
+   "sessions": 8,
+   "result_pct": -3.637487,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "S",
+   "entry_day": "2023-11-29",
+   "exit_day": "2024-01-02",
+   "sessions": 22,
+   "result_pct": 35.380529,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ACAD",
+   "entry_day": "2023-12-13",
+   "exit_day": "2024-01-03",
+   "sessions": 13,
+   "result_pct": 3.759904,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ACIW",
+   "entry_day": "2023-11-29",
+   "exit_day": "2024-01-03",
+   "sessions": 23,
+   "result_pct": 8.657402,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HIMS",
+   "entry_day": "2024-01-02",
+   "exit_day": "2024-01-04",
+   "sessions": 2,
+   "result_pct": -12.224749,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HE",
+   "entry_day": "2024-01-02",
+   "exit_day": "2024-01-10",
+   "sessions": 6,
+   "result_pct": -6.197745,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "IRWD",
+   "entry_day": "2024-01-02",
+   "exit_day": "2024-01-11",
+   "sessions": 7,
+   "result_pct": -1.468444,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXE",
+   "entry_day": "2024-01-12",
+   "exit_day": "2024-01-22",
+   "sessions": 5,
+   "result_pct": -6.471127,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ANF",
+   "entry_day": "2024-01-08",
+   "exit_day": "2024-01-31",
+   "sessions": 16,
+   "result_pct": 5.797288,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "XRX",
+   "entry_day": "2024-01-25",
+   "exit_day": "2024-02-05",
+   "sessions": 7,
+   "result_pct": -2.054941,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CCJ",
+   "entry_day": "2024-02-01",
+   "exit_day": "2024-02-06",
+   "sessions": 3,
+   "result_pct": -5.901624,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ADT",
+   "entry_day": "2024-01-25",
+   "exit_day": "2024-02-13",
+   "sessions": 13,
+   "result_pct": -2.026663,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GEO",
+   "entry_day": "2024-02-08",
+   "exit_day": "2024-02-13",
+   "sessions": 3,
+   "result_pct": -6.250203,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RBLX",
+   "entry_day": "2024-02-07",
+   "exit_day": "2024-02-16",
+   "sessions": 7,
+   "result_pct": -4.186161,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CRDO",
+   "entry_day": "2024-02-09",
+   "exit_day": "2024-02-20",
+   "sessions": 6,
+   "result_pct": -5.150329,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BBIO",
+   "entry_day": "2024-02-15",
+   "exit_day": "2024-02-21",
+   "sessions": 3,
+   "result_pct": -13.010816,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NET",
+   "entry_day": "2024-02-08",
+   "exit_day": "2024-02-21",
+   "sessions": 8,
+   "result_pct": 5.18764,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CALY",
+   "entry_day": "2024-02-14",
+   "exit_day": "2024-02-22",
+   "sessions": 5,
+   "result_pct": -5.642443,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CNK",
+   "entry_day": "2024-02-08",
+   "exit_day": "2024-02-26",
+   "sessions": 11,
+   "result_pct": 7.732654,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TTD",
+   "entry_day": "2024-02-12",
+   "exit_day": "2024-03-01",
+   "sessions": 13,
+   "result_pct": 13.389463,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VIPS",
+   "entry_day": "2024-02-28",
+   "exit_day": "2024-03-05",
+   "sessions": 4,
+   "result_pct": -9.1162,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GDRX",
+   "entry_day": "2024-02-29",
+   "exit_day": "2024-03-08",
+   "sessions": 6,
+   "result_pct": -5.229606,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RMBS",
+   "entry_day": "2024-03-01",
+   "exit_day": "2024-03-13",
+   "sessions": 8,
+   "result_pct": -4.716203,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "KODK",
+   "entry_day": "2024-02-29",
+   "exit_day": "2024-03-14",
+   "sessions": 10,
+   "result_pct": -6.647706,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MOMO",
+   "entry_day": "2024-03-12",
+   "exit_day": "2024-03-14",
+   "sessions": 2,
+   "result_pct": -20.894284,
+   "reason": "opened below the stop"
+  },
+  {
+   "symbol": "NCLH",
+   "entry_day": "2024-02-27",
+   "exit_day": "2024-03-14",
+   "sessions": 12,
+   "result_pct": 1.155996,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NWL",
+   "entry_day": "2024-03-15",
+   "exit_day": "2024-03-18",
+   "sessions": 1,
+   "result_pct": -6.450839,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PAGS",
+   "entry_day": "2024-03-20",
+   "exit_day": "2024-03-22",
+   "sessions": 2,
+   "result_pct": -3.06173,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HIMS",
+   "entry_day": "2024-02-26",
+   "exit_day": "2024-03-27",
+   "sessions": 22,
+   "result_pct": 53.407491,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "APP",
+   "entry_day": "2024-03-18",
+   "exit_day": "2024-03-28",
+   "sessions": 8,
+   "result_pct": 1.468547,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RKT",
+   "entry_day": "2024-03-20",
+   "exit_day": "2024-04-02",
+   "sessions": 8,
+   "result_pct": -2.578859,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXE",
+   "entry_day": "2024-04-01",
+   "exit_day": "2024-04-08",
+   "sessions": 5,
+   "result_pct": -5.432693,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CALY",
+   "entry_day": "2024-03-20",
+   "exit_day": "2024-04-10",
+   "sessions": 14,
+   "result_pct": 3.799857,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VNO",
+   "entry_day": "2024-04-09",
+   "exit_day": "2024-04-10",
+   "sessions": 1,
+   "result_pct": -8.029625,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ROIV",
+   "entry_day": "2024-03-27",
+   "exit_day": "2024-04-11",
+   "sessions": 10,
+   "result_pct": 2.941288,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CCJ",
+   "entry_day": "2024-04-01",
+   "exit_day": "2024-04-15",
+   "sessions": 10,
+   "result_pct": 3.252256,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CRK",
+   "entry_day": "2024-03-26",
+   "exit_day": "2024-04-15",
+   "sessions": 13,
+   "result_pct": 4.635718,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FSLR",
+   "entry_day": "2024-03-27",
+   "exit_day": "2024-04-15",
+   "sessions": 12,
+   "result_pct": 4.977084,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GEO",
+   "entry_day": "2024-04-05",
+   "exit_day": "2024-04-16",
+   "sessions": 7,
+   "result_pct": 0.163987,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SOFI",
+   "entry_day": "2024-04-26",
+   "exit_day": "2024-04-29",
+   "sessions": 1,
+   "result_pct": -10.572319,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "OKLO",
+   "entry_day": "2024-04-29",
+   "exit_day": "2024-05-02",
+   "sessions": 3,
+   "result_pct": -11.253839,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ARDX",
+   "entry_day": "2024-05-03",
+   "exit_day": "2024-05-10",
+   "sessions": 5,
+   "result_pct": -10.983556,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GE",
+   "entry_day": "2024-04-23",
+   "exit_day": "2024-05-10",
+   "sessions": 13,
+   "result_pct": 0.361367,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FMC",
+   "entry_day": "2024-05-07",
+   "exit_day": "2024-05-15",
+   "sessions": 6,
+   "result_pct": -4.327383,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NWL",
+   "entry_day": "2024-04-26",
+   "exit_day": "2024-05-17",
+   "sessions": 15,
+   "result_pct": 4.001691,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PBI",
+   "entry_day": "2024-05-02",
+   "exit_day": "2024-05-17",
+   "sessions": 11,
+   "result_pct": 0.271119,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ANET",
+   "entry_day": "2024-05-08",
+   "exit_day": "2024-05-23",
+   "sessions": 11,
+   "result_pct": 3.242838,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HE",
+   "entry_day": "2024-05-13",
+   "exit_day": "2024-05-23",
+   "sessions": 8,
+   "result_pct": -2.917877,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "KGC",
+   "entry_day": "2024-05-08",
+   "exit_day": "2024-05-23",
+   "sessions": 11,
+   "result_pct": 10.8836,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SSRM",
+   "entry_day": "2024-05-17",
+   "exit_day": "2024-05-23",
+   "sessions": 4,
+   "result_pct": -7.392306,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ZETA",
+   "entry_day": "2024-04-26",
+   "exit_day": "2024-05-28",
+   "sessions": 21,
+   "result_pct": 31.753363,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PDD",
+   "entry_day": "2024-05-17",
+   "exit_day": "2024-05-31",
+   "sessions": 9,
+   "result_pct": 2.353304,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FSLR",
+   "entry_day": "2024-05-21",
+   "exit_day": "2024-06-07",
+   "sessions": 12,
+   "result_pct": 25.912401,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ASPN",
+   "entry_day": "2024-05-24",
+   "exit_day": "2024-06-11",
+   "sessions": 11,
+   "result_pct": -1.581447,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CHWY",
+   "entry_day": "2024-05-29",
+   "exit_day": "2024-06-12",
+   "sessions": 10,
+   "result_pct": 4.174843,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AFRM",
+   "entry_day": "2024-06-11",
+   "exit_day": "2024-06-14",
+   "sessions": 3,
+   "result_pct": -8.671256,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BROS",
+   "entry_day": "2024-06-05",
+   "exit_day": "2024-06-14",
+   "sessions": 7,
+   "result_pct": -0.802555,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ADMA",
+   "entry_day": "2024-05-10",
+   "exit_day": "2024-06-17",
+   "sessions": 25,
+   "result_pct": 18.38326,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RKT",
+   "entry_day": "2024-06-12",
+   "exit_day": "2024-06-18",
+   "sessions": 4,
+   "result_pct": -3.997026,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NEOG",
+   "entry_day": "2024-06-04",
+   "exit_day": "2024-06-20",
+   "sessions": 11,
+   "result_pct": 3.669863,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YMM",
+   "entry_day": "2024-06-13",
+   "exit_day": "2024-06-20",
+   "sessions": 4,
+   "result_pct": -3.261992,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ARM",
+   "entry_day": "2024-05-28",
+   "exit_day": "2024-06-24",
+   "sessions": 18,
+   "result_pct": 20.793185,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "COHR",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-26",
+   "sessions": 16,
+   "result_pct": 1.025885,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CHWY",
+   "entry_day": "2024-06-18",
+   "exit_day": "2024-07-01",
+   "sessions": 8,
+   "result_pct": -2.138727,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SRPT",
+   "entry_day": "2024-06-21",
+   "exit_day": "2024-07-03",
+   "sessions": 8,
+   "result_pct": -4.83016,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "S",
+   "entry_day": "2024-06-27",
+   "exit_day": "2024-07-09",
+   "sessions": 7,
+   "result_pct": -4.820396,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CRDO",
+   "entry_day": "2024-07-15",
+   "exit_day": "2024-07-17",
+   "sessions": 2,
+   "result_pct": -8.070217,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MOMO",
+   "entry_day": "2024-07-09",
+   "exit_day": "2024-07-17",
+   "sessions": 6,
+   "result_pct": -2.133284,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "S",
+   "entry_day": "2024-07-15",
+   "exit_day": "2024-07-18",
+   "sessions": 3,
+   "result_pct": -7.367081,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UPST",
+   "entry_day": "2024-07-11",
+   "exit_day": "2024-07-22",
+   "sessions": 7,
+   "result_pct": 2.609078,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ONON",
+   "entry_day": "2024-07-17",
+   "exit_day": "2024-07-24",
+   "sessions": 5,
+   "result_pct": -4.703867,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RUM",
+   "entry_day": "2024-07-15",
+   "exit_day": "2024-07-24",
+   "sessions": 7,
+   "result_pct": -11.38573,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ZETA",
+   "entry_day": "2024-07-15",
+   "exit_day": "2024-07-24",
+   "sessions": 7,
+   "result_pct": 2.717075,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RSI",
+   "entry_day": "2024-08-01",
+   "exit_day": "2024-08-02",
+   "sessions": 1,
+   "result_pct": -10.025025,
+   "reason": "stop"
+  },
+  {
+   "symbol": "COUR",
+   "entry_day": "2024-07-26",
+   "exit_day": "2024-08-05",
+   "sessions": 6,
+   "result_pct": -24.049869,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "OI",
+   "entry_day": "2024-07-31",
+   "exit_day": "2024-08-05",
+   "sessions": 3,
+   "result_pct": -15.578476,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FMC",
+   "entry_day": "2024-08-01",
+   "exit_day": "2024-08-12",
+   "sessions": 7,
+   "result_pct": -7.386457,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LFST",
+   "entry_day": "2024-08-08",
+   "exit_day": "2024-08-12",
+   "sessions": 2,
+   "result_pct": -7.343967,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BITB",
+   "entry_day": "2024-08-23",
+   "exit_day": "2024-08-28",
+   "sessions": 3,
+   "result_pct": -7.669444,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "FBTC",
+   "entry_day": "2024-08-23",
+   "exit_day": "2024-08-28",
+   "sessions": 3,
+   "result_pct": -7.736308,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "IBIT",
+   "entry_day": "2024-08-23",
+   "exit_day": "2024-08-28",
+   "sessions": 3,
+   "result_pct": -7.699844,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TBIT",
+   "entry_day": "2024-08-23",
+   "exit_day": "2024-08-28",
+   "sessions": 3,
+   "result_pct": -7.679549,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MRVL",
+   "entry_day": "2024-08-30",
+   "exit_day": "2024-09-03",
+   "sessions": 1,
+   "result_pct": -8.243761,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YPF",
+   "entry_day": "2024-08-30",
+   "exit_day": "2024-09-10",
+   "sessions": 6,
+   "result_pct": -4.230838,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BBIO",
+   "entry_day": "2024-08-30",
+   "exit_day": "2024-09-11",
+   "sessions": 7,
+   "result_pct": 0.402241,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GTLB",
+   "entry_day": "2024-09-04",
+   "exit_day": "2024-09-16",
+   "sessions": 8,
+   "result_pct": -3.059271,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UNIT",
+   "entry_day": "2024-09-05",
+   "exit_day": "2024-09-18",
+   "sessions": 9,
+   "result_pct": -1.045973,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MP",
+   "entry_day": "2024-09-04",
+   "exit_day": "2024-09-20",
+   "sessions": 12,
+   "result_pct": -0.672033,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "OSCR",
+   "entry_day": "2024-09-11",
+   "exit_day": "2024-09-24",
+   "sessions": 9,
+   "result_pct": 4.926468,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VFC",
+   "entry_day": "2024-09-18",
+   "exit_day": "2024-09-25",
+   "sessions": 5,
+   "result_pct": -3.779611,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EQX",
+   "entry_day": "2024-09-12",
+   "exit_day": "2024-09-27",
+   "sessions": 11,
+   "result_pct": -1.392109,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PLTR",
+   "entry_day": "2024-09-09",
+   "exit_day": "2024-09-27",
+   "sessions": 14,
+   "result_pct": 6.367568,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RSI",
+   "entry_day": "2024-09-12",
+   "exit_day": "2024-10-01",
+   "sessions": 13,
+   "result_pct": 2.797151,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BZ",
+   "entry_day": "2024-09-24",
+   "exit_day": "2024-10-08",
+   "sessions": 10,
+   "result_pct": 13.563356,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "TME",
+   "entry_day": "2024-09-24",
+   "exit_day": "2024-10-08",
+   "sessions": 10,
+   "result_pct": 6.466661,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EDU",
+   "entry_day": "2024-09-26",
+   "exit_day": "2024-10-09",
+   "sessions": 9,
+   "result_pct": 5.115539,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LI",
+   "entry_day": "2024-09-17",
+   "exit_day": "2024-10-09",
+   "sessions": 16,
+   "result_pct": 30.397821,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SN",
+   "entry_day": "2024-08-30",
+   "exit_day": "2024-10-10",
+   "sessions": 28,
+   "result_pct": 12.807195,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "ZETA",
+   "entry_day": "2024-10-09",
+   "exit_day": "2024-10-11",
+   "sessions": 2,
+   "result_pct": -13.277228,
+   "reason": "stop"
+  },
+  {
+   "symbol": "CRGY",
+   "entry_day": "2024-10-02",
+   "exit_day": "2024-10-15",
+   "sessions": 9,
+   "result_pct": 0.522203,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CZR",
+   "entry_day": "2024-10-02",
+   "exit_day": "2024-10-21",
+   "sessions": 13,
+   "result_pct": 1.877117,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NET",
+   "entry_day": "2024-10-10",
+   "exit_day": "2024-10-22",
+   "sessions": 8,
+   "result_pct": -4.421821,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "UA",
+   "entry_day": "2024-10-15",
+   "exit_day": "2024-10-22",
+   "sessions": 5,
+   "result_pct": -4.378077,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NCLH",
+   "entry_day": "2024-10-09",
+   "exit_day": "2024-10-23",
+   "sessions": 10,
+   "result_pct": 1.329049,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NXE",
+   "entry_day": "2024-10-16",
+   "exit_day": "2024-10-23",
+   "sessions": 5,
+   "result_pct": -6.195968,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LYFT",
+   "entry_day": "2024-10-11",
+   "exit_day": "2024-10-25",
+   "sessions": 10,
+   "result_pct": -1.495612,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HOOD",
+   "entry_day": "2024-10-08",
+   "exit_day": "2024-10-31",
+   "sessions": 17,
+   "result_pct": -8.369693,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MRVL",
+   "entry_day": "2024-10-15",
+   "exit_day": "2024-10-31",
+   "sessions": 12,
+   "result_pct": 0.784904,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BCRX",
+   "entry_day": "2024-10-22",
+   "exit_day": "2024-11-04",
+   "sessions": 9,
+   "result_pct": -11.912031,
+   "reason": "stop"
+  },
+  {
+   "symbol": "HLF",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-13",
+   "sessions": 9,
+   "result_pct": 8.500717,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MBLY",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-14",
+   "sessions": 10,
+   "result_pct": 13.699616,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NCLH",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-14",
+   "sessions": 10,
+   "result_pct": 5.182847,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "NWL",
+   "entry_day": "2024-10-25",
+   "exit_day": "2024-11-14",
+   "sessions": 14,
+   "result_pct": 2.535117,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "RBLX",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-15",
+   "sessions": 11,
+   "result_pct": -2.01219,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "GME",
+   "entry_day": "2024-10-28",
+   "exit_day": "2024-12-02",
+   "sessions": 24,
+   "result_pct": 19.85369,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "LMND",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-12-02",
+   "sessions": 21,
+   "result_pct": 92.949571,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "AHR",
+   "entry_day": "2024-11-25",
+   "exit_day": "2024-12-04",
+   "sessions": 6,
+   "result_pct": -0.934264,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "CC",
+   "entry_day": "2024-11-21",
+   "exit_day": "2024-12-04",
+   "sessions": 8,
+   "result_pct": 2.191336,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "YPF",
+   "entry_day": "2024-11-04",
+   "exit_day": "2024-12-04",
+   "sessions": 21,
+   "result_pct": 44.19571,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "EQX",
+   "entry_day": "2024-12-04",
+   "exit_day": "2024-12-06",
+   "sessions": 2,
+   "result_pct": -5.424827,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BBWI",
+   "entry_day": "2024-11-25",
+   "exit_day": "2024-12-12",
+   "sessions": 12,
+   "result_pct": 4.432775,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "BILI",
+   "entry_day": "2024-12-09",
+   "exit_day": "2024-12-13",
+   "sessions": 4,
+   "result_pct": -14.734167,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "VSTS",
+   "entry_day": "2024-11-21",
+   "exit_day": "2024-12-13",
+   "sessions": 15,
+   "result_pct": 2.855293,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DOCU",
+   "entry_day": "2024-12-06",
+   "exit_day": "2024-12-18",
+   "sessions": 8,
+   "result_pct": -13.433651,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "MIR",
+   "entry_day": "2024-11-19",
+   "exit_day": "2024-12-18",
+   "sessions": 20,
+   "result_pct": 7.149869,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "PRMB",
+   "entry_day": "2024-12-09",
+   "exit_day": "2024-12-18",
+   "sessions": 7,
+   "result_pct": -0.900485,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "SSRM",
+   "entry_day": "2024-12-06",
+   "exit_day": "2024-12-18",
+   "sessions": 8,
+   "result_pct": 8.867257,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "HAPN",
+   "entry_day": "2024-12-16",
+   "exit_day": "2024-12-19",
+   "sessions": 3,
+   "result_pct": -9.080357,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "DOCS",
+   "entry_day": "2024-12-20",
+   "exit_day": "2024-12-30",
+   "sessions": 5,
+   "result_pct": -7.649029,
+   "reason": "closed under its 10-day average"
+  },
+  {
+   "symbol": "JBLU",
+   "entry_day": "2024-12-04",
+   "exit_day": "2024-12-31",
+   "sessions": 18,
+   "result_pct": 19.697316,
+   "reason": "last close on record"
+  }
+ ]
+}
