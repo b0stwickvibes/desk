@@ -318,10 +318,8 @@ function jetty(g) {
     mesh(new THREE.CylinderGeometry(0.3, 0.16, 0.09, 12), trim, x, 1.58, 0, end);
   }
   g.add(end);
-  // unseen tap targets kept low over the deck and close round the scales, so they take no tap meant for a tower behind
-  const unseen = new THREE.MeshBasicMaterial({ visible: false });
-  mesh(new THREE.BoxGeometry(8.2, 0.9, 1.2), unseen, -0.8, 0.5, 0, g);
-  mesh(new THREE.BoxGeometry(1.9, 2.8, 1.2), unseen, 4, 1.4, 0, g);
+  // one unseen tap target, close round the scales; the deck is tapped only where it is drawn, so it takes no tap meant for a tower behind
+  mesh(new THREE.BoxGeometry(1.9, 2.8, 1.2), new THREE.MeshBasicMaterial({ visible: false }), 4, 1.4, 0, g);
   return { top: 2.8, lamps, trim };
 }
 
@@ -959,6 +957,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     watching: { lamp: 0.6, tint: C.warm, halo: 0.1, ring: true },
     holding: { lamp: 1.15, tint: C.warm, halo: 0.18, beam: C.amber, strength: 0.6 },
     win: { lamp: 1.2, tint: 0x9dffd0, halo: 0.34, beam: C.jade, strength: 0.85, boat: C.jade, halocolor: C.jade },
+    even: { lamp: 1.05, tint: C.warm, halo: 0.22, beam: C.amber, strength: 0.75, boat: C.amber },
     loss: { lamp: 0.95, tint: 0xff7a62, halo: 0.28, beam: C.cinnabar, strength: 0.85, boat: C.cinnabar, halocolor: C.cinnabar },
     missed: { lamp: 0.05, tint: C.cool, halo: 0, flag: true },
     shut: { lamp: 0.09, tint: C.cool, halo: 0 },
@@ -969,10 +968,11 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     for (const b of state.bots) {
       const p = plots[b.id];
       if (!p) continue;
-      const key = b.state === 'sold' ? (b.soldPct > 0 ? 'win' : 'loss') : b.state;
+      // a sale at exactly 0.00% is neither a win nor a loss: amber
+      const key = b.state === 'sold' ? (b.soldPct > 0 ? 'win' : b.soldPct < 0 ? 'loss' : 'even') : b.state;
       const look = LOOK[key] ?? LOOK.norecord;
       // a ring spreads over the water the moment a tower buys or sells
-      const traded = key === 'win' || key === 'loss' || (key === 'holding' && b.position?.days === 0);
+      const traded = key === 'win' || key === 'loss' || key === 'even' || (key === 'holding' && b.position?.days === 0);
       if (p.state && p.state !== key && traded && p.pulse) {
         p.pulseAt = clock.getElapsedTime();
         p.pulse.material.color.set(look.beam);
@@ -1044,6 +1044,9 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       p.mastTo = run.slice(-10).map((x) => new THREE.Color(x === 'missed' ? C.cinnabar : dim(x) ? 0x40356e : C.jade).multiplyScalar(x === 'missed' ? 1.7 : dim(x) ? 1 : 1.25));
       p.mast.forEach((b, i) => {
         b.visible = i < p.mastTo.length;
+        // a day with no record is an empty slot: a thin slat, so an unused mast reads as empty and not as unlit
+        const empty = dim(run.slice(-10)[i]);
+        b.scale.set(empty ? 0.5 : 1, empty ? 0.22 : 1, 1);
         if (b.visible) b.material.color.copy(p.mastTo[i]).multiplyScalar(reducedMotion ? 1 : 0.15);
       });
       p.mastAt = reducedMotion ? null : now;

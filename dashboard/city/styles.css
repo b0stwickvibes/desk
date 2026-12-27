@@ -102,7 +102,7 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
 .strip { grid-area: strip; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-block: 1px solid var(--line); min-width: 0; }
 .controls { display: flex; gap: 6px; flex: none; }
 .controls #play { min-width: 76px; }
-.strip ol { display: flex; gap: 4px; list-style: none; overflow-x: auto; position: relative; padding: 3px; min-width: 0; }
+.strip ol { scroll-padding-left: 84px; display: flex; gap: 4px; list-style: none; overflow-x: auto; position: relative; padding: 3px; min-width: 0; }
 .strip li { flex: none; }
 .strip li button { width: 72px; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; line-height: 1.25; border-bottom-width: 4px; }
 .strip li span { font-size: 11px; color: var(--muted); }
@@ -149,6 +149,10 @@ tfoot th, tfoot td { border-top: 2px solid var(--magenta); font-weight: 700; }
 .dots { display: inline-flex; gap: 3px; vertical-align: middle; }
 .dots i { width: 9px; height: 14px; background: var(--jade); }
 .dots i.bad { background: var(--cinnabar); }
+.dots.big { gap: 4px; }
+.dots.big i { width: 18px; height: 24px; }
+.strip li.whose { width: 76px; display: flex; flex-direction: column; justify-content: center; padding: 0 4px; line-height: 1.25; position: sticky; left: 0; z-index: 1; background: var(--ink); }
+.strip li.whose strong { font-size: 12.5px; color: var(--text); }
 .dots i.gap { background: none; outline: 1px dashed var(--muted); outline-offset: -1px; }
 .alerts { display: flex; flex-direction: column; gap: 4px; }
 .alerts ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }

@@ -208,3 +208,13 @@ def test_a_held_bot_with_no_line_is_a_gap_and_a_shut_newest_day_does_not_hide_it
     # Jan 7: IBS QQQ still holds its shares but wrote nothing, so it is a gap; the size change is said, and no quiet-day sentence
     assert got["briefs"][2] == "1 of 4 bots ran without a fault. No line in the log for IBS QQQ, IBS SPY and Month-End TLT. Vol Target SPY changed its size to 70%."
     assert got["gaps"]["ibs-qqq"] == 1 and got["gaps"]["vol-spy"] == 0
+
+
+def test_a_skip_that_is_a_fault_reads_as_failed_and_no_room_to_buy_stays_a_decision() -> None:
+    rows = _desk(("2027-01-05", "QQQ", "skip", "", 600.0, "", "", "today's range is zero or unreadable"),
+                 ("2027-01-05", "SPY", "skip", 0, 690.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2); no room to buy (room $0)"))
+    d = feed.build(rows, [], NOW)
+    said = {x["bot"]: x["text"] for x in d["thoughts"]}
+    state = {b["id"]: b["state"] for b in d["bots"]}
+    assert said["ibs-qqq"] == "ERROR: could not decide: today's range is zero or unreadable" and state["ibs-qqq"] == "missed"
+    assert said["ibs-spy"].endswith("no room to buy (room $0)") and state["ibs-spy"] == "watching"

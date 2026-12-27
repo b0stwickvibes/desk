@@ -242,6 +242,11 @@ function render() {
   updateLabels(s);
   updatePanel(s);
   updateWire(s);
+  if (stripBot() !== stripFor) {
+    const held = document.activeElement?.closest?.('#days') ? document.activeElement.dataset.i : null;
+    buildStrip();
+    if (held != null) $('days').querySelector(`[data-i="${held}"]`)?.focus();
+  }
   updateStrip();
   $('prev').disabled = index === 0;
   $('next').disabled = index === states.length - 1;
@@ -620,6 +625,15 @@ function botPanel(b, s) {
     out.push(el('p', { class: 'small' },
       `Now holding ${p.qty} shares of ${b.symbol}, bought ${p.entry_day ? dayName(p.entry_day) : 'on an earlier day'} at ${money(p.entry_px)}. No result until it sells.`));
   }
+  const run = runOf(lastWeekdays(states, s.index), b.id);
+  const n = (...keys) => run.filter((x) => keys.includes(x)).length;
+  const none = n('norecord'), shut = n('shut');
+  if (run.length) out.push(el('h3', {}, run.length === 1 ? 'Last weekday' : `Last ${run.length} weekdays`),
+    el('p', {}, el('span', { class: 'dots big', 'aria-hidden': 'true' },
+      ...run.map((x) => el('i', { class: x === 'missed' ? 'bad' : x === 'norecord' || x === 'shut' ? 'gap' : '' })))),
+    el('p', { class: 'small' }, none === run.length
+      ? `No line in the log for ${b.name} on any of these days, so the mast beside its tower is empty.`
+      : `Ran on ${run.length - none - shut - n('missed')}, failed on ${n('missed')}, no record on ${none}${shut ? `, logged the market as shut on ${shut}` : ''}. Oldest on the left; the mast beside its tower shows the same days, oldest at the foot.`));
   out.push(receipt(b));
   return out;
 }
@@ -655,20 +669,36 @@ function receipt(b) {
 
 // ---- day strip ----
 
+/** The strip shows every bot together, or, while one tower is open, that bot's own days. */
+let stripFor = null;
+const stripBot = () => (states[0].bots.some((b) => b.id === view) ? view : null);
+
 function buildStrip() {
+  stripFor = stripBot();
+  const name = stripFor && states[0].bots.find((b) => b.id === stripFor).name;
   $('days').replaceChildren(
+    el('li', { class: 'whose' }, el('span', {}, 'Days for'), el('strong', {}, name ?? 'all bots')),
     ...states.map((s, i) => {
+      const one = stripFor && s.bots.find((b) => b.id === stripFor);
       const sold = s.bots.filter((b) => b.state === 'sold');
       const missed = s.bots.some((b) => b.state === 'missed');
       const [kind, text] = s.shut
         ? ['shut', 'shut']
+        : stripFor
+          ? !one || one.note == null
+            ? ['shut', 'no record']
+            : one.state === 'missed'
+              ? ['missed', 'run failed']
+              : one.state === 'sold'
+                ? [tone(one.soldPct), pct(one.soldPct)]
+                : one.state === 'shut' ? ['shut', 'logged shut'] : ['flat', 'ran']
         : missed
           ? ['missed', 'run failed']
           : sold.length
             ? [tone(s.dayResult), pct(s.dayResult)]
             : ['flat', 'no sale'];
       return el('li', {},
-        el('button', { type: 'button', class: kind, 'data-i': i, onclick: () => go(i, true), 'aria-label': `${dayName(s.date)}: ${text}` },
+        el('button', { type: 'button', class: kind, 'data-i': i, onclick: () => go(i, true), 'aria-label': `${dayName(s.date)}${name ? `, ${name}` : ''}: ${text}` },
           el('span', {}, dayName(s.date, { weekday: 'short' })),
           el('strong', {}, dayName(s.date, { month: 'short', day: 'numeric' })),
           el('em', {}, text)));
@@ -679,7 +709,7 @@ function buildStrip() {
 function updateStrip() {
   const list = $('days');
   for (const b of list.querySelectorAll('button')) b.setAttribute('aria-current', Number(b.dataset.i) === index ? 'date' : 'false');
-  const tile = list.children[index];
+  const tile = list.children[index + 1]; // the first item is the "Days for" caption
   list.scrollLeft = tile.offsetLeft - list.clientWidth / 2 + tile.offsetWidth / 2;
 }
 

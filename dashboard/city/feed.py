@@ -93,7 +93,9 @@ def build(desk_rows: list[dict], vol_rows: list[dict], now: datetime, is_open: C
         bot = IBS.get(sym, TLT if sym == "TLT" else None)
         if bot is None:
             continue
-        say(bot, stamp, f"{action.upper()}: {note}" if action in ("error", "missed") else note)
+        # "skip" has two meanings in the log: no room to buy (a decision), or the bot could not read enough to decide (a fault)
+        undecided = action == "skip" and "no room to buy" not in note
+        say(bot, stamp, f"ERROR: could not decide: {note}" if undecided else f"{action.upper()}: {note}" if action in ("error", "missed") else note)
         bots[bot]["last_ibs"], ibs_day[bot] = _f(r["ibs"]), day
         qty, px, result = _f(r["qty"]), _f(r["price"]), _f(r["result_pct"])
         if action in ("missed", "sell", "buy"):
