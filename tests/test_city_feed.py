@@ -144,3 +144,10 @@ def test_the_page_never_shows_a_holding_before_the_buy_or_hides_one_that_was_lat
     assert by["2027-01-25"]["month-tlt"][0] == "holding" and by["2027-01-26"]["month-tlt"] == ["holding", 1, "2027-01-25"]
     assert by["2027-02-01"]["month-tlt"][0] == "missed" and by["2027-02-02"]["month-tlt"] == ["resting", None, None]
     assert by["2027-02-02"]["ibs-qqq"][2] == "2027-01-05"                            # still held on the newest day
+
+
+def test_an_undelivered_alert_is_a_failure_with_its_own_words_not_a_size_change() -> None:
+    d = feed.build([], _vol(("2027-01-05 15:46", "ALERT_FAILED", 0.2, 690.0, 0.54, "SELL due: target 40%, held weight not changed. imessage rc=1 secret detail")), NOW)
+    said = {(x["bot"], x["time_et"][:10]): x["text"] for x in d["thoughts"]}
+    assert said[("vol-spy", "2027-01-05")] == "ERROR: a size change is due but the alert could not be delivered"
+    assert {b["id"]: b["state"] for b in d["bots"]}["vol-spy"] == "missed" and "secret detail" not in json.dumps(d)

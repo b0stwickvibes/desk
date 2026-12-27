@@ -119,6 +119,8 @@ def build(desk_rows: list[dict], vol_rows: list[dict], now: datetime, is_open: C
         if action == "NO_SESSION":  # the job writes this whenever it sees no price for today, open market or not
             shut = day not in desk_ran and is_open(date.fromisoformat(day)) is not True
             say(VOL, when, SHUT if shut else "ERROR: the vol-target job found no price for today")
+        elif action == "ALERT_FAILED":  # the sum ran, but the message telling the owner did not get out
+            say(VOL, when, "ERROR: a size change is due but the alert could not be delivered")
         elif action == "ERROR" or weight is None:
             say(VOL, when, "ERROR: the vol-target run failed")
         else:  # its own note can carry order tickets and links; only the target is passed on
