@@ -392,6 +392,7 @@ function bayBridge(scene) {
   }
   dots(scene, lamps, C.orange, 0.09, 2);
   dots(scene, under, C.magenta, 0.16, 2);
+  return rise;
 }
 
 function wheel(scene) {
@@ -508,7 +509,14 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   scene.add(sky);
 
   mainland(scene);
-  bayBridge(scene);
+  const bridgeRise = bayBridge(scene);
+  // traffic on the bridge: headlights one way, tail lights the other
+  const carGeo = new THREE.SphereGeometry(0.1, 6, 5);
+  const cars = Array.from({ length: 16 }, (_, i) => {
+    const out = i % 2 === 0;
+    return { m: mesh(carGeo, neon(out ? 0xfff2d0 : C.cinnabar, 2.4), 0, 0, out ? -22.72 : -23.28, scene), dir: out ? 1 : -1, at: rnd() * 54, speed: 1.6 + rnd() * 1.4 };
+  });
+  cars.forEach((c) => c.m.position.set(c.at - 27, bridgeRise(c.at - 27) + 0.32, c.m.position.z));
   const bigWheel = wheel(scene);
   const skyBeams = searchlights(scene);
 
@@ -922,6 +930,11 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   function animate(t) {
     water.material.uniforms.t.value = t;
     sky.material.uniforms.t.value = t;
+    for (const c of cars) {
+      const x = ((((c.at + t * c.speed * c.dir) % 54) + 54) % 54) - 27;
+      c.m.position.x = x;
+      c.m.position.y = bridgeRise(x) + 0.32;
+    }
     chopper.position.set(Math.cos(t * 0.09) * 30, 17 + Math.sin(t * 0.4) * 0.8, -6 + Math.sin(t * 0.09) * 15);
     chopper.rotation.y = -t * 0.09 + Math.PI / 2;
     rotor.rotation.y = t * 22;

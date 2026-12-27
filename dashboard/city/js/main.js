@@ -19,6 +19,7 @@ const tone = (n) => (n > 0 ? 'win' : n < 0 ? 'loss' : 'flat');
 
 let data, states, index, scene;
 let view = 'home';
+const PANELS = ['home', 'ops', 'gate']; // panel pages that are not a building
 let cam = 'skyline';
 let tour = null;
 const VIEWS = [['skyline', 'Skyline'], ['helicopter', 'Helicopter'], ['waterline', 'Waterline'], ['bridge', 'Bridge']];
@@ -64,9 +65,34 @@ async function start() {
   $('next').onclick = () => go(index + 1, true);
   $('latest').onclick = () => go(states.length - 1, true);
   $('play').onclick = () => (timer ? stop() : play());
+  // a wall screen: add ?tour to the address and the tour starts by itself
+  if (scene && new URLSearchParams(location.search).has('tour')) startTour();
+  // when the daily run writes a newer file, show it without anyone pressing reload
+  if (loaded.source === 'live') {
+    setInterval(async () => {
+      try {
+        const res = await fetch('data/live.json', { cache: 'no-store' });
+        const next = res.ok ? await res.json() : null;
+        if (next?.generated_et && next.generated_et !== data.generated_et) location.reload();
+      } catch {
+        // the next check will try again; the file-age line on the operations board shows if it keeps failing
+      }
+    }, 5 * 60 * 1000);
+  }
   $('wire').onclick = () => $('wire').classList.toggle('paused');
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') open('home');
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select')) return;
+    const onButton = !!e.target.closest?.('button');
+    if (e.key === 'ArrowLeft') go(index - 1, true);
+    else if (e.key === 'ArrowRight') go(index + 1, true);
+    else if (e.key === ' ' && !onButton) {
+      e.preventDefault();
+      $('play').click();
+    } else if (VIEWS[Number(e.key) - 1] && !onButton) {
+      stopTour();
+      setCam(VIEWS[Number(e.key) - 1][0]);
+    } else if (e.key.toLowerCase() === 't' && !onButton) $('tour').click();
   });
 }
 
@@ -149,11 +175,11 @@ function stopTour() {
 function open(id, touring = false) {
   if (id === LOT_ID) return;
   if (!touring) stopTour();
-  const leaving = view !== 'home' && view !== 'ops';
+  const leaving = !PANELS.includes(view);
   view = id;
   render();
   scene?.select(view);
-  if (id === 'home' || id === 'ops') {
+  if (PANELS.includes(id)) {
     if (leaving && !touring) setCam('skyline');
   } else {
     cam = id;
@@ -265,7 +291,7 @@ function updatePanel(s) {
   const panel = $('panel');
   const hadFocus = panel.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
-  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : overview(s)));
+  panel.replaceChildren(...(bot ? botPanel(bot, s) : view === 'house' ? payBook(s) : view === 'ops' ? opsBoard(s) : view === 'gate' ? judgingBoard(s) : overview(s)));
   if (hadFocus) panel.querySelector(`[data-focus="${hadFocus}"]`)?.focus();
 }
 
@@ -283,6 +309,76 @@ function overview(s) {
             el('span', {}, stateWords(b)))))),
     el('button', { type: 'button', class: 'primary', 'data-focus': 'book', onclick: () => open('house') }, 'Open the pay book'),
     el('button', { type: 'button', 'data-focus': 'ops', onclick: () => open('ops') }, 'Open the operations board'),
+    el('button', { type: 'button', 'data-focus': 'gate', onclick: () => open('gate') }, 'Open the judging board'),
+    ...whatsNext(),
+    el('p', { class: 'small keys' }, 'Keys: left and right arrows change the day, space plays, 1 to 4 move the camera, T tours.'),
+  ];
+}
+
+// ---- what happens next: worked out from the clock, not from the log ----
+
+function whatsNext() {
+  const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const weekday = (d) => d.getDay() % 6 !== 0;
+  const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const run = new Date(ny);
+  if (!weekday(run) || run.getHours() * 60 + run.getMinutes() >= 15 * 60 + 45) do run.setDate(run.getDate() + 1); while (!weekday(run));
+  // the last five weekdays of this month; a holiday in that stretch moves the start a day earlier
+  const last = new Date(ny.getFullYear(), ny.getMonth() + 1, 0);
+  const span = [];
+  for (const d = new Date(last); span.length < 5; d.setDate(d.getDate() - 1)) if (weekday(d)) span.unshift(new Date(d));
+  const today = new Date(ny.getFullYear(), ny.getMonth(), ny.getDate());
+  const month = today > span[4]
+    ? 'The window for this month has passed.'
+    : today >= span[0]
+      ? `Open now, through about ${fmt(span[4])}.`
+      : `Opens about ${fmt(span[0])}.`;
+  return [
+    el('h3', {}, 'What happens next'),
+    el('dl', { class: 'next' },
+      el('dt', {}, 'Next daily run'), el('dd', {}, `${fmt(run)}, 3:45 pm New York time, if the market is open`),
+      el('dt', {}, 'Month-end window'), el('dd', {}, month)),
+    el('p', { class: 'small' }, 'Worked out from the date today. A market holiday can move either by a day.'),
+  ];
+}
+
+// ---- judging board: the six lines the dip buyers must pass before real money is discussed ----
+
+function judgingBoard(s) {
+  const mine = data.trades.filter((t) => t.bot.startsWith('ibs-') && t.exit_day <= s.date).sort((a, b) => a.exit_day.localeCompare(b.exit_day));
+  const n = mine.length;
+  const need = data.gate.needed;
+  const won = mine.filter((t) => t.result_pct > 0);
+  const gain = won.reduce((x, t) => x + t.result_pct, 0);
+  const lost = -mine.filter((t) => t.result_pct < 0).reduce((x, t) => x + t.result_pct, 0);
+  let peak = 0, total = 0, drop = 0;
+  for (const t of mine) {
+    total += t.result_pct;
+    peak = Math.max(peak, total);
+    drop = Math.max(drop, peak - total);
+  }
+  const none = 'no trades yet';
+  const rows = [
+    ['Finished trades', `${need} or more`, String(n), n >= need],
+    ['Share that won', '56% or more', n ? `${Math.round((100 * won.length) / n)}%` : none, n ? won.length / n >= 0.56 : null],
+    ['Money won for each $1 lost', '$1.30 or more', !n ? none : lost ? `$${(gain / lost).toFixed(2)}` : 'no losses yet', !n ? null : lost ? gain / lost >= 1.3 : true],
+    ['Average trade', '+0.15% or more', n ? pct(total / n) : none, n ? total / n >= 0.15 : null],
+    ['Worst losing stretch', 'under 15%', n ? `${drop.toFixed(2)}%` : none, n ? drop < 15 : null],
+    ['Fill price against the close', 'within 0.05%', 'not measured', null],
+  ];
+  const word = (ok) => (ok === null ? 'no reading' : ok ? 'passing' : 'not passing');
+  return [
+    backButton(),
+    el('h2', {}, 'Judging board'),
+    el('p', { class: 'small' }, `The dip buyers on QQQ and SPY, up to ${dayName(s.date)}. All six lines must pass, and not before ${need} trades.`),
+    el('table', { class: 'gate' },
+      el('thead', {}, el('tr', {}, ...['Line', 'Needs', 'Now', 'Status'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, ...rows.map(([name, needs, now, ok]) =>
+        el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, needs), el('td', {}, now), el('td', { class: ok === null ? '' : ok ? 'win' : 'loss' }, word(ok)))))),
+    el('p', { class: n >= need ? 'small' : 'stale' }, n >= need
+      ? 'Enough trades to judge.'
+      : `Too early to judge: ${n} of ${need} trades. A line that reads as passing now can still fail later.`),
+    el('p', { class: 'small' }, 'Results are in percent a trade, with no costs taken off. The worst losing stretch adds those percents up, so it is a guide, not an account balance. Fill price is not measured because the dry run sends no orders.'),
   ];
 }
 
