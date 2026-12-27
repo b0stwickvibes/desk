@@ -88,6 +88,9 @@ def test_the_basket_is_thirty_names_and_an_incomplete_one_does_not_run(tmp_path)
         (tmp_path / f"{name}.csv").write_text(body, encoding="utf-8")
         with pytest.raises(SystemExit, match=word):   # a short or broken file is refused, never read as a delisting
             run.load(["FULL", name], tmp_path, run.FIRST_LOOK)
+    (tmp_path / "LATER.csv").write_text(full + "2025-01-02,not,read,ever\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="LATER: a row dated 2025-01-02 is outside"):   # refused on the date, before the prices are parsed
+        run.load(["LATER"], tmp_path, run.FIRST_LOOK)
     (tmp_path / "GAP.csv").write_text(full.replace("2022-01-05,10,9,9.5\n", ""), encoding="utf-8")
     assert len(run.load(["FULL", "GAP"], tmp_path, run.FIRST_LOOK)["GAP"]) == 4   # a missing day in the middle is allowed
     with pytest.raises(SystemExit, match="no bars for AMGN"):
@@ -150,3 +153,42 @@ def test_a_tie_survives_the_rounding_of_adjusted_prices() -> None:
     z = tuple(round(x * k, 6) for x in (40.4, 40.0, 40.04))
     trades, _ = run.simulate(bars(ZZZ=[z, MID, HIGH, MID], AAA=[a, (100.0, 90.0, 95.0), (100.0, 90.0, 99.5), (100.0, 90.0, 95.0)]), slots=1)
     assert [t.symbol for t in trades] == ["AAA"]
+
+
+def test_the_second_source_keeps_the_same_shape_and_refuses_anything_outside_the_period() -> None:
+    import fetch_other
+
+    pages = [{"bars": [{"t": "2022-01-04T05:00:00Z", "h": 11, "l": 9, "c": 10}], "next_page_token": "x"},
+             {"bars": [{"t": "2022-01-03T05:00:00Z", "h": 10.1234567, "l": 9, "c": 9.5}]}]
+    assert fetch_other.rows_from(pages, run.FIRST_LOOK) == [("2022-01-03", 10.123457, 9.0, 9.5), ("2022-01-04", 11.0, 9.0, 10.0)]
+    with pytest.raises(SystemExit, match="2025-01-02 is outside"):
+        fetch_other.rows_from([{"bars": [{"t": "2025-01-02T05:00:00Z", "h": "not", "l": "read", "c": "ever"}]}], run.FIRST_LOOK)
+    with pytest.raises(SystemExit, match="twice"):
+        fetch_other.rows_from([{"bars": [pages[0]["bars"][0], pages[0]["bars"][0]]}], run.FIRST_LOOK)
+    with pytest.raises(SystemExit, match="held-back"):
+        fetch_other.fetch("WBA", (run.FIRST_LOOK[0], run.FIRST_LOOK[1] + timedelta(days=1)), "k", "s")
+    assert fetch_other.URL.startswith("https://data.alpaca.markets/")
+
+
+def test_the_second_source_never_follows_a_redirect_and_never_keeps_an_old_file(tmp_path, monkeypatch, capsys) -> None:
+    import urllib.request
+
+    import fetch_other
+
+    req = urllib.request.Request(fetch_other.URL.format(symbol="WBA"), headers={"APCA-API-SECRET-KEY": "s"})
+    assert fetch_other._NoRedirect().redirect_request(req, None, 302, "Found", {}, "https://elsewhere.example/y") is None
+    monkeypatch.setattr(fetch_other.run, "RAW", tmp_path)
+    monkeypatch.setenv("ALPACA_API_KEY", "PKmadeup")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "madeup-secret")
+    (tmp_path / "WBA.csv").write_text("day,high,low,close\n2022-01-03,10,9,9.5\n", encoding="utf-8")
+
+    def down(*args, **kwargs):
+        raise OSError("madeup-secret must not be printed")
+
+    monkeypatch.setattr(fetch_other, "_OPEN", down)
+    assert fetch_other.main() == 1
+    assert not (tmp_path / "WBA.csv").exists()
+    said = capsys.readouterr().out
+    assert "NOT downloaded (OSError)" in said and "madeup" not in said
+    monkeypatch.setenv("ALPACA_API_KEY", "AKlive")
+    assert fetch_other.main() == 1 and "paper" in capsys.readouterr().out

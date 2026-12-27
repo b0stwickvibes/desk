@@ -71,8 +71,13 @@ def load(symbols: list[str], folder: Path, window: tuple[date, date], ends_early
         if not path.exists():
             raise SystemExit(f"no bars for {s}: the basket is fixed at {len(symbols)} names, so the test does not run without it")
         with path.open(newline="", encoding="utf-8") as f:
-            days = {date.fromisoformat(r["day"]): (float(r["high"]), float(r["low"]), float(r["close"])) for r in csv.DictReader(f)}
-        out[s] = {d: b for d, b in days.items() if window[0] <= d <= window[1]}
+            days = {}
+            for r in csv.DictReader(f):
+                d = date.fromisoformat(r["day"])
+                if not window[0] <= d <= window[1]:  # refused before its prices are read: the held-back years stay shut
+                    raise SystemExit(f"{s}: a row dated {d} is outside {window[0]} to {window[1]}: refused")
+                days[d] = (float(r["high"]), float(r["low"]), float(r["close"]))
+        out[s] = days
         if not out[s]:
             raise SystemExit(f"{s} has no bars inside {window[0]} to {window[1]}")
         for d, (h, lo, c) in out[s].items():
@@ -184,7 +189,8 @@ def main(argv: list[str]) -> int:
         check_whole_period(data, FIRST_LOOK, FIRST_LOOK_SESSIONS)
         trades, curve = simulate(data)
         out = {"window": [d.isoformat() for d in FIRST_LOOK], "basket": BASKET, "slots": SLOTS, "cost_each_side": COST, "gate": GATE,
-               "result": score(trades, curve), "coverage": {s: [len(b), min(b).isoformat(), max(b).isoformat()] for s, b in data.items()},
+               "result": score(trades, curve), "second_source": sorted(OTHER_SOURCE),
+               "coverage": {s: [len(b), min(b).isoformat(), max(b).isoformat()] for s, b in data.items()},
                "trades": [{**asdict(t), "result_pct": round(t.result_pct, 6)} for t in trades]}
         (HERE / "result_first_look.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
         print(json.dumps(out["result"], indent=1))

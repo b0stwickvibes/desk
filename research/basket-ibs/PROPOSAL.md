@@ -1,7 +1,7 @@
 # Basket dip-buyer: one test, written before it is run
 
 **Status: APPROVED by Devin on 2026-12-27 for the first look only (2022 to 2024). The held-back years stay shut.**
-Not yet run: one of the 30 stocks has no price history from a free source (see "Blocked" at the end).
+Not yet run. One of the 30 stocks comes from a second price source (see "Walgreens comes from a second source").
 Paper research only: market-data requests, no orders of any kind. Raw prices stay out of Git and Drive.
 
 ## The question
@@ -99,10 +99,23 @@ Added the same day after a code review, still before any price was downloaded:
 A small script under `research/basket-ibs/` (not in `desk/`, which is at its size limit) that reuses the desk's own
 rule code, adds the 5-slot limit, and saves a results file. About half a day, including an independent re-count.
 
-## Blocked
+## Walgreens comes from a second source
 
-Walgreens (WBA) stopped trading in 2025. The free quote source the daily job uses no longer serves it, and neither does
-any other source this machine can reach without a key. Leaving it out would flatter the result, because it is the
-kind of stock the fixed list exists to keep in. Its prices can come from Alpaca's market-data service, which needs a
-paper data key and Devin's word to use one. Its file would then come from a second source, adjusted the same way
-(splits and dividends), and the results would record that one stock came from a different source.
+Walgreens (WBA) stopped trading in 2025 and the free quote source no longer serves it. Leaving it out would flatter the
+result. Devin approved, on 2026-12-27, using a paper data key for market-data requests only. `fetch_other.py` asks
+Alpaca's market-data service for WBA's daily prices for 2022-01-03 to 2024-12-31, adjusted the same way (splits and
+dividends), and the results file records that this one stock came from a second source. The other 29 were downloaded
+from the free source before this was written; only day counts were looked at (753 each), no prices and no result.
+
+## What this test cannot show
+
+It uses each day's final high, low and close, and buys and sells at that close. The live bots decide from a snapshot
+taken at 3:45 pm, fifteen minutes earlier. A pass here says the rule worked on closing prices; it does not show how the
+3:45 pm version would have done. Only paper trades can show that.
+
+Added before the run, after 29 of the files were downloaded but before any price or result was looked at:
+
+- A price row dated outside the period is refused before its numbers are read.
+- The 3-missing-days limit above applies to each stock on its own. The script already worked that way.
+- The second source may round adjusted prices differently from the first. If so, a day that sits almost exactly
+  on the 20% or 80% line could fall the other side for that one stock. This is disclosed, not corrected.
