@@ -14,7 +14,7 @@ from desk import caps as caps_mod
 from desk import halt, safety
 
 PREFIX = "desk-"
-ALLOWED_SYMBOLS = frozenset({"QQQ", "SPY"})
+ALLOWED_SYMBOLS = frozenset({"QQQM", "SPYM"})
 
 
 class LiveLocked(Exception):

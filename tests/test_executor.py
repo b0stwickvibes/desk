@@ -18,10 +18,10 @@ def ok_halt() -> None: return None
 def blocked() -> None: raise halt.OperatorHaltUnavailable("unreadable; entries blocked")
 
 
-def buy(sym="QQQ", qty=10, px=600.0): return Decision(sym, "buy", "x", 0.1, px, None, qty)
+def buy(sym="QQQM", qty=10, px=600.0): return Decision(sym, "buy", "x", 0.1, px, None, qty)
 
 
-def sell(sym="SPY", qty=40): return Decision(sym, "sell", "x", 0.9, 688.0, 3, qty)
+def sell(sym="SPYM", qty=40): return Decision(sym, "sell", "x", 0.9, 688.0, 3, qty)
 
 
 def run(decs, held=None, caps=CAPS, h=ok_halt, pos=None):
@@ -30,17 +30,17 @@ def run(decs, held=None, caps=CAPS, h=ok_halt, pos=None):
 
 def test_buy_would_send_with_client_id() -> None:
     [i] = run([buy()])
-    assert i.status == "would_send" and i.client_order_id == "desk-2026-12-08-QQQ-buy"
+    assert i.status == "would_send" and i.client_order_id == "desk-2026-12-08-QQQM-buy"
 
 
 def test_exits_first_and_not_blocked_by_halt_or_caps() -> None:
-    r = run([buy(), sell()], held={"SPY": 40}, caps=None, h=blocked)
+    r = run([buy(), sell()], held={"SPYM": 40}, caps=None, h=blocked)
     assert [i.side for i in r] == ["sell", "buy"]
     assert r[0].status == "would_send" and r[1].status == "refused"
 
 
-@pytest.mark.parametrize("d,held", [(sell(qty=41), {"SPY": 40}), (sell(), {}), (buy(qty=0), {}), (buy(qty=1.5), {}),
-                                     (buy(px=float("nan")), {}), (buy(px=-1), {}), (buy("AAPL"), {}), (buy(), {"QQQ": 5})])
+@pytest.mark.parametrize("d,held", [(sell(qty=41), {"SPYM": 40}), (sell(), {}), (buy(qty=0), {}), (buy(qty=1.5), {}),
+                                     (buy(px=float("nan")), {}), (buy(px=-1), {}), (buy("AAPL"), {}), (buy(), {"QQQM": 5})])
 def test_refusals(d, held) -> None:
     assert run([d], held=held)[0].status == "refused"
 
@@ -58,12 +58,12 @@ def test_duplicate_decision_refused() -> None:
 
 def test_outcome_and_record() -> None:
     now = datetime(2026, 12, 8, 20, 45, tzinfo=timezone.utc)
-    decs = [buy(), buy("SPY", qty=0)]
+    decs = [buy(), buy("SPYM", qty=0)]
     r = run(decs)
     assert executor.outcome(r, decs)[0] == "findings"
     rec = executor.record(DAY, now, r, decs, now=now)
     assert rec.run_key == "submit-2026-12-08" and rec.detail.startswith("DRY RUN")
-    assert executor.outcome([], [Decision("QQQ", "none", "x", 0.5)])[0] == "skipped"
+    assert executor.outcome([], [Decision("QQQM", "none", "x", 0.5)])[0] == "skipped"
 
 
 def test_no_broker_imports() -> None:
@@ -72,13 +72,13 @@ def test_no_broker_imports() -> None:
 
 
 def test_review_fixes() -> None:
-    assert run([Decision("QQQ", "sell", "x", 0.9, None, 3, 5)], held={"QQQ": 5})[0].status == "refused"   # price required
-    assert run([sell()], held={"SPY": 40.0})[0].status == "refused"                                       # float held
-    assert run([Decision("QQQ", "BUY", "x", 0.1, 600.0, None, 5)])[0].status == "refused"                 # unknown action not dropped
+    assert run([Decision("QQQM", "sell", "x", 0.9, None, 3, 5)], held={"QQQM": 5})[0].status == "refused"   # price required
+    assert run([sell()], held={"SPYM": 40.0})[0].status == "refused"                                       # float held
+    assert run([Decision("QQQM", "BUY", "x", 0.1, 600.0, None, 5)])[0].status == "refused"                 # unknown action not dropped
     r = run([buy(qty=0), buy()])
     assert [i.status for i in r] == ["refused", "would_send"]                                             # refused one doesn't poison
-    assert run([buy()], held={"QQQ": -5})[0].status == "refused"
-    assert run([buy()], pos={"QQQ": "x"})[0].status == "refused"                                          # TypeError -> refusal
+    assert run([buy()], held={"QQQM": -5})[0].status == "refused"
+    assert run([buy()], pos={"QQQM": "x"})[0].status == "refused"                                          # TypeError -> refusal
 
 
 def test_first_decision_owns_client_id_and_naive_clock_fails_row() -> None:

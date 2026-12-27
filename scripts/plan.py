@@ -2,7 +2,8 @@
 WOULD send, prints them, and stops. It imports no broker, database or order code and cannot place anything.
 
   python scripts/plan.py --sample
-  python scripts/plan.py --input day.json     # {"day","asof","equity","bars":{SYM:{high,low,close}},"positions":[{symbol,qty,entry_day}],"holidays":[...]}
+  python scripts/plan.py --input day.json     # {"day","asof","equity","bars":{SYM:{high,low,close}},"trade_px":{SYM:price},"positions":[{symbol,qty,entry_day}],"holidays":[...]}
+SYM is the traded fund (QQQM, SPYM). "bars" is the day of the fund it follows (QQQ, SPY); "trade_px" is its own last price.
 
 --input also needs "asof" (when the prices were read, with a timezone) and is refused unless the prices are
 from today, under 5 minutes old, and the clock is 20 to 10 minutes before the close (15:40 to 15:50 ET).
@@ -21,14 +22,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from desk import ibs, static_calendar  # noqa: E402
 
-SYMBOLS = frozenset({"QQQ", "SPY"})
+SYMBOLS = frozenset(ibs.SIGNAL)  # the funds the desk trades
 ET = ZoneInfo("America/New_York")
 MAX_PRICE_AGE = timedelta(minutes=5)
 WINDOW_OPENS, WINDOW_SHUTS = timedelta(minutes=20), timedelta(minutes=10)  # before the close
 
 SAMPLE = {"day": "2026-12-08", "equity": 83000.0, "holidays": [],
-          "bars": {"QQQ": {"high": 612.0, "low": 600.0, "close": 601.5}, "SPY": {"high": 690.0, "low": 684.0, "close": 688.0}},
-          "positions": [{"symbol": "SPY", "qty": 40, "entry_day": "2026-12-03"}]}
+          "bars": {"QQQM": {"high": 612.0, "low": 600.0, "close": 601.5}, "SPYM": {"high": 690.0, "low": 684.0, "close": 688.0}},
+          "trade_px": {"QQQM": 250.0, "SPYM": 80.0},
+          "positions": [{"symbol": "SPYM", "qty": 40, "entry_day": "2026-12-03"}]}
 
 
 class PlanError(ValueError):
@@ -123,6 +125,7 @@ def plan(data: dict) -> list[ibs.Decision]:
         day = date.fromisoformat(str(data["day"]))
         equity = _num(data["equity"], "equity")
         bars = _bars(data["bars"])
+        px = {s: _num((data.get("trade_px") or {}).get(s), f"{s} trade price") for s in bars}  # no price, no plan
         hold = _positions(data.get("positions", []), day)
         holidays = {date.fromisoformat(h) for h in data.get("holidays", [])}
     except (KeyError, ValueError, TypeError) as exc:
@@ -148,8 +151,10 @@ def plan(data: dict) -> list[ibs.Decision]:
         d = ibs.decide(sym, bars.get(sym), held_qty=float(q), days_held=held_days)
         if d.action == "sell":
             d.qty = q  # exits the whole position
+        if sym in px:
+            d.price = px[sym]  # shares are sized and results counted at the traded fund's price
         decisions.append(d)
-    value = {s: q * bars[s]["close"] for s, (q, _) in hold.items()}
+    value = {s: q * px[s] for s, (q, _) in hold.items()}
     return ibs.size_buys(decisions, equity=equity, held_value=value)
 
 

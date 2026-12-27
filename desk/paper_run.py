@@ -98,7 +98,7 @@ def run(now: datetime, *, trading: Any, dr: Any, caps: caps_mod.Caps | None, boo
         why = str(exc) if isinstance(exc, safety.SafetyHalt) else f"{type(exc).__name__}: {exc}"
         return done("failed", f"nothing sent: {why}")
 
-    own, held, bars, asof, exposed = desk_holdings(seen), {}, {}, {}, []
+    own, held, bars, asof, exposed, px = desk_holdings(seen), {}, {}, {}, [], {}
     base = {"day": day.isoformat(), "close_et": shut.strftime("%H:%M"), "holidays": [h.isoformat() for h in dr.HOLIDAYS_2027]}
     for sym in sorted(plan_mod.SYMBOLS):  # anything else in the account is not the desk's and is left alone
         q = None
@@ -108,10 +108,13 @@ def run(now: datetime, *, trading: Any, dr: Any, caps: caps_mod.Caps | None, boo
             mine = own.get(sym, ("", 0))[1]
             if q != mine:
                 raise ValueError(f"account holds {q:g} but the desk's open buy is {mine}: not touched")
-            quote = (fetch or dr.fetch)(sym)
+            quote, mine_q = (fetch or dr.fetch)(plan_mod.ibs.SIGNAL[sym]), (fetch or dr.fetch)(sym)  # the day that decides; the fund bought
             bar = {k: quote[k] for k in ("high", "low", "close")}
-            plan_mod.check_fresh({**base, "asof": quote["asof"].isoformat()}, now)
-            plan_mod._bars({sym: bar})
+            for q2 in (quote, mine_q):  # each quote on its own: fresh, and its last price inside its own day's range
+                plan_mod.check_fresh({**base, "asof": q2["asof"].isoformat()}, now)
+                plan_mod._bars({sym: {k: q2[k] for k in ("high", "low", "close")}})
+            quote = {**quote, "asof": min(quote["asof"], mine_q["asof"])}
+            px[sym] = mine_q["close"]
         except Exception as exc:  # noqa: BLE001 - this symbol sits out; the other still runs
             notes.append(f"{sym} left out: {exc if isinstance(exc, (plan_mod.PlanError, ValueError)) else type(exc).__name__}"[:120])
             if q != 0:  # shares sit in the account that this run cannot size against: no buys anywhere
@@ -139,7 +142,7 @@ def run(now: datetime, *, trading: Any, dr: Any, caps: caps_mod.Caps | None, boo
     stop = (f"{', '.join(exposed)} shares are in the account but left out of this run" if exposed else "") or book_stop or loss_stop or (f"the desk already sent orders today ({', '.join(today)})" if today else "")
 
     try:
-        data = {**base, "asof": min(asof.values()).isoformat(), "equity": book, "bars": bars,
+        data = {**base, "asof": min(asof.values()).isoformat(), "equity": book, "bars": bars, "trade_px": px,
                 "positions": [{"symbol": s, "qty": q, "entry_day": own[s][0]} for s, q in held.items()]}
         decisions = plan_mod.plan(data)
     except Exception as exc:  # noqa: BLE001

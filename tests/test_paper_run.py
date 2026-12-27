@@ -53,7 +53,7 @@ _buy = _order
 
 
 def _quotes(now, qqq, spy):
-    bars = {"QQQ": qqq, "SPY": spy}
+    bars = {"QQQM": qqq, "SPYM": spy, "QQQ": qqq, "SPY": spy}
     return lambda s: {**dict(zip(("high", "low", "close"), bars[s])), "asof": now - timedelta(seconds=20)}
 
 
@@ -72,14 +72,14 @@ def _sent(t):
     return [(q.symbol, str(q.side).lower().split(".")[-1], int(q.qty)) for q in t.sent]
 
 
-HELD_QQQ = dict(positions=[_pos("QQQ", 16, 619.0)], orders=[_buy("QQQ", "2026-12-07")])
+HELD_QQQ = dict(positions=[_pos("QQQM", 16, 619.0)], orders=[_buy("QQQM", "2026-12-07")])
 
 
 def test_not_armed_sends_nothing_but_says_what_it_would() -> None:
     t = _Trading()
     r = _go(t, armed=False)
     assert not t.sent and not r.results and r.exit_code == 0
-    assert [(i.symbol, i.side, i.qty, i.status) for i in r.intents] == [("QQQ", "buy", 16, "would_send")]
+    assert [(i.symbol, i.side, i.qty, i.status) for i in r.intents] == [("QQQM", "buy", 16, "would_send")]
     assert r.record.detail.startswith("DRY RUN ") and r.record.run_key == "submit-2026-12-08"
 
 
@@ -87,7 +87,7 @@ def test_armed_buy_is_a_closing_order_sized_on_the_book_not_the_account() -> Non
     t = _Trading(equity=82_000.0)
     r = _go(t)
     req = t.sent[0]
-    assert _sent(t) == [("QQQ", "buy", 16)] and req.client_order_id == "desk-2026-12-08-QQQ-buy"   # $10,000 / 601.5, not $82,000
+    assert _sent(t) == [("QQQM", "buy", 16)] and req.client_order_id == "desk-2026-12-08-QQQM-buy"   # $10,000 / 601.5, not $82,000
     assert str(req.time_in_force).lower().endswith("cls") and r.record.outcome == "ok" and r.record.detail == "PAPER 1 sent"
 
 
@@ -121,7 +121,7 @@ def test_nothing_that_stops_buys_can_stop_a_sale(monkeypatch) -> None:
     for kw in (dict(equity=70_000.0), dict(equity=None), dict()):
         t = _Trading(last=82_000.0, **{**HELD_QQQ, **kw})
         r = _go(t, quotes=_quotes(NOW, STRONG, DIP), caps=None, caps_error="caps file unreadable", book=float("nan"))
-        assert _sent(t) == [("QQQ", "sell", 16)] and r.record.outcome == "findings"   # QQQ strong: sold. SPY dip: buy refused
+        assert _sent(t) == [("QQQM", "sell", 16)] and r.record.outcome == "findings"   # QQQM strong: sold. SPYM dip: buy refused
 
 
 @pytest.mark.parametrize("spy", [
@@ -132,54 +132,54 @@ def test_nothing_that_stops_buys_can_stop_a_sale(monkeypatch) -> None:
 def test_one_symbols_bad_quote_does_not_trap_the_others_sale(spy) -> None:
     t = _Trading(**HELD_QQQ)
     good = _quotes(NOW, STRONG, FLAT)
-    r = _go(t, quotes=lambda s: spy(s) if s == "SPY" else good(s))
-    assert _sent(t) == [("QQQ", "sell", 16)] and "SPY left out" in r.record.detail and r.exit_code == 2
+    r = _go(t, quotes=lambda s: spy(s) if s in ("SPY", "SPYM") else good(s))
+    assert _sent(t) == [("QQQM", "sell", 16)] and "SPYM left out" in r.record.detail and r.exit_code == 2
 
 
 @pytest.mark.parametrize("positions,orders,word", [
-    ([_pos("QQQ", 16, 600.0)], [], "holds 16 but the desk's open buy is 0"),                                  # the desk never bought it
-    ([_pos("QQQ", 50, 600.0)], [_buy("QQQ", "2026-12-01"), _order("QQQ", "2026-12-03", "sell")], "open buy is 0"),  # desk sold; another bot holds 50
-    ([_pos("QQQ", 116, 600.0)], [_buy("QQQ", "2026-12-07")], "holds 116 but the desk's open buy is 16"),
-    ([_pos("QQQ", 43, 600.0)], [_buy("QQQ", "2026-12-07", filled=3)], "holds 43"),
-    ([_pos("QQQ", 2.5, 600.0)], [_buy("QQQ", "2026-12-07")], "holds 2.5"),
-    ([_pos("QQQ", -3, 600.0)], [_buy("QQQ", "2026-12-07")], "holds -3"),                                      # a short left by another bot
-    ([], [_buy("QQQ", "2026-12-07")], "holds 0 but the desk's open buy is 16"),                               # someone else closed the desk's shares
+    ([_pos("QQQM", 16, 600.0)], [], "holds 16 but the desk's open buy is 0"),                                  # the desk never bought it
+    ([_pos("QQQM", 50, 600.0)], [_buy("QQQM", "2026-12-01"), _order("QQQM", "2026-12-03", "sell")], "open buy is 0"),  # desk sold; another bot holds 50
+    ([_pos("QQQM", 116, 600.0)], [_buy("QQQM", "2026-12-07")], "holds 116 but the desk's open buy is 16"),
+    ([_pos("QQQM", 43, 600.0)], [_buy("QQQM", "2026-12-07", filled=3)], "holds 43"),
+    ([_pos("QQQM", 2.5, 600.0)], [_buy("QQQM", "2026-12-07")], "holds 2.5"),
+    ([_pos("QQQM", -3, 600.0)], [_buy("QQQM", "2026-12-07")], "holds -3"),                                      # a short left by another bot
+    ([], [_buy("QQQM", "2026-12-07")], "holds 0 but the desk's open buy is 16"),                               # someone else closed the desk's shares
 ])
 def test_a_position_that_is_not_exactly_the_desks_is_never_touched(positions, orders, word) -> None:
     t = _Trading(positions=positions, orders=orders)
-    r = _go(t, quotes=_quotes(NOW, STRONG, DIP))                    # QQQ would be sold if it were the desk's; SPY dip is bought
+    r = _go(t, quotes=_quotes(NOW, STRONG, DIP))                    # QQQM would be sold if it were the desk's; SPYM dip is bought
     # shares the run cannot account for stop every buy; a symbol with nothing in the account carries no exposure
-    assert _sent(t) == ([] if positions else [("SPY", "buy", 16)]) and word in r.record.detail and r.record.outcome == "findings"
+    assert _sent(t) == ([] if positions else [("SPYM", "buy", 16)]) and word in r.record.detail and r.record.outcome == "findings"
     assert bool(positions) is ("left out of this run" in r.record.detail)
 
 
 def test_a_held_symbol_with_a_bad_quote_stops_buys_in_the_other() -> None:
     def quotes(s):
-        if s == "QQQ":
+        if s == "QQQM":
             raise OSError("timed out")
         return _quotes(NOW, FLAT, DIP)(s)
 
-    t = _Trading(**HELD_QQQ)                                        # $9,900 of QQQ held; SPY dips; QQQ cannot be priced
+    t = _Trading(**HELD_QQQ)                                        # $9,900 of QQQM held; SPYM dips; QQQM cannot be priced
     r = _go(t, quotes=quotes)
-    assert not t.sent and "QQQ shares are in the account but left out" in r.record.detail and r.exit_code == 2
+    assert not t.sent and "QQQM shares are in the account but left out" in r.record.detail and r.exit_code == 2
 
 
 @pytest.mark.parametrize("qty", [None, "", "abc", "nan"])
 def test_a_blank_or_unreadable_share_count_is_never_read_as_nothing_held(qty) -> None:
-    t = _Trading(positions=[SimpleNamespace(symbol="QQQ", qty=qty, market_value="0")])
+    t = _Trading(positions=[SimpleNamespace(symbol="QQQM", qty=qty, market_value="0")])
     r = _go(t, quotes=_quotes(NOW, DIP, DIP))
-    assert not t.sent and "QQQ shares are in the account but left out" in r.record.detail and r.exit_code == 2
+    assert not t.sent and "QQQM shares are in the account but left out" in r.record.detail and r.exit_code == 2
 
 
 def test_a_broker_number_that_is_not_a_number_does_not_crash_the_run() -> None:
-    t = _Trading(positions=HELD_QQQ["positions"], orders=[*HELD_QQQ["orders"], SimpleNamespace(client_order_id="desk-2026-12-01-SPY-buy", filled_qty="nan")])
-    assert _go(t, quotes=_quotes(NOW, STRONG, FLAT)).record.outcome == "ok" and _sent(t) == [("QQQ", "sell", 16)]
+    t = _Trading(positions=HELD_QQQ["positions"], orders=[*HELD_QQQ["orders"], SimpleNamespace(client_order_id="desk-2026-12-01-SPYM-buy", filled_qty="nan")])
+    assert _go(t, quotes=_quotes(NOW, STRONG, FLAT)).record.outcome == "ok" and _sent(t) == [("QQQM", "sell", 16)]
 
 
 def test_another_bots_position_in_one_symbol_does_not_block_the_desks_sale_in_the_other() -> None:
-    t = _Trading(positions=[_pos("QQQ", 16, 619.0), _pos("SPY", -3, 687.0), _pos("NVDA", 5, 140.0)], orders=[_buy("QQQ", "2026-12-07")])
+    t = _Trading(positions=[_pos("QQQM", 16, 619.0), _pos("SPYM", -3, 687.0), _pos("NVDA", 5, 140.0)], orders=[_buy("QQQM", "2026-12-07")])
     r = _go(t, quotes=_quotes(NOW, STRONG, DIP))
-    assert _sent(t) == [("QQQ", "sell", 16)] and "SPY left out" in r.record.detail
+    assert _sent(t) == [("QQQM", "sell", 16)] and "SPYM left out" in r.record.detail
 
 
 def test_no_buy_goes_out_after_a_sale_that_was_not_confirmed() -> None:
@@ -191,19 +191,19 @@ def test_no_buy_goes_out_after_a_sale_that_was_not_confirmed() -> None:
 
     t = SellFails(**HELD_QQQ)
     r = _go(t, quotes=_quotes(NOW, STRONG, DIP))
-    assert not t.sent and [(x.symbol, x.side, x.status) for x in r.results] == [("QQQ", "sell", "unknown"), ("SPY", "buy", "refused")]
+    assert not t.sent and [(x.symbol, x.side, x.status) for x in r.results] == [("QQQM", "sell", "unknown"), ("SPYM", "buy", "refused")]
     assert "a sale was not confirmed" in r.record.detail and r.exit_code == 2
 
 
 def test_a_second_run_the_same_day_sends_no_second_buy() -> None:
-    t = _Trading(orders=[_order("QQQ", "2026-12-08", "buy", filled=0)])          # this morning's run already sent a QQQ buy; not filled yet
-    r = _go(t, quotes=_quotes(NOW, FLAT, DIP))                                    # now SPY dips
-    assert not t.sent and "already sent orders today (QQQ buy)" in r.record.detail and r.exit_code == 2
+    t = _Trading(orders=[_order("QQQM", "2026-12-08", "buy", filled=0)])          # this morning's run already sent a QQQM buy; not filled yet
+    r = _go(t, quotes=_quotes(NOW, FLAT, DIP))                                    # now SPYM dips
+    assert not t.sent and "already sent orders today (QQQM buy)" in r.record.detail and r.exit_code == 2
 
 
 def test_a_second_run_can_still_resend_a_sale() -> None:
-    t = _Trading(positions=HELD_QQQ["positions"], orders=[*HELD_QQQ["orders"], _order("QQQ", "2026-12-08", "sell", filled=0)])
-    assert _sent(t) == [] and _go(t, quotes=_quotes(NOW, STRONG, FLAT)).results[0].side == "sell" and _sent(t) == [("QQQ", "sell", 16)]
+    t = _Trading(positions=HELD_QQQ["positions"], orders=[*HELD_QQQ["orders"], _order("QQQM", "2026-12-08", "sell", filled=0)])
+    assert _sent(t) == [] and _go(t, quotes=_quotes(NOW, STRONG, FLAT)).results[0].side == "sell" and _sent(t) == [("QQQM", "sell", 16)]
 
 
 def test_a_broker_rejection_is_named_as_one_not_as_an_outage() -> None:
@@ -218,9 +218,9 @@ def test_a_broker_rejection_is_named_as_one_not_as_an_outage() -> None:
             raise OSError("network down")
 
     r = _go(Rejects())
-    assert "QQQ buy refused: broker rejected (403): insufficient buying power" in r.record.detail and r.exit_code == 2
+    assert "QQQM buy refused: broker rejected (403): insufficient buying power" in r.record.detail and r.exit_code == 2
     r = _go(Down())
-    assert "QQQ buy unknown" in r.record.detail and "0 sent" in r.record.detail and r.exit_code == 2
+    assert "QQQM buy unknown" in r.record.detail and "0 sent" in r.record.detail and r.exit_code == 2
 
 
 @pytest.mark.parametrize("make,word", [
@@ -247,14 +247,14 @@ def test_stale_prices_holiday_slow_run_and_an_unwritable_log_send_nothing() -> N
     r = _go(t, before_send=full)
     assert r.record.outcome == "failed" and "disk full" in r.record.detail and not t.sent
     planned: list = []
-    assert _go(t, before_send=planned.append).record.outcome == "ok" and _sent(t) == [("QQQ", "buy", 16)] and planned[0][0].status == "would_send"
+    assert _go(t, before_send=planned.append).record.outcome == "ok" and _sent(t) == [("QQQM", "buy", 16)] and planned[0][0].status == "would_send"
 
 
 def test_desk_holdings_reads_only_filled_desk_orders() -> None:
-    o = [_buy("QQQ", "2026-12-01"), _buy("QQQ", "2026-12-04", filled=12), _buy("SPY", "2026-12-03", filled=0),
-         _order("SPY", "2026-11-20"), _order("SPY", "2026-11-24", "sell"), SimpleNamespace(client_order_id="hand-typed", filled_qty="9"),
-         _order("QQQ", "2026-12-02", "sell")]
-    assert paper_run.desk_holdings(o) == {"QQQ": ("2026-12-04", 12)}
+    o = [_buy("QQQM", "2026-12-01"), _buy("QQQM", "2026-12-04", filled=12), _buy("SPYM", "2026-12-03", filled=0),
+         _order("SPYM", "2026-11-20"), _order("SPYM", "2026-11-24", "sell"), SimpleNamespace(client_order_id="hand-typed", filled_qty="9"),
+         _order("QQQM", "2026-12-02", "sell")]
+    assert paper_run.desk_holdings(o) == {"QQQM": ("2026-12-04", 12)}
 
 
 def test_check_daily_loss_at_the_boundary_and_with_bad_input() -> None:
@@ -269,3 +269,33 @@ def test_check_daily_loss_at_the_boundary_and_with_bad_input() -> None:
                      (81_800.0, 82_000.0, {"base": 10_000.0}), (99.0, 100.0, {"base": 0.0}), (99.0, 100.0, {"limit_pct": 50})]:
         with pytest.raises(safety.SafetyHalt):
             safety.check_daily_loss(e, p, **kw)
+
+
+def test_the_order_is_sized_at_the_traded_funds_price_and_its_stale_quote_sits_the_pair_out() -> None:
+    day = {"QQQ": DIP, "QQQM": (252.0, 250.5, 251.9), "SPY": FLAT, "SPYM": (81.0, 80.0, 80.1)}
+
+    def quotes(age):
+        return lambda s: {**dict(zip(("high", "low", "close"), day[s])), "asof": NOW - (age if s == "QQQM" else timedelta(seconds=20))}
+
+    t = _Trading()
+    _go(t, quotes=quotes(timedelta(seconds=20)))
+    assert _sent(t) == [("QQQM", "buy", 39)]   # $10,000 book // 251.9, on QQQ's weak day
+    t = _Trading()
+    r = _go(t, quotes=quotes(timedelta(hours=3)))
+    assert not t.sent and "QQQM left out" in r.record.detail
+
+
+@pytest.mark.parametrize("bad", [{"high": 252.0, "low": 250.5, "close": 1.5}, {"close": 0.0}, {"close": float("nan")},
+                                 {"asof": NOW + timedelta(hours=3)}])
+def test_a_bad_quote_for_the_traded_fund_alone_sends_nothing_for_it(bad) -> None:
+    good = _quotes(NOW, DIP, FLAT)
+    t = _Trading()
+    r = _go(t, quotes=lambda s: {**good(s), **bad} if s == "QQQM" else good(s))
+    assert not t.sent and "QQQM left out" in r.record.detail   # was: buy 6,666 shares at a $1.50 misprint
+
+
+def test_held_shares_with_an_unreadable_signal_quote_block_buys_elsewhere() -> None:
+    good = _quotes(NOW, FLAT, DIP)
+    t = _Trading(**HELD_QQQ)
+    r = _go(t, quotes=lambda s: (_ for _ in ()).throw(OSError("timed out")) if s == "QQQ" else good(s))
+    assert not t.sent and "QQQM left out" in r.record.detail and "no new buys" in r.record.detail

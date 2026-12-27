@@ -543,7 +543,7 @@ function judgingBoard(s) {
   return [
     backButton(),
     el('h2', {}, 'Judging board'),
-    el('p', { class: 'small' }, `The dip buyers on QQQ and SPY, up to ${dayName(s.date)}. Every line must pass, and not before ${need} trades. The bot's own check also wants no missed runs; those are on the operations board.`),
+    el('p', { class: 'small' }, `The dip buyers (watching QQQ and SPY, buying QQQM and SPYM), up to ${dayName(s.date)}. Every line must pass, and not before ${need} trades. The bot's own check also wants no missed runs; those are on the operations board.`),
     el('table', { class: 'gate' },
       el('thead', {}, el('tr', {}, ...['Line', 'Needs', 'Now', 'Status'].map((h) => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, ...rows.map(([name, needs, now, ok]) =>

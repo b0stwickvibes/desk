@@ -40,13 +40,13 @@ def _open(monkeypatch):
 
 
 def _go(t, **kw):
-    a = dict(symbol="qqq", side="buy", qty=1, day=DAY, price=500.0, caps=CAPS, position_usd=0.0, held_qty=100)
+    a = dict(symbol="qqqm", side="buy", qty=1, day=DAY, price=500.0, caps=CAPS, position_usd=0.0, held_qty=100)
     a.update(kw)
     return orders.submit_moc(t, **a)
 
 
 def test_client_id_is_deterministic() -> None:
-    assert orders.client_order_id(DAY, "qqq", "buy") == "desk-2026-12-08-QQQ-buy"
+    assert orders.client_order_id(DAY, "qqqm", "buy") == "desk-2026-12-08-QQQM-buy"
 
 
 def test_buy_is_cls_with_client_id() -> None:
@@ -54,7 +54,7 @@ def test_buy_is_cls_with_client_id() -> None:
     r = _go(t)
     assert r.status == "submitted" and r.order_id == "abc"
     req = t.sent[0]
-    assert req.client_order_id == "desk-2026-12-08-QQQ-buy" and str(req.time_in_force).lower().endswith("cls")
+    assert req.client_order_id == "desk-2026-12-08-QQQM-buy" and str(req.time_in_force).lower().endswith("cls")
 
 
 def test_caps_refuse_entry_but_not_exit() -> None:
@@ -118,15 +118,15 @@ def test_account_read_failure_is_a_result_not_a_crash() -> None:
 
 
 def test_reconcile_scoped_to_the_day() -> None:
-    old = _o("desk-2026-12-07-QQQ-buy")
+    old = _o("desk-2026-12-07-QQQM-buy")
     assert reconcile.reconcile_orders([], [old], day="2026-12-08", after_close=True) == []
 
 
 def test_reconcile_positions_accepts_objects_sums_dupes_ignores_flat() -> None:
-    led = [{"symbol": "QQQ", "qty": 1}, {"symbol": "QQQ", "qty": 2}, {"symbol": "SPY", "qty": 0}]
-    brk = [SimpleNamespace(symbol="QQQ", qty="3")]
+    led = [{"symbol": "QQQM", "qty": 1}, {"symbol": "QQQM", "qty": 2}, {"symbol": "SPYM", "qty": 0}]
+    brk = [SimpleNamespace(symbol="QQQM", qty="3")]
     assert reconcile.reconcile_positions(led, brk) == []
-    assert [i.code for i in reconcile.reconcile_positions([], [SimpleNamespace(symbol="QQQ", qty=float("nan"))])] == ["bad_qty"]
+    assert [i.code for i in reconcile.reconcile_positions([], [SimpleNamespace(symbol="QQQM", qty=float("nan"))])] == ["bad_qty"]
 
 
 def test_no_order_id_back_is_unknown() -> None:
@@ -138,7 +138,7 @@ def test_bad_side_and_qty_refused() -> None:
     assert _go(_Trading(), qty=0).status == "refused"
 
 
-def _o(cid, status="filled", qty=1, px=500.0, sym="QQQ", side="buy"):
+def _o(cid, status="filled", qty=1, px=500.0, sym="QQQM", side="buy"):
     return SimpleNamespace(client_order_id=cid, status=status, filled_qty=qty, filled_avg_price=px, symbol=sym,
                            side=side, filled_at=datetime(2026, 12, 8, 21, 0, tzinfo=timezone.utc))
 
@@ -164,15 +164,15 @@ def test_rejected_is_flagged() -> None:
 
 
 def test_reconcile_positions() -> None:
-    led = [{"symbol": "QQQ", "qty": 3}, {"symbol": "SPY", "qty": 1}]
-    brk = [{"symbol": "QQQ", "qty": 2}, {"symbol": "IWM", "qty": 1}]
+    led = [{"symbol": "QQQM", "qty": 3}, {"symbol": "SPYM", "qty": 1}]
+    brk = [{"symbol": "QQQM", "qty": 2}, {"symbol": "IWM", "qty": 1}]
     codes = sorted(i.code for i in reconcile.reconcile_positions(led, brk))
     assert codes == ["ghost_position", "qty_mismatch", "untracked_position"]
-    assert reconcile.reconcile_positions(led, [{"symbol": "qqq", "qty": 3}, {"symbol": "spy", "qty": 1}]) == []
+    assert reconcile.reconcile_positions(led, [{"symbol": "qqqm", "qty": 3}, {"symbol": "spym", "qty": 1}]) == []
 
 
 def test_fill_vs_close() -> None:
-    fills = [ibs.Fill("QQQ", "buy", 1, 500.10, "t"), ibs.Fill("SPY", "buy", 1, 600.0, "t"), ibs.Fill("IWM", "buy", 1, 1.0, "t")]
-    r = reconcile.fill_vs_close(fills, {"QQQ": 500.0, "SPY": 600.0})
+    fills = [ibs.Fill("QQQM", "buy", 1, 500.10, "t"), ibs.Fill("SPYM", "buy", 1, 600.0, "t"), ibs.Fill("IWM", "buy", 1, 1.0, "t")]
+    r = reconcile.fill_vs_close(fills, {"QQQM": 500.0, "SPYM": 600.0})
     assert r["n"] == 2 and r["missing_close"] == 1 and r["within_limit"] is True
     assert reconcile.fill_vs_close([], {})["within_limit"] is False

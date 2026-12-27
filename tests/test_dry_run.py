@@ -64,7 +64,7 @@ def _runner(tmp_path, monkeypatch):
 
 
 def _quotes(now, qqq, spy):
-    bars = {"QQQ": qqq, "SPY": spy}
+    bars = {"QQQM": qqq, "SPYM": spy, "QQQ": qqq, "SPY": spy}
     return lambda s: {**dict(zip(("high", "low", "close"), bars[s])), "asof": now - timedelta(seconds=20)}
 
 
@@ -77,8 +77,8 @@ def test_dry_run_buys_then_sells_and_never_double_counts(tmp_path, monkeypatch) 
     said: list[str] = []
     assert dr.run(NOW, fetch=_quotes(NOW, (612.0, 600.0, 601.5), (690.0, 684.0, 687.0)), notify=said.append) == 0
     book = json.loads((tmp_path / "dry_run_state.json").read_text())
-    assert book["positions"]["QQQ"]["qty"] == 16 and "SPY" not in book["positions"]      # $10,000 pretend / 601.5
-    assert "would BUY 16 QQQ" in said[0] and "Nothing sent" in said[0]
+    assert book["positions"]["QQQM"]["qty"] == 16 and "SPYM" not in book["positions"]      # $10,000 pretend / 601.5
+    assert "would BUY 16 QQQM" in said[0] and "Nothing sent" in said[0]
     assert dr.run(NOW, fetch=_quotes(NOW, (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)), notify=said.append) == 0   # second run, same day
     assert json.loads((tmp_path / "dry_run_state.json").read_text()) == book and len(said) == 1
     nxt = NOW + timedelta(days=1)
@@ -175,7 +175,7 @@ def test_month_end_bad_tlt_price_is_an_error_row_and_ibs_still_runs(tmp_path, mo
     said: list[str] = []
     assert dr.run(at(25), fetch=dip(at(25), (bad, 88.0)), notify=said.append) == 2                  # bad open on entry day
     book = json.loads((tmp_path / "dry_run_state.json").read_text())
-    assert book["positions"]["QQQ"]["qty"] == 16 and "month_end" not in book and "TLT month-end FAILED" in said[0]
+    assert book["positions"]["QQQM"]["qty"] == 16 and "month_end" not in book and "TLT month-end FAILED" in said[0]
     assert _tlt_rows(tmp_path) == [("01-25", "ERROR")]
 
 
@@ -200,7 +200,7 @@ def test_month_end_tlt_outage_or_stale_quote_does_not_block_ibs(tmp_path, monkey
         return ibs(s)
 
     assert dr.run(now, fetch=down, notify=lambda s: None) == 2
-    assert json.loads((tmp_path / "dry_run_state.json").read_text())["positions"]["QQQ"]["qty"] == 16
+    assert json.loads((tmp_path / "dry_run_state.json").read_text())["positions"]["QQQM"]["qty"] == 16
     nxt = datetime(2027, 2, 22, 15, 45, tzinfo=ET)
     old = lambda s: {"open": 88.0, "high": 99.0, "low": 80.0, "close": 88.0, "asof": nxt - timedelta(hours=2)} if s == "TLT" else _quotes(nxt, *FLAT)(s)  # noqa: E731
     assert dr.run(nxt, fetch=old, notify=lambda s: None) == 2
@@ -210,3 +210,53 @@ def test_month_end_tlt_outage_or_stale_quote_does_not_block_ibs(tmp_path, monkey
 def test_dry_run_holds_no_broker_database_or_message_code() -> None:
     src = (ROOT / "scripts/dry_run.py").read_text().lower()
     assert not any(w in src for w in ("alpaca", "supabase", "submit_moc", "send_imessage", 'application "messages"'))
+
+
+def test_signal_comes_from_qqq_and_the_order_is_in_qqqm(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    fresh = NOW - timedelta(seconds=20)
+    day = {"QQQ": (612.0, 600.0, 601.5), "QQQM": (252.0, 250.5, 251.9), "SPY": (690.0, 684.0, 687.0), "SPYM": (81.0, 80.0, 80.1)}
+    asked: list[str] = []
+
+    def quote(s: str) -> dict:
+        asked.append(s)
+        return {**dict(zip(("high", "low", "close"), day[s])), "asof": fresh}
+
+    said: list[str] = []
+    assert dr.run(NOW, fetch=quote, notify=said.append) == 0
+    assert {"QQQ", "QQQM", "SPY", "SPYM"} <= set(asked)
+    row = next(r for r in _rows(tmp_path) if r["symbol"] == "QQQM")
+    assert (row["action"], row["qty"], row["price"], row["ibs"]) == ("buy", "39", "251.9", "0.125")   # QQQ's weak day, QQQM's price
+    assert "would BUY 39 QQQM" in said[0] and not any(r["symbol"] in ("QQQ", "SPY") for r in _rows(tmp_path))
+    # QQQM itself closed near its high (IBS 0.93) and SPYM near its low: neither decides anything
+
+
+def test_a_stale_price_for_the_traded_fund_stops_the_plan(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    good = _quotes(NOW, (612.0, 600.0, 601.5), (690.0, 684.0, 687.0))
+    said: list[str] = []
+    assert dr.run(NOW, fetch=lambda s: {**good(s), "asof": NOW - timedelta(hours=3)} if s == "QQQM" else good(s), notify=said.append) == 2
+    assert _rows(tmp_path)[-1]["action"] == "ERROR" and not (tmp_path / "dry_run_state.json").exists()
+
+
+def test_a_traded_price_outside_its_own_day_or_from_the_future_is_refused(tmp_path, monkeypatch) -> None:
+    good = _quotes(NOW, (612.0, 600.0, 601.5), (690.0, 684.0, 687.0))
+    for bad in ({"high": 252.0, "low": 250.5, "close": 1.5}, {"close": float("nan")}, {"asof": NOW + timedelta(hours=3)}):
+        dr = _runner(tmp_path, monkeypatch)
+        assert dr.run(NOW, fetch=lambda s: {**good(s), **bad} if s == "QQQM" else good(s), notify=lambda _t: None) == 2
+        assert _rows(tmp_path)[-1]["action"] == "ERROR" and not (tmp_path / "dry_run_state.json").exists()
+
+
+def test_a_sale_is_counted_at_the_traded_funds_prices(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    fresh = lambda now: now - timedelta(seconds=20)  # noqa: E731
+
+    def at(now, qqq, qqqm):
+        day = {"QQQ": qqq, "QQQM": qqqm, "SPY": (690.0, 684.0, 687.0), "SPYM": (81.0, 80.0, 80.5)}
+        return lambda s: {**dict(zip(("high", "low", "close"), day[s])), "asof": fresh(now)}
+
+    assert dr.run(NOW, fetch=at(NOW, (612.0, 600.0, 601.5), (252.0, 249.0, 250.0)), notify=lambda _t: None) == 0
+    nxt = NOW + timedelta(days=1)
+    assert dr.run(nxt, fetch=at(nxt, (620.0, 605.0, 619.0), (256.0, 252.0, 255.0)), notify=lambda _t: None) == 0
+    sale = next(r for r in _rows(tmp_path) if r["action"] == "sell")
+    assert (sale["symbol"], sale["price"], sale["result_pct"]) == ("QQQM", "255.0", "2.0")   # 250 -> 255, not QQQ's 601.5 -> 619
