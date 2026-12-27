@@ -10,6 +10,7 @@ node_modules/
 research/**/btcusdt_1h.json
 research/**/trades_*.csv
 research/basket-ibs/raw/
+research/breakout-scan/raw/
 *.csv.gz
 *.parquet
 *.pkl
