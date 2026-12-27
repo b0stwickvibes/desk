@@ -46,7 +46,7 @@ def test_fresh_prices_at_1545_pass() -> None:
     (NOW.replace(hour=10), {"asof": "2026-12-08T10:44:40-05:00"}, "only runs 15:40"),     # morning
     (NOW.replace(minute=50), {"asof": "2026-12-08T15:49:40-05:00"}, "only runs"),         # at the cutoff
     (datetime(2026, 12, 24, 15, 45, tzinfo=ET), {"day": "2026-12-24", "asof": "2026-12-24T15:44:40-05:00"}, "only runs 12:40"),  # half day
-    (datetime(2027, 1, 4, 15, 45, tzinfo=ET), {"day": "2027-01-04", "asof": "2027-01-04T15:44:40-05:00"}, "close_et"),           # no calendar
+    (datetime(2028, 1, 4, 15, 45, tzinfo=ET), {"day": "2028-01-04", "asof": "2028-01-04T15:44:40-05:00"}, "close_et"),           # no calendar
 ])
 def test_stale_or_mistimed_is_refused(now, patch, word) -> None:
     plan = _load("scripts/plan.py", "desk_plan_f2")
@@ -110,6 +110,101 @@ def test_dry_run_is_quiet_on_a_holiday_and_knows_2027(tmp_path, monkeypatch) -> 
     mon = datetime(2027, 1, 4, 15, 45, tzinfo=ET)
     assert dr.run(mon, fetch=_quotes(mon, (612.0, 600.0, 601.5), (690.0, 684.0, 687.0)), notify=said.append) == 0
     assert dr.close_time(datetime(2027, 1, 18).date()) is None and dr.run(datetime(2028, 1, 3, 15, 45, tzinfo=ET), fetch=None, notify=said.append) == 2
+
+
+def _with_tlt(now, tlt):
+    flat = _quotes(now, (612.0, 606.0, 609.0), (690.0, 684.0, 687.0))                     # IBS 0.5: no dip signal
+    return lambda s: {"open": tlt[0], "high": 99.0, "low": 80.0, "close": tlt[1], "asof": now - timedelta(seconds=20)} if s == "TLT" else flat(s)
+
+
+def test_month_end_buys_tlt_at_the_open_and_sells_at_the_last_close(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    at = lambda d: datetime(2027, 1, d, 15, 45, tzinfo=ET)  # noqa: E731
+    assert dr.month_end_window(at(4).date()) == (at(25).date(), at(29).date())
+    assert dr.month_end_window(datetime(2026, 12, 1).date()) == (datetime(2026, 12, 24).date(), datetime(2026, 12, 31).date())  # Dec 25 shut
+    said: list[str] = []
+    assert dr.run(at(25), fetch=_with_tlt(at(25), (88.0, 88.4)), notify=said.append) == 0
+    assert json.loads((tmp_path / "dry_run_state.json").read_text())["month_end"] == {"qty": 113, "entry_day": "2027-01-25", "entry_px": 88.0}
+    assert "would BUY 113 TLT" in said[0] and "holds TLT" in said[0]
+    assert dr.run(at(26), fetch=_quotes(at(26), (612.0, 606.0, 609.0), (690.0, 684.0, 687.0)), notify=said.append) == 0   # mid-window: TLT not even fetched
+    assert dr.run(at(29), fetch=_with_tlt(at(29), (89.0, 88.44)), notify=said.append) == 0
+    assert "month_end" not in json.loads((tmp_path / "dry_run_state.json").read_text())
+    tlt = [r for r in _rows(tmp_path) if r["symbol"] == "TLT"]
+    assert [r["action"] for r in tlt] == ["buy", "sell"] and float(tlt[1]["result_pct"]) == pytest.approx(0.5)
+
+
+FLAT = ((612.0, 606.0, 609.0), (690.0, 684.0, 687.0))
+
+
+@pytest.mark.parametrize("opened,low,high", [(88.04000091552734, 87.5, 88.04), (87.98999786376953, 87.99, 88.6), (79.87000274658203, 79.67, 79.865)])
+def test_month_end_accepts_an_open_at_the_days_extreme_despite_rounding(tmp_path, monkeypatch, opened, low, high) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    now = datetime(2027, 1, 25, 15, 45, tzinfo=ET)
+    q = lambda s: {"open": opened, "high": high, "low": low, "close": (low + high) / 2, "asof": now - timedelta(seconds=20)} if s == "TLT" else _quotes(now, *FLAT)(s)  # noqa: E731
+    assert dr.run(now, fetch=q, notify=lambda s: None) == 0
+    assert json.loads((tmp_path / "dry_run_state.json").read_text())["month_end"]["entry_px"] == opened
+
+
+def _tlt_rows(tmp_path):
+    return [(r["day"][5:], r["action"]) for r in _rows(tmp_path) if r["symbol"] == "TLT"]
+
+
+def test_month_end_missed_runs_are_logged_once_and_never_rebuilt(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    at = lambda m, d: datetime(2027, m, d, 15, 45, tzinfo=ET)  # noqa: E731
+    quiet = lambda s: None  # noqa: E731
+    assert dr.run(at(1, 22), fetch=_quotes(at(1, 22), *FLAT), notify=quiet) == 0
+    assert dr.run(at(2, 1), fetch=_quotes(at(2, 1), *FLAT), notify=quiet) == 0                      # whole January window missed: one MISSED row
+    assert dr.run(at(2, 22), fetch=_with_tlt(at(2, 22), (None, 88.0)), notify=quiet) == 2           # entry day, quote has no open
+    assert dr.run(at(2, 26), fetch=_quotes(at(2, 26), *FLAT), notify=quiet) == 0                    # exit day: one MISSED, TLT not fetched
+    assert dr.run(at(3, 1), fetch=_quotes(at(3, 1), *FLAT), notify=quiet) == 0                      # no second MISSED for February
+    assert dr.run(at(3, 24), fetch=_with_tlt(at(3, 24), (88.0, 88.4)), notify=quiet) == 0           # March entry (Good Friday shortens the month)
+    assert dr.run(at(4, 1), fetch=_quotes(at(4, 1), *FLAT), notify=quiet) == 0                      # March exit never ran
+    assert dr.run(at(4, 27), fetch=_quotes(at(4, 27), *FLAT), notify=quiet) == 0                    # April entry day (26th) had no run
+    assert dr.run(at(4, 30), fetch=_quotes(at(4, 30), *FLAT), notify=quiet) == 0
+    assert _tlt_rows(tmp_path) == [("02-01", "MISSED"), ("02-22", "ERROR"), ("02-26", "MISSED"), ("03-24", "buy"), ("04-01", "MISSED"), ("04-27", "MISSED")]
+    assert all(r["result_pct"] == "" for r in _rows(tmp_path) if r["symbol"] == "TLT")
+    assert "month_end" not in json.loads((tmp_path / "dry_run_state.json").read_text())
+
+
+@pytest.mark.parametrize("bad", [None, "88", float("nan"), 0.0, -88.0, 20000.0, 880.0, 0.01])
+def test_month_end_bad_tlt_price_is_an_error_row_and_ibs_still_runs(tmp_path, monkeypatch, bad) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    at = lambda d: datetime(2027, 1, d, 15, 45, tzinfo=ET)  # noqa: E731
+    dip = lambda now, tlt: (lambda s: _with_tlt(now, tlt)(s) if s == "TLT" else _quotes(now, (612.0, 600.0, 601.5), FLAT[1])(s))  # noqa: E731
+    said: list[str] = []
+    assert dr.run(at(25), fetch=dip(at(25), (bad, 88.0)), notify=said.append) == 2                  # bad open on entry day
+    book = json.loads((tmp_path / "dry_run_state.json").read_text())
+    assert book["positions"]["QQQ"]["qty"] == 16 and "month_end" not in book and "TLT month-end FAILED" in said[0]
+    assert _tlt_rows(tmp_path) == [("01-25", "ERROR")]
+
+
+@pytest.mark.parametrize("bad", [None, "88", float("nan"), 0.0, -1.0, 20000.0, 0.01])
+def test_month_end_bad_exit_price_keeps_the_entry_and_logs_no_sale(tmp_path, monkeypatch, bad) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    at = lambda d: datetime(2027, 1, d, 15, 45, tzinfo=ET)  # noqa: E731
+    assert dr.run(at(25), fetch=_with_tlt(at(25), (88.0, 88.4)), notify=lambda s: None) == 0
+    assert dr.run(at(29), fetch=_with_tlt(at(29), (89.0, bad)), notify=lambda s: None) == 2
+    assert _tlt_rows(tmp_path) == [("01-25", "buy"), ("01-29", "ERROR")]
+    assert json.loads((tmp_path / "dry_run_state.json").read_text())["month_end"]["entry_px"] == 88.0
+
+
+def test_month_end_tlt_outage_or_stale_quote_does_not_block_ibs(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    now = datetime(2027, 1, 25, 15, 45, tzinfo=ET)
+    ibs = _quotes(now, (612.0, 600.0, 601.5), FLAT[1])
+
+    def down(s):
+        if s == "TLT":
+            raise OSError("timed out")
+        return ibs(s)
+
+    assert dr.run(now, fetch=down, notify=lambda s: None) == 2
+    assert json.loads((tmp_path / "dry_run_state.json").read_text())["positions"]["QQQ"]["qty"] == 16
+    nxt = datetime(2027, 2, 22, 15, 45, tzinfo=ET)
+    old = lambda s: {"open": 88.0, "high": 99.0, "low": 80.0, "close": 88.0, "asof": nxt - timedelta(hours=2)} if s == "TLT" else _quotes(nxt, *FLAT)(s)  # noqa: E731
+    assert dr.run(nxt, fetch=old, notify=lambda s: None) == 2
+    assert _tlt_rows(tmp_path) == [("01-25", "ERROR"), ("02-22", "MISSED"), ("02-22", "ERROR")]
 
 
 def test_dry_run_holds_no_broker_database_or_message_code() -> None:

@@ -6,7 +6,7 @@ Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `
 ## Never again (from gap-go-v2)
 - Alpaca free data: snapshots and recent bars are IEX-only, so pass `feed=DataFeed.IEX` there (SIP 403s). Historical SIP bars ending 20+ min ago do load: daily and 1-minute back to 2016 (checked 2026-12-23 with the gap-go-v2 keys; desk paper keys not tested).
 - Paper key env names are `ALPACA_PAPER_API_KEY` + `ALPACA_PAPER_SECRET` (not `ALPACA_API_KEY`). Wrong names fail silently.
-- Refuse to run if a "paper" key points at a live account; the desk uses its OWN paper account, never the main key.
+- Refuse to run if a "paper" key points at a live account; the desk uses the paper account gap-go used (Devin, 2026-12-26; gap-go's Railway worker was taken down that day and must stay down, or its 3:50 pm flatten cancels the desk's orders). Never a live key.
 - A missing table blocked every order 10/9–11/17 while logging "broker rejected". Distinguish infra failure from broker rejection.
 - Worker sat dead 13 trading days unnoticed. Heartbeat row every run + an outside missed-run check.
 - Telegram token had stray `<>` around it; alerts died for weeks. Use `credentials._clean_env`; alert via iMessage.

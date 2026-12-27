@@ -59,3 +59,26 @@ def check_weekly_loss(week_pnl: float, starting_equity: float, limit_pct: float 
     loss = -week_pnl / starting_equity * 100
     if loss >= limit_pct:
         raise SafetyHalt(f"weekly loss {loss:.2f}% hit {limit_pct:.2f}% stop")
+
+
+def check_daily_loss(equity: float, prior_close_equity: float, limit_pct: float = 2.0, *, base: float | None = None) -> None:
+    """Stop new buys for the day once the account has lost limit_pct of `base` since the prior close.
+
+    base is the dollars the rule sizes against (default: the prior-close account value), never more than
+    the account. Anything unreadable, or a limit outside 0-10%, stops buys: the limit fails closed."""
+    try:
+        e, p = float(equity), float(prior_close_equity)
+        b = p if base is None else min(float(base), p)
+    except (TypeError, ValueError):
+        raise SafetyHalt("account value unreadable; cannot check the daily loss limit") from None
+    if not all(math.isfinite(v) for v in (e, p, b)) or p <= 0 or b <= 0 or e < 0:
+        raise SafetyHalt("account value unreadable; cannot check the daily loss limit")
+    try:
+        lim = float(limit_pct)
+    except (TypeError, ValueError):
+        lim = math.nan
+    if not (math.isfinite(lim) and 0 < lim <= 10):
+        raise SafetyHalt(f"daily loss limit setting {limit_pct!r} is outside 0-10%; buys stopped")
+    loss = round((p - e) / b * 100, 6)
+    if loss >= lim:
+        raise SafetyHalt(f"daily loss {loss:.2f}% hit the {lim:.2f}% limit")

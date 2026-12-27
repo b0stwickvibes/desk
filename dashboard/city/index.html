@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YQZYDuDGJg/0alKzFNUfLeQCiX5ScRrzIAEBSIoEXEw='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper City</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Paper City</h1>
+      <p>Practice trading with a pretend <span id="book">$10,000</span></p>
+    </div>
+    <p id="sample" class="sample" hidden>SAMPLE DATA, NOT REAL RESULTS</p>
+    <div class="progress" id="progress" hidden>
+      <p><strong id="progress-count"></strong> <span>before judging</span></p>
+      <div class="meter" id="meter" role="progressbar" aria-label="Dip-buyer trades so far, out of the number needed before judging"><span></span></div>
+      <p class="small" id="progress-note"></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="City view">
+      <div id="scene" class="scene">
+        <div id="labels" class="labels"></div>
+        <div class="views" id="views" role="group" aria-label="Camera"></div>
+        <div class="when">
+          <p id="when-day"></p>
+          <p class="small" id="when-note"></p>
+        </div>
+      </div>
+      <div class="wire" id="wire" aria-hidden="true" title="Click to pause"><div class="track" id="wire-track"></div></div>
+      <p id="problem" class="problem" role="alert" hidden></p>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Details"></aside>
+
+    <nav class="strip" aria-label="Replay, one tile per market day">
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Back one day">&#8592;</button>
+        <button type="button" id="play">Play</button>
+        <button type="button" id="next" aria-label="Forward one day">&#8594;</button>
+        <button type="button" id="latest">Newest</button>
+      </div>
+      <ol id="days"></ol>
+    </nav>
+  </main>
+
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
