@@ -172,5 +172,39 @@
   {"date": "2027-02-11", "result_pct": 0, "by_bot": {"ibs-qqq": 0, "ibs-spy": 0, "month-tlt": 0, "vol-spy": 0}},
   {"date": "2027-02-12", "result_pct": 0, "by_bot": {"ibs-qqq": 0, "ibs-spy": 0, "month-tlt": 0, "vol-spy": 0}}
  ],
+ "yearly": {
+  "demo": true,
+  "description": "Fictional tickers, dates and values for display only. No actual picks.",
+  "snapshots": {
+   "1": {
+    "status": "running", "as_of": "2027-02-12",
+    "floors": [
+     {"year": 2027, "ticker": "FLARE", "buy_day": "2027-01-04", "put_in": 10000, "value_now": 11250.4, "index_value_now": 10310.75, "stopped_trading": false}
+    ],
+    "total_put_in": 10000, "total_value_now": 11250.40, "total_index_value_now": 10310.75
+   },
+   "3": {
+    "status": "running", "as_of": "2029-02-12",
+    "floors": [
+     {"year": 2027, "ticker": "FLARE", "buy_day": "2027-01-04", "put_in": 10000, "value_now": 14820.12, "index_value_now": 13506.14, "stopped_trading": false},
+     {"year": 2028, "ticker": "FROST", "buy_day": "2028-01-03", "put_in": 10000, "value_now": 7201.5, "index_value_now": 11620.48, "stopped_trading": false},
+     {"year": 2029, "ticker": "GLINT", "buy_day": "2029-01-02", "put_in": 10000, "value_now": 9860, "index_value_now": 10550, "stopped_trading": false}
+    ],
+    "total_put_in": 30000, "total_value_now": 31881.62, "total_index_value_now": 35676.62
+   },
+   "6": {
+    "status": "running", "as_of": "2032-02-12",
+    "floors": [
+     {"year": 2027, "ticker": "FLARE", "buy_day": "2027-01-04", "put_in": 10000, "value_now": 28620.65, "index_value_now": 17150.5, "stopped_trading": false},
+     {"year": 2028, "ticker": "FROST", "buy_day": "2028-01-03", "put_in": 10000, "value_now": 8070.25, "index_value_now": 15448.42, "stopped_trading": false},
+     {"year": 2029, "ticker": "GLINT", "buy_day": "2029-01-02", "put_in": 10000, "value_now": 17630.43, "index_value_now": 14150.52, "stopped_trading": false},
+     {"year": 2030, "ticker": "EMBER", "buy_day": "2030-01-02", "put_in": 10000, "value_now": 15510.33, "index_value_now": 12568.25, "stopped_trading": false},
+     {"year": 2031, "ticker": "GLOW", "buy_day": "2031-01-02", "put_in": 10000, "value_now": 9512, "index_value_now": 11578.4, "stopped_trading": false},
+     {"year": 2032, "ticker": "SPIRE", "buy_day": "2032-01-02", "put_in": 10000, "value_now": 11860.2, "index_value_now": 10302.63, "stopped_trading": false}
+    ],
+    "total_put_in": 60000, "total_value_now": 91203.86, "total_index_value_now": 81198.72
+   }
+  }
+ },
  "gate": {"trades": 7, "needed": 50, "win_pct": 57.1, "profit_factor": 1.4}
 }

@@ -1,4 +1,5 @@
 // The bayfront: glass towers on quays, a waterfront arena, a lit downtown behind, dusk over the bay.
+import { makeSpire } from './spire.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -16,14 +17,14 @@ const C = {
 // Two arrangements: a wide arc for laptops; for phones, two towers behind and two in front,
 // each in its own column so none hides another.
 const LAYOUTS = {
-  wide: { 'ibs-qqq': [-12.5, -2], 'ibs-spy': [-5.2, -7], 'month-tlt': [4.2, -7], 'vol-spy': [12, -2], house: [-2.2, 6], lot: [5.8, 7.5] },
-  tall: { 'ibs-qqq': [-3.3, -17], 'ibs-spy': [3.3, -17], 'month-tlt': [-5.3, 0], 'vol-spy': [5.3, 0], house: [-2.6, 21], lot: [4.6, 22] },
+  wide: { 'ibs-qqq': [-12.5, -2], 'ibs-spy': [-6.2, -7], 'month-tlt': [6, -7], 'vol-spy': [12, -2], house: [-5.1, 8], lot: [4.7, 8] },
+  tall: { 'ibs-qqq': [-4.6, -17], 'ibs-spy': [4.6, -17], 'month-tlt': [-7.3, 0], 'vol-spy': [7.3, 0], house: [-2.6, 21], lot: [4.6, 22] },
 };
 // Two crew members stand in the city: the record keeper's lighthouse and the judge's lamp jetty.
 // [x, z, turn, half-width as the camera sees it]
 const SPOTS = {
-  wide: { keeper: [17.4, 2.5, 0, 1.2], judge: [-11.5, 8.2, 0, 5.2] },
-  tall: { keeper: [0, -12.5, 0, 1.2], judge: [-0.6, -7.5, 0, 5.2] },
+  wide: { yearly: [0, -2, 0, 2.3], keeper: [17.4, 2.5, 0, 1.2], judge: [-11.5, 8.2, 0, 5.2] },
+  tall: { yearly: [0, 4, 0, 2.3], keeper: [10.5, -12.5, 0, 1.2], judge: [-7, 10, -0.35, 5.2] },
 };
 const JUDGE_LAMPS = 50;
 // Camera tilt down, in radians: shallow, so the sky and the skyline stay in the picture.
@@ -57,16 +58,48 @@ const windows = (base, lit, share) => canvasTexture(128, 128, (g, w, h) => {
   }
 });
 
-const glassTex = windows('#07061a', ['#fff0c8', '#ffd48a', '#ffbe6e', '#e8f0ff'], 0.62);
-
-// Floors seen through an atrium: mostly light, with thin dark slabs.
-const floorsTex = canvasTexture(128, 128, (g, w, h) => {
-  g.fillStyle = '#ffe2ad';
-  g.fillRect(0, 0, w, h);
-  g.fillStyle = '#4a2a55';
-  for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 4);
-  for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 3, h);
-});
+// A continuous curtain wall. Suites share lighting across neighbouring panes.
+// Keep the office pattern independent of the random sequence used for the city.
+function curtainWall(atrium) {
+  return canvasTexture(512, 1024, (g, w, h) => {
+    let state = atrium ? 89 : 163;
+    const next = () => (state = state * 16807 % 2147483647) / 2147483647;
+    const sky = g.createLinearGradient(0, 0, w, 0);
+    ['#102346', '#447ca5', '#24436e', '#101837', '#263862', '#a06b79', '#222f58', '#102346'].forEach((c, i) => sky.addColorStop(i / 7, c));
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) {
+      let remaining = 0, light;
+      for (let x = 0; x < w; x += 32) {
+        if (--remaining <= 0) {
+          remaining = 1 + Math.floor(next() * 4);
+          light = next() < (atrium ? 0.87 : 0.35) ? ['#fff1ce','#ffd392','#ffbd78','#dceaff'][Math.floor(next() * 4)] : null;
+        }
+        if (light) {
+          g.fillStyle = light;
+          g.fillRect(x, y + 2, 32, 23);
+          g.fillStyle = '#ffffffaa';
+          g.fillRect(x, y + 2, 32, 4);
+          g.fillStyle = '#1a173252';
+          g.fillRect(x, y + 5, 32, Math.floor(next() * 13));
+          g.fillStyle = '#161634b0';
+          g.fillRect(x + 3, y + 18, 18, 8);
+        } else {
+          g.fillStyle = next() < 0.45 ? '#739fd91a' : '#03082340';
+          g.fillRect(x, y, 32, 32);
+        }
+        g.fillStyle = '#090e23';
+        g.fillRect(x, y, 2, 32);
+        g.fillRect(x, y + 25, 32, 7);
+        g.fillStyle = '#b2cfff66';
+        g.fillRect(x, y + 26, 32, 1);
+        if (x % 128 === 0) g.fillRect(x + 2, y, 2, 32);
+      }
+    }
+  });
+}
+const glassTex = curtainWall(false);
+const floorsTex = curtainWall(true);
 
 // The arena's skin: a crossing lattice of coloured light.
 const latticeTex = canvasTexture(256, 128, (g, w, h) => {
@@ -136,13 +169,25 @@ function drum(rTop, rBottom, h, sides) {
   return geo;
 }
 
-const glassMat = () => std(0x34305e, { map: glassTex, emissiveMap: glassTex, emissive: new THREE.Color(C.warm), emissiveIntensity: 0.3, metalness: 0.35, roughness: 0.3 });
+const glassMat = () => std(0xbdd9ff, { map: glassTex, emissiveMap: glassTex, emissive: new THREE.Color(C.warm), emissiveIntensity: 0.3, metalness: 0.35, roughness: 0.3 });
 
-/** Light strips up the four corners and around the top of a box. */
-function edges(g, mat, w, d, y0, h, x = 0, t = 0.07) {
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(new THREE.BoxGeometry(t, h, t), mat, x + (sx * w) / 2, y0 + h / 2, (sz * d) / 2, g);
-  for (const sz of [-1, 1]) mesh(new THREE.BoxGeometry(w, t, t), mat, x, y0 + h, (sz * d) / 2, g);
-  for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(t, t, d), mat, x + (sx * w) / 2, y0 + h, 0, g);
+function facade(w, h, d, row = 0) {
+  const geo = block(w, h, d);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    const face = Math.floor(i / 4);
+    if (face === 2 || face === 3) uv.setXY(i, 0.001, 0.001);
+    else uv.setXY(i, uv.getX(i) * 1.25 + face / 8, uv.getY(i) * 0.375 + row / 32);
+  }
+  return geo;
+}
+
+function edges(g, mat, w, d, y0, h, x = 0, t = 0.052) {
+  const parts = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(new THREE.BoxGeometry(t, h, t).translate(sx * w / 2, h / 2, sz * d / 2));
+  for (const sz of [-1, 1]) parts.push(new THREE.BoxGeometry(w, t, t).translate(0, h, sz * d / 2));
+  for (const sx of [-1, 1]) parts.push(new THREE.BoxGeometry(t, t, d).translate(sx * w / 2, h, 0));
+  mesh(mergeGeometries(parts), mat, x, y0, 0, g);
 }
 
 function needle(g, mat, x, y, h) {
@@ -155,9 +200,10 @@ function needle(g, mat, x, y, h) {
 function steppedTower(g, glow) {
   const trim = neon(C.cyan, 0.95);
   let y = 0.4;
-  [[3.0, 3.8], [2.4, 2.9], [1.8, 2.4], [1.15, 1.8]].forEach(([w, h]) => {
-    mesh(block(w, h, w * 0.8), glow, 0, y + h / 2, 0, g);
+  [[2.8, 5.2], [2.38, 3.3], [1.82, 1.5], [1.12, 0.9]].forEach(([w, h], i) => {
+    mesh(facade(w, h, w * 0.8, i * 7), glow, 0, y + h / 2, 0, g);
     edges(g, trim, w, w * 0.8, y, h);
+    mesh(new THREE.BoxGeometry(w + 0.1, 0.095, w * 0.8 + 0.1), steel, 0, y + h - 0.09, 0, g);
     y += h;
   });
   needle(g, trim, 0, y, 1.3);
@@ -168,9 +214,10 @@ function twinSpires(g, glow) {
   const trim = neon(C.magenta);
   let top = 0;
   [[-0.72, 10.4], [0.72, 9.2]].forEach(([x, h]) => {
-    mesh(block(1.05, h, 1.2), glow, x, 0.4 + h / 2, 0, g);
+    mesh(facade(1.05, h, 1.2, x > 0 ? 8 : 0), glow, x, 0.4 + h / 2, 0, g);
     edges(g, trim, 1.05, 1.2, 0.4, h, x);
-    mesh(new THREE.ConeGeometry(0.66, 1.3, 4), dark, x, 0.4 + h + 0.65, 0, g).rotation.y = Math.PI / 4;
+    mesh(new THREE.CylinderGeometry(0.2, 0.72, 1.2, 4), steel, x, h + 1, 0, g).rotation.y = Math.PI / 4;
+    mesh(new THREE.BoxGeometry(0.38, 0.12, 0.38), trim, x, h + 1.6, 0, g);
     needle(g, trim, x, 0.4 + h + 1.2, 1.2);
     top = Math.max(top, 0.4 + h + 2.6);
   });
@@ -185,17 +232,19 @@ function twinSpires(g, glow) {
 
 function bandTower(g, glow, five) {
   const trim = neon(C.violet);
-  mesh(block(2.2, 9.8, 1.7), glow, 0, 5.3, 0, g);
+  mesh(facade(2.2, 9.8, 1.7), glow, 0, 5.3, 0, g);
   edges(g, trim, 2.2, 1.7, 0.4, 9.8, 0, 0.05);
   // five light bands, bottom to top: one for each of the month's last five market days
   for (let i = 0; i < 5; i++) {
     const m = std(0x57468f, { emissive: new THREE.Color(C.warm), emissiveIntensity: 0.08 });
     five.push(m);
-    mesh(new THREE.BoxGeometry(2.75, 0.62, 2.2), m, 0, 2.0 + i * 1.75, 0, g);
+    const y = 2 + i * 1.75;
+    mesh(new THREE.BoxGeometry(2.54, 0.14, 2.04), steel, 0, y - 0.16, 0, g);
+    mesh(new THREE.BoxGeometry(2.56, 0.22, 2.06), m, 0, y, 0, g);
   }
   // a slanted crown
-  mesh(new THREE.BoxGeometry(2.3, 0.18, 1.8), trim, 0, 10.65, 0, g).rotation.z = 0.22;
-  mesh(new THREE.BoxGeometry(1.3, 0.6, 1.2), dark, 0, 10.45, 0, g);
+  mesh(new THREE.BoxGeometry(2.3, 0.085, 1.8), trim, 0, 10.65, 0, g).rotation.z = 0.22;
+  mesh(facade(1.65, 0.56, 1.4), glow, 0, 10.45, 0, g);
   needle(g, trim, 0.7, 10.6, 1.2);
   return 12;
 }
@@ -203,17 +252,19 @@ function bandTower(g, glow, five) {
 function atriumTower(g, glow) {
   const H = 9.4;
   const trim = neon(C.blue, 2);
-  const shell = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide });
-  mesh(new THREE.CylinderGeometry(1.45, 1.45, H, 24, 1, true), shell, 0, 0.5 + H / 2, 0, g);
+  const shell = new THREE.MeshBasicMaterial({ map: glassTex, color: 0x8fb4ff, transparent: true, opacity: 0.31, depthWrite: false, side: THREE.DoubleSide });
+  mesh(drum(1.45, 1.45, H, 32), shell, 0, 0.5 + H / 2, 0, g);
   const column = mesh(drum(1.15, 1.15, 1, 24), glow, 0, 0.5, 0, g);
   const cap = mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.12, 24), neon(0xfff0c8, 1.3), 0, 0.5, 0, g);
   // a ring at every quarter, so the fill can be read off the tower
   for (let i = 0; i <= 4; i++) mesh(new THREE.TorusGeometry(1.47, i % 4 ? 0.035 : 0.09, 6, 32), trim, 0, 0.5 + (H * i) / 4, 0, g).rotation.x = Math.PI / 2;
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    mesh(new THREE.CylinderGeometry(0.035, 0.035, H, 4), steel, Math.sin(a) * 1.47, 0.5 + H / 2, Math.cos(a) * 1.47, g);
+    mesh(new THREE.CylinderGeometry(0.035, 0.035, H, 4), i % 2 ? steel : trim, Math.sin(a) * 1.47, 0.5 + H / 2, Math.cos(a) * 1.47, g);
   }
-  mesh(new THREE.CylinderGeometry(0.5, 1.55, 0.7, 24), dark, 0, H + 0.85, 0, g);
+  mesh(new THREE.CylinderGeometry(1.14, 1.14, 0.54, 32), steel, 0, H + 0.77, 0, g);
+  mesh(new THREE.CylinderGeometry(1.28, 1.28, 0.08, 32), trim, 0, H + 1.04, 0, g);
+  mesh(new THREE.CylinderGeometry(0.66, 1.1, 0.16, 32), dark, 0, H + 1.14, 0, g);
   needle(g, trim, 0, H + 1.2, 1.1);
   return { top: H + 2.5, column, cap, height: H };
 }
@@ -552,14 +603,14 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
         vec3 n = normalize(p);
         float h = clamp(n.y, 0., 1.);
         float az = atan(n.x, -n.z);
-        vec3 c = mix(vec3(1.0,.40,.055), vec3(.95,.085,.22), smoothstep(.035, .105, h));
-        c = mix(c, vec3(.36,.035,.40), smoothstep(.085, .165, h));
-        c = mix(c, vec3(.085,.022,.27), smoothstep(.14, .25, h));
+        vec3 c = mix(vec3(1.0,.40,.055), vec3(1.,.22,.19), smoothstep(.035, .105, h));
+        c = mix(c, vec3(.43,.12,.34), smoothstep(.085, .165, h));
+        c = mix(c, vec3(.066,.083,.27), smoothstep(.14, .25, h));
         c = mix(c, vec3(.012,.006,.075), smoothstep(.24, .65, h));
-        vec2 q = vec2(az*5. + h*9., h*62.);
-        float cloud = noise(q) * .65 + noise(q*2.7) * .35;
-        float band = smoothstep(.02,.05,h) * (1.-smoothstep(.15,.24,h));
-        c = mix(c, mix(vec3(1.0,.34,.30), vec3(.55,.09,.52), smoothstep(.04,.14,h)), smoothstep(.54,.78,cloud) * band * .85);
+        vec2 q = vec2(az*7. + h*9., h*40.);
+        float cloud = noise(q) * .52 + noise(q*2.7) * .28 + noise(q*6.3) * .14 + noise(q*14.) * .06;
+        float band = smoothstep(.02,.05,h) * (1.-smoothstep(.16,.32,h));
+        c = mix(c, mix(vec3(1.0,.34,.30), vec3(.86,.23,.39), smoothstep(.04,.14,h)), smoothstep(.54,.78,cloud) * band * .85);
         float glow = distance(n * vec3(1.,2.6,1.), normalize(vec3(.22,.0,-1.)));
         c += vec3(1.0,.36,.08) * exp(-glow*5.) * .8;
         vec2 sp = vec2(az * 46., h * 70.);
@@ -782,7 +833,14 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
   makePlot('lot', emptyLot, 2.3, C.orange);
 
   // ---- the crew in the city ----
-  const spots = {};
+  const spire = makeSpire(scene);
+  pickables.push(spire.group);
+  const spots = { yearly: { g: spire.group, get top() { return spire.height; } } };
+  function setYearly(record) {
+    spire.setData(record);
+    if (!inside && !userMoved && viewName === 'skyline') resize();
+    dirty = true;
+  }
   for (const [id, build] of [['keeper', lighthouse], ['judge', jetty]]) {
     const g = new THREE.Group();
     const parts = build(g);
@@ -897,8 +955,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     const dir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
     [controls.minPolarAngle, controls.maxPolarAngle] = TILT;
     // room kept for the labels above the tallest tower and under the nearest quay
-    const hi = 1 - (2 * (tall ? 78 : 86)) / size.h;
-    const lo = -1 + (2 * (tall ? 92 : 100)) / size.h;
+    const hi = 1 - (2 * (size.w <= 700 ? 132 : 95)) / size.h;
+    const lo = -1 + (2 * (size.w <= 700 ? 128 : 150)) / size.h;
     const points = [];
     for (const p of Object.values(plots)) {
       const { x, z } = p.g.position;
@@ -1033,7 +1091,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     const hit = ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && (h.object.visible || h.object.frame?.visible) && h.object.userData.id); // an empty mast slot still takes a tap for its tower
-    if (hit) onPick(hit.object.userData.id);
+    if (hit) onPick(hit.object.userData.id, hit.object.userData.year);
   });
 
   // ---- what each state looks like (every state also has words on its label) ----
@@ -1175,10 +1233,20 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     if (id === 'judge' && tall) anchor.z += 1.3;
     anchor.project(camera);
     const hidden = anchor.z > 1 || Math.abs(anchor.x) > 1.02 || Math.abs(anchor.y) > 1.02;
-    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below: below || (id === 'judge' && tall), hidden };
+    const pos = { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below: below || (id === 'judge' && tall), hidden };
+    if (id === 'yearly' && spire.targets.length && !hidden) {
+      // Keep other labels off the selectable floors and beacon, including during a camera move.
+      const base = anchor.copy(p.g.position).project(camera);
+      const x = (base.x + 1) * size.w / 2;
+      const y = (1 - base.y) * size.h / 2;
+      const r = 1.8 * camera.projectionMatrix.elements[5] * size.h / (2 * p.g.position.distanceTo(camera.position));
+      pos.bounds = { x: Math.min(x, pos.x) - r, y: pos.y, width: Math.abs(x - pos.x) + 2 * r, height: Math.max(0, y - pos.y) };
+    }
+    return pos;
   }
 
   function animate(t) {
+    spire.tick(t);
     water.material.uniforms.t.value = t;
     sky.material.uniforms.t.value = t;
     for (const c of cars) {
@@ -1380,5 +1448,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     if (inside) inside.fresh = true;
   };
 
-  return { setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
+  return { setYearly, setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
 }

@@ -1,0 +1,44 @@
+.yl-sheet {
+  --gold: #ffdb94;
+  --gold-line: #9e7d50;
+  color: var(--text);
+  background: radial-gradient(ellipse at 100% 0, #422946 0, transparent 42%), var(--ink-2);
+  border: 1px solid var(--gold-line);
+  border-top: 3px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 24px 90px #060314bd;
+  width: min(480px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: clamp(15px, 4vw, 24px);
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yl-sheet::backdrop { background: #06031cbf; backdrop-filter: blur(4px); }
+.yl-sheet h2 { font-size: 26px; line-height: 1.22; }
+.yl-sheet h3 { font-size: 18px; }
+.yl-sheet p, .yl-sheet dt { color: var(--muted); font-size: 13px; }
+.yl-sheet .loss { color: var(--cinnabar); }
+.yl-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.yl-close { flex: none; width: 44px; min-height: 44px; font-size: 25px; border-radius: 50%; line-height: 1; }
+.yl-demo { display: inline-block; padding: 3px 8px; margin-top: 10px; border-radius: 4px; font-size: 12px; color: var(--paper-ink); background: var(--gold); }
+.yl-total { padding: 18px 0; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.yl-total > strong { display: block; font: 600 clamp(24px, 6vw, 33px)/1.25 var(--serif); }
+.yl-values { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.yl-values > div { border-top: 2px solid var(--gold); padding-top: 7px; }
+.yl-values > div + div { border-color: #ad9ce1; }
+.yl-values dd { font-weight: 600; font-size: clamp(15px, 4vw, 19px); }
+.yl-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; margin: 8px -4px 10px; padding: 4px; max-height: 152px; overflow-y: auto; }
+.yl-years button { display: flex; gap: 5px; align-items: center; justify-content: center; min-height: 44px; padding: 5px; font-size: 14px; background: var(--ink); }
+.yl-years button span { font-size: 18px; }
+.yl-years button[aria-pressed="true"] { border-color: var(--gold); background: #412b32; color: var(--gold); box-shadow: inset 0 0 0 1px; font-weight: 700; }
+.yl-floor { background: var(--ink); border-radius: 7px; padding: 14px; }
+.yl-floor h3 { color: var(--gold); font-size: 21px; }
+.yl-floor strong { text-align: right; font-size: 14px; }
+.yl-floor .yl-values dd { font-size: 15px; }
+.yl-note { margin-top: 14px; }
+@media (max-width: 500px) {
+  .yl-years { grid-template-columns: repeat(auto-fit, minmax(27%, 1fr)); }
+  .yl-sheet { margin: auto 0 0; width: 100%; padding-bottom: max(20px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
+}
