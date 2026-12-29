@@ -3,6 +3,10 @@
 **Status: Part 1 APPROVED by Devin on 2026-12-28 ("Approve and run Part 1 with the data key"). PART 1 RUN ONCE on 2026-12-28: no stop
 line tripped, so the track stays open. Result at the end of this page.** Part 2 is proposed, not approved.
 
+**Changed by Devin on 2026-12-29, after seeing both versions' results: a company now counts if it is in the index at
+the close of the year's last trading day ("member all year" below is replaced). The reason, the results and what
+is still to do are in `YEAR-END-MEMBERS.md`. The text below is kept as it was written.**
+
 A separate track from the QQQM and SPYM paper bots, which stay as they are. This is a calculation and a paper
 record. It places no orders of any kind, takes no slot on the dashboard, and involves no real money. Nothing here is
 advice to buy any stock.

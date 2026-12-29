@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Yearly leader: nine Januaries</title>
+<style>
+:root{--ink:#0b0a08;--panel:#14120e;--line:#2a251b;--gold:#d4a84b;--gold2:#f0d08a;--dim:#8d8472;--text:#efe7d6;--grey:#5b564c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--text);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;width:1080px;padding:56px 60px 44px}
+.eyebrow{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px}
+.eyebrow:before{content:"";width:44px;height:2px;background:var(--gold)}
+h1{font-family:"Iowan Old Style","Palatino","Georgia",serif;font-weight:600;font-size:60px;line-height:1.04;margin:18px 0 6px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--gold2)}
+.rule{font-size:20px;line-height:1.5;color:#cfc6b3;margin:16px 0 26px;max-width:900px}
+.rule b{color:var(--text)}
+.head,.row{display:grid;grid-template-columns:78px 290px 1fr;align-items:center;column-gap:18px}
+.head{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 0 10px;border-bottom:1px solid var(--line)}
+.row{padding:13px 0;border-bottom:1px solid var(--line)}
+.yr{font-family:"Iowan Old Style","Georgia",serif;font-size:26px;color:var(--gold2)}
+.co{font-size:23px;font-weight:600}
+.co small{display:block;font-size:14.5px;font-weight:400;color:var(--dim);margin-top:2px}
+.bars div{display:flex;align-items:center;gap:12px;height:26px}
+.bars i{display:block;height:16px;border-radius:2px;background:linear-gradient(90deg,#a97f2c,var(--gold2));min-width:3px}
+.bars div+div{height:19px}
+.bars div+div i{height:6px;background:var(--grey)}
+.bars span{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars div+div span{font-size:14.5px;font-weight:400;color:var(--dim)}
+.behind .bars div:first-child span{color:#cfc6b3}
+.behind .bars div:first-child i{background:#7a6331}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 18px}
+.tot div{background:var(--panel);border:1px solid var(--line);padding:20px 24px;border-radius:4px}
+.tot div:first-child{border-color:var(--gold)}
+.tot small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.tot strong{display:block;font-family:"Iowan Old Style","Georgia",serif;font-size:50px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.tot div:first-child strong{color:var(--gold2)}
+.tot p{font-size:15.5px;color:#cfc6b3;margin-top:4px}
+.warn{border-left:3px solid var(--gold);background:var(--panel);padding:18px 22px;font-size:18px;line-height:1.5;color:#cfc6b3}
+.warn b{color:var(--text)}
+.foot{margin-top:22px;font-size:13px;line-height:1.55;color:var(--dim);display:flex;justify-content:space-between;gap:30px;align-items:flex-end}
+.foot span:last-child{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;font-size:13px}
+</style></head><body>
+<div class="eyebrow">Yearly leader &middot; our test</div>
+<h1>Buy last year's best stock.<br><em>Never sell it.</em></h1>
+<p class="rule"><b>The rule:</b> every January, put a new $10,000 into the S&amp;P 500 stock that did best the year before. Hold it forever. Compare with the same $10,000 in the S&amp;P 500 on the same day.</p>
+<div class="head"><span>Bought</span><span>That January's pick</span><span>$10,000 today &nbsp;&middot;&nbsp; thin bar: same money in the S&amp;P 500</span></div>
+<div id="rows"></div>
+<div class="tot">
+ <div><small>Nine picks, $90,000 in</small><strong>$588,664</strong><p>6 of 9 picks ahead of the S&amp;P 500</p></div>
+ <div><small>Same $90,000 in the S&amp;P 500</small><strong>$188,597</strong><p>bought on the same nine days</p></div>
+</div>
+<div class="warn"><b>Before you trust it:</b> AMD and Nvidia are $501,954 of the $588,664. The five most recent purchases (2022 to 2026) are worth $80,173 against $77,108 in the S&amp;P 500, and only 2 of those 5 are ahead.</div>
+<div class="foot"><span>Looking back. A pick must have been in the index all year. Picked by code, not by hand. Dividends included, 0.05% cost on each purchase, before tax. Values at the close of Dec 24, 2026. Fund: SPY. Nine years are few. Past results, not advice.</span><span>Paper City &middot; Desk</span></div>
+<script>
+const d=[[2018,"NRG Energy",2017,"+134%",46393,31397],[2019,"AMD",2018,"+80%",255369,33243],[2020,"AMD",2019,"+148%",97935,25129],[2021,"Nvidia",2020,"+122%",108794,21720],[2022,"Devon Energy",2021,"+196%",11914,16556],[2023,"Occidental",2022,"+119%",9215,20436],[2024,"Nvidia",2023,"+239%",29564,16219],[2025,"Nvidia",2024,"+171%",10293,12946],[2026,"Western Digital",2025,"+326%",19188,10951]];
+const max=255369,f=n=>"$"+n.toLocaleString("en-US");
+document.getElementById("rows").innerHTML=d.map(([y,c,p,r,v,s])=>`<div class="row${v<s?" behind":""}"><span class="yr">${y}</span><span class="co">${c}<small>best stock of ${p}, ${r}</small></span><span class="bars"><div><i style="width:${(62*v/max).toFixed(2)}%"></i><span>${f(v)}</span></div><div><i style="width:${(62*s/max).toFixed(2)}%"></i><span>S&amp;P 500 ${f(s)}</span></div></span></div>`).join("");
+</script></body></html>

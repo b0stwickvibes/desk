@@ -152,3 +152,18 @@ predecessor would have led its year; that is open.
 shows is narrow: the code's nine picks for 2018 to 2026 are the claim's nine, and the ten-purchase total without
 cost is within $16 of the claim's. The 2017 pick was taken from the claim and is not confirmed, the comparison
 figure differs, and no second script has re-counted.
+
+## Decision (Devin, 2026-12-29)
+
+After seeing the result above, Devin chose this version: "I want us to use the exact strategy I just sent you ...
+The one with the milli at the end." From now on the yearly leader rule counts every company in the index at the
+close of the year's last trading day.
+
+- Made after seeing these results. The 2027 pick was not yet known: 2026 ends on Thursday, December 31.
+- Everything else in the rule is unchanged: $10,000 at the close of the first trading day of January, held forever,
+  picked by code, the 0.05% cost counted in our own figures (the pasted claim counted none), the same money in SPY
+  as the comparison.
+- The Part 2 pass lines in `PROPOSAL.md` are unchanged. Part 2, the paper record, is still not approved.
+- The choice does not make the history evidence. Every year above had been seen before the choice.
+- Still to do before the first paper pick: the monthly page's race and its history record still use the all-year
+  rule and need to follow this one; the 24 first-traded names have not been checked; no second-script re-count yet.
