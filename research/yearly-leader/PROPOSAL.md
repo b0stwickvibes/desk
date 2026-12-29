@@ -1,7 +1,7 @@
 # Yearly leader: each January, last year's best S&P 500 stock
 
-**Status: Part 1 APPROVED by Devin on 2026-12-28 ("Approve and run Part 1 with the data key"). The code and its
-checks are written and committed; nothing has been downloaded or run.** Part 2 is proposed, not approved.
+**Status: Part 1 APPROVED by Devin on 2026-12-28 ("Approve and run Part 1 with the data key"). PART 1 RUN ONCE on 2026-12-28: no stop
+line tripped, so the track stays open. Result at the end of this page.** Part 2 is proposed, not approved.
 
 A separate track from the QQQM and SPYM paper bots, which stay as they are. This is a calculation and a paper
 record. It places no orders of any kind, takes no slot on the dashboard, and involves no real money. Nothing here is
@@ -198,3 +198,64 @@ this track in so many words, and to name an exact amount.
 
 Moving all the money into each new winner, yearly rebalancing, selling rules, the 2x S&P fund, and switching to cash
 when the market is falling. Each would be its own proposal.
+
+## Part 1 result (run once on 2026-12-28; nothing re-run)
+
+Code committed before any download (`1e92134`, `edb7519`). The download stopped once on a network timeout after eight of
+nine years and was resumed from where it stopped; no file already saved was fetched again. Part 1 then ran once. A
+second script (`recount.py`), written separately with plain loops and sharing no code with the first, gave the same nine picks, the
+same member counts and the same per-pick and five-year dollar figures to four decimals.
+
+Sources as used: membership file "S&P 500 Historical Components.csv" from github.com/fja05680/sp500, fingerprint
+`dad1297ea2e8...`, downloaded 2026-12-28; 3,809 ticker changes on the price source's record; adjusted daily prices from
+the price source, valued at the 2026-12-24 close.
+
+| Bought in January | Pick by code | Its return the year before | $10,000 now | Same $10,000 in SPY | Typed list | Verdict |
+|---|---|---|---|---|---|---|
+| 2018 | NRG | +133.7% | $46,393 | $31,397 | NRG | same |
+| 2019 | AMD | +79.6% | $255,369 | $33,243 | AMD | same |
+| 2020 | AMD | +148.4% | $97,935 | $25,129 | AMD | same |
+| 2021 | Nvidia | +122.4% | $108,794 | $21,720 | Tesla | explained: Tesla entered the index on 2020-12-21 |
+| 2022 | Devon | +195.8% | $11,914 | $16,556 | Devon | same |
+| 2023 | Occidental | +119.1% | $9,215 | $20,436 | Occidental | same |
+| 2024 | Nvidia | +239.1% | $29,564 | $16,219 | Nvidia | same |
+| 2025 | Nvidia | +171.3% | $10,293 | $12,946 | Palantir | explained: Palantir entered the index on 2024-09-23 |
+| 2026 | Western Digital | +325.6% | $19,188 | $10,951 | Western Digital | same |
+
+Stop lines:
+
+1. Unexplained differences from the typed list: 0 (limit 1). Not tripped. Seven picks match; the two that differ are the
+   two expected, and Nvidia replaces both.
+2. Companies left out for no usable prices: 1 in the 2017 ranking (BCR, no price on the last trading day of 2017), 0 in
+   every other year (limit 5 in a year). Not tripped.
+3. Five purchases 2022 to 2026: picks $80,173 against $77,108 in SPY. Not tripped. The picks are ahead by $3,065, about 4%.
+
+This is not a pass. Part 1 can only close the track, and all of this history had already been seen.
+
+What the five-year figure is made of. Two of the five picks are ahead of their own comparison (Nvidia bought January
+2024, Western Digital bought January 2026) and three are behind (Devon, Occidental, Nvidia bought January 2025).
+Without the January 2024 Nvidia purchase the other four are worth $50,609 against $60,889. Without the January 2026
+Western Digital purchase the other four are worth $60,985 against $66,157. Either one of those two purchases carries
+the whole $3,065 lead. The earlier study's $98,545
+counted Palantir for 2025; under the member-all-year rule that purchase is Nvidia and the total is $80,173.
+
+For information only, the Part 2 pass lines laid over these same five years (history already seen, so this is not a
+test): together at least 1.10 times the comparison, no (1.04); at least 3 of 5 ahead, no (2); every pick worth at least
+$4,000, yes; the other four at least level without the best pick, no. On the last five years the rule would not have
+passed the bar set for the next five.
+
+All nine purchases, 2018 to 2026: $588,664 against $188,597 in SPY, picks ahead in 6 of 9. $255,369 of that is the
+single January 2019 purchase of AMD, and AMD and Nvidia together (five of the nine purchases) are $501,954 of it.
+
+Top 10, reported only: $1,000 in each of the ten best, five purchases 2022 to 2026, $93,118 against $77,108.
+
+Other things the run printed. No ticker in the membership file had to be read as another (the 60-day rule never fired,
+and no two tickers in a row resolved to one company). No name in any top 15 lacked a price history or a price on the
+buy day. The price source rejected no ticker. Between 30 and 64 exits and entries a year were of companies with no
+recorded change linking them to another; that list is for information and is in the result file.
+
+Not checked: the prices and their split and dividend adjustments are the price source's and were not compared with a
+second source; the membership file is one person's public record and was not compared with the index owner's.
+
+Files: `result_part1_no_prices.json` is the first output with the eighteen purchase prices removed, since prices stay
+out of Git; it carries the fingerprint of the untouched first output, which stays on the laptop.
