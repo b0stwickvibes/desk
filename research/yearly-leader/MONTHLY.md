@@ -1,0 +1,105 @@
+# Yearly leader: the monthly report
+
+**Status: written 2026-12-28 on Devin's word ("write up the monthly report with that fixed line-up and set it to run in
+the cloud on the first trading day of each month"). The line-up and its definitions are fixed here before the report
+has been built or run. Not built. Not scheduled.**
+
+## What it is for
+
+One page, once a month, answering two questions in plain words:
+
+1. Are the yearly picks ahead of or behind the S&P 500 right now, and how do the other ways of doing it compare?
+2. Who is leading this year's race, so January's pick is not a surprise?
+
+Look monthly, decide yearly. The report changes nothing by itself. Nothing is bought, sold or rebalanced because of a
+monthly number. The report's code will send no orders of any kind, only market-data requests, and the cloud session will
+run with every order tool left off.
+
+## The fixed line-up
+
+Six lines, always these six, always in this order, so no month can swap in whatever looked best.
+
+| Line | What it is |
+|---|---|
+| 1. Hold | Devin's rule as written in `PROPOSAL.md`: each January's pick bought with $10,000 and never sold. |
+| 2. Rebalanced | The same picks, but each January everything held plus the new $10,000 is spread equally across all picks so far. |
+| 3. Top 10 | $1,000 into each of the ten best of the year before, by the same ranking, never sold. |
+| 4. SPMO | $10,000 each January into the S&P 500 momentum fund. |
+| 5. SSO | $10,000 each January into the fund that aims for twice the S&P 500's daily move. |
+| 6. S&P 500 | $10,000 each January into SPY. The line everything else is measured against. |
+
+Every line puts in the same money on the same day: $10,000 at the close of the buy day (the first trading day of January unless a pick is late), less the
+0.05% cost, valued at the last close before the report runs, on prices adjusted for splits and dividends.
+
+Exact definitions, so the same inputs always give the same number:
+
+- **Line 1, Hold.** As `PROPOSAL.md`. A stock that stopped trading stays at its last price as cash.
+- **Line 2, Rebalanced.** At each buy day's close, in one step: everything held is valued at that close, the new
+  $10,000 less its 0.05% cost is added, and the total is split equally between the companies picked so far that are
+  still trading. A company picked in two different years is one company and gets one share. A company that stopped
+  trading gets no share; its cash goes into the split. The 0.05% cost is charged on the new money only, not on the
+  rebalancing sales and purchases, which flatters this line slightly. Rebalancing means selling winners, which in a
+  real account can mean tax; none is counted here.
+- **Line 3, Top 10.** The first ten names on that year's ranked list that have a price on the buy day, a second share
+  class of the same company skipped, exactly as `PROPOSAL.md` fills its top 10. $1,000 each less the cost. Never sold;
+  a stock that stopped trading stays at its last price as cash.
+- **Lines 4 to 6.** The fund bought and never sold.
+- **Two records, each starting from nothing.** The history record is the five purchases of January 2022 to 2026 and
+  nothing is ever added to it. The clean record is purchases from January 2027 on. Line 2's split in the clean record
+  covers only picks from 2027 on.
+- **Purchase day from 2027 on.** The pick and the day it is bought come from the Part 2 paper record in `PROPOSAL.md`,
+  including its rule for a late pick (bought at the later close, marked late, never written in at an earlier price).
+  All six lines buy at that same close, so every line always has the same money in on the same day.
+
+Where the picks come from. For the purchases of January 2022 to 2026 the pick and the top-10 list are read from the
+saved Part 1 result (`result_part1_no_prices.json`) and are never worked out again, so a later change in the price
+source or the index list cannot move them. From January 2027 on, each year's pick and top-10 list are worked out once,
+by the same rule, in January after the buy day's close, checked by a second separately written script, and saved in a committed file;
+every later month reads them from that file. No name is typed by hand.
+
+The code for this report is still to be written. `run.py` as committed stops at 2026-12-24 by design and does not
+compute lines 2, 4 or 5; the report will reuse its rule, not change it.
+
+Lines 4 and 5 are yardsticks, not suggestions to buy them. Line 5 aims for twice the S&P 500's move each day, not twice
+its return over a year, and it can fall much further than the index.
+
+## What the page shows
+
+- **The record so far.** For each of the six lines: money in, worth now, and how far ahead of or behind line 6. Shown
+  twice and labelled: the five purchases of January 2022 to 2026 (history that had already been seen when the rule was written), and
+  purchases from January 2027 on (the clean record). The clean record reads "not started" until Devin approves Part 2.
+- **Each pick by itself.** Stock, year bought, worth now, the same money in SPY, ahead or behind.
+- **This year's race.** The five best stocks so far this year among companies in the index from the year's first
+  trading day through the latest close, a second share class skipped. The top one is who January's pick would be if the
+  year ended today. The January page runs before that day's close, so it shows the finished year's final list and names the pick; the
+  purchase itself first appears on the February page.
+- **Things to know, no action.** A pick that stopped trading. For the clean record only: a pick worth under $4,000
+  (the Part 2 worst-pick line), and where the picks stand against the Part 2 early-stop line (half the comparison's
+  value). These are read in January, not acted on in the month.
+- **What could not be checked.** If a price, the index list or the login failed, the page says exactly which and shows
+  no figures for anything that depended on it. It never fills a gap with an old or estimated number.
+
+## When methods get compared
+
+Once a year, at the January page, the six lines are read side by side over every full year on record.
+
+Lines 2 to 5 are for comparison only. Nothing on this page changes the rule in `PROPOSAL.md` or its Part 2 pass lines,
+which stay frozen. `PROPOSAL.md` already says that rebalancing, selling rules and the 2x fund are not part of the rule;
+doing any of them would need its own written proposal with its own pass lines, approved by Devin before the next
+year's pick is known. No line is added, dropped or redefined between Januarys.
+
+## How it will run
+
+- A cloud session on the first trading day of each month, set up as in `research/CLOUD.md`: paper data login only,
+  market-data requests only, Robinhood and every order tool left off.
+- It checks its own login first and stops with the exact failure if it cannot read prices.
+- It keeps no prices in Git. The page holds dollar values and percentages only.
+- The page is the cloud session's report, which Devin reads in the Claude app.
+- It needs this branch on GitHub and the cloud environment to allow `data.alpaca.markets`, `api.github.com` and
+  `raw.githubusercontent.com`.
+
+## Known limits
+
+- One price source and one public index list, the same as Part 1; neither is cross-checked.
+- Rebalanced and Top 10 are comparison lines worked out on paper. Part 1 tested only line 1.
+- A handful of purchases is a small record. A month's lead or lag says very little.
