@@ -216,13 +216,13 @@ select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 }
 
 @media (max-width: 700px) {
-  .when { top: 92px; bottom: auto; }
+  .when { top: 57px; bottom: auto; padding: 3px 8px; left: 8px; }
   .views { left: 8px; right: 8px; top: 8px; }
   .views button { flex: 1 0 auto; }
   .views button { padding: 4px 6px; font-size: 12px; }
   .panel { scroll-margin-top: 86px; }
   /* the picture is what is left between the header and the pinned day strip, so nothing in it hides behind the strip */
-  .scene { height: clamp(440px, calc(100svh - 215px), 900px); }
+  .scene { height: clamp(420px, calc(100svh - 282px), 900px); }
   .scene[data-look] { height: clamp(300px, 78vw, 420px); } /* inside a tower: a short picture, with the readable copy straight beneath */
   .views { flex-wrap: nowrap; overflow-x: auto; }
   .controls { gap: 4px; }
@@ -415,4 +415,39 @@ body:has(.scene[data-look]) .wire { display: none; }
 @media (max-width: 700px) {
   /* a receipt opens as a sheet over the lower part of the page, readable without hunting for it */
   .panel .receipt.sheet { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; max-height: 62svh; overflow-y: auto; box-shadow: 0 -12px 40px rgba(0, 0, 0, .6); }
+}
+
+/* The annual record has a separate valuation date from the bot replay. */
+#demo-floors { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: var(--paper-ink); }
+#year-count { padding: 3px 6px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; }
+#year-sign { position: absolute; bottom: 12px; right: 12px; z-index: 3; max-width: calc(100% - 24px); }
+.scene[data-look] #year-sign, .scene:has(.guide:not([hidden])) #year-sign { display: none; }
+.year-card { color: #eee4cd; padding: 10px 14px; border: 1px solid #aa8959; border-top: 2px solid #ffe196; border-radius: 6px; background: linear-gradient(120deg,#2a2031f7,#0e0b20fa); box-shadow: 0 6px 20px #08031360; font-size: 13px; }
+.year-card strong { color: #ffe49b; font: 600 17px var(--serif); }
+button.year-card { display: grid; gap: 5px; width: 288px; max-width: 100%; font-variant-numeric: tabular-nums; }
+.year-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.year-line [data-dir="1"] { color: var(--jade); }
+.year-line [data-dir="-1"] { color: #ffad98; }
+.year-values { text-align: left; color: var(--muted); }
+.year-values span:last-child { text-align: right; }
+.year-values b { display: block; color: var(--text); font-size: 16px; }
+.label[data-id="yearly"] { border-color: #ffe196; color: #ffe196; opacity: 1; }
+.label[data-id="yearly"] .mark { color: #ffe196; }
+@media(max-width:700px) {
+  #year-sign { bottom: 6px; right: 8px; left: 8px; max-width: none; }
+  .year-card { font-size: 12px; text-align: center; padding: 7px 10px; }
+  button.year-card { width: 100%; gap: 2px; }
+  .year-values b { display: inline; margin-left: 5px; font-size: 14px; }
+}
+
+@media (max-width: 700px) {
+  .sample:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; }
+  #demo-floors { font-size: 0; gap: 0; }
+  #year-count { min-height: 30px; font-size: 12px; }
+  .when .small { display: none; }
+  .label[data-id="yearly"] { padding: 0 5px; }
+}
+
+@media (min-width:701px) and (max-width:1023px) {
+  button.year-card { gap: 2px; padding-block: 6px; }
 }

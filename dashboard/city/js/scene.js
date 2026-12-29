@@ -1,4 +1,5 @@
 // The bayfront: glass towers on quays, a waterfront arena, a lit downtown behind, dusk over the bay.
+import { makeSpire } from './spire.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -16,14 +17,14 @@ const C = {
 // Two arrangements: a wide arc for laptops; for phones, two towers behind and two in front,
 // each in its own column so none hides another.
 const LAYOUTS = {
-  wide: { 'ibs-qqq': [-12.5, -2], 'ibs-spy': [-5.2, -7], 'month-tlt': [4.2, -7], 'vol-spy': [12, -2], house: [-2.2, 6], lot: [5.8, 7.5] },
-  tall: { 'ibs-qqq': [-3.3, -17], 'ibs-spy': [3.3, -17], 'month-tlt': [-5.3, 0], 'vol-spy': [5.3, 0], house: [-2.6, 21], lot: [4.6, 22] },
+  wide: { 'ibs-qqq': [-12.5, -2], 'ibs-spy': [-6.2, -7], 'month-tlt': [6, -7], 'vol-spy': [12, -2], house: [-5.1, 8], lot: [4.7, 8] },
+  tall: { 'ibs-qqq': [-4.6, -17], 'ibs-spy': [4.6, -17], 'month-tlt': [-7.3, 0], 'vol-spy': [7.3, 0], house: [-2.6, 21], lot: [4.6, 22] },
 };
 // Two crew members stand in the city: the record keeper's lighthouse and the judge's lamp jetty.
 // [x, z, turn, half-width as the camera sees it]
 const SPOTS = {
-  wide: { keeper: [17.4, 2.5, 0, 1.2], judge: [-11.5, 8.2, 0, 5.2] },
-  tall: { keeper: [0, -12.5, 0, 1.2], judge: [-0.6, -7.5, 0, 5.2] },
+  wide: { yearly: [0, -2, 0, 2.3], keeper: [17.4, 2.5, 0, 1.2], judge: [-11.5, 8.2, 0, 5.2] },
+  tall: { yearly: [0, 4, 0, 2.3], keeper: [10.5, -12.5, 0, 1.2], judge: [-7, 10, -0.35, 5.2] },
 };
 const JUDGE_LAMPS = 50;
 // Camera tilt down, in radians: shallow, so the sky and the skyline stay in the picture.
@@ -782,7 +783,14 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
   makePlot('lot', emptyLot, 2.3, C.orange);
 
   // ---- the crew in the city ----
-  const spots = {};
+  const spire = makeSpire(scene);
+  pickables.push(spire.group);
+  const spots = { yearly: { g: spire.group, get top() { return spire.height; } } };
+  function setYearly(record) {
+    spire.setData(record);
+    if (!inside && !userMoved && viewName === 'skyline') resize();
+    dirty = true;
+  }
   for (const [id, build] of [['keeper', lighthouse], ['judge', jetty]]) {
     const g = new THREE.Group();
     const parts = build(g);
@@ -897,8 +905,8 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     const dir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
     [controls.minPolarAngle, controls.maxPolarAngle] = TILT;
     // room kept for the labels above the tallest tower and under the nearest quay
-    const hi = 1 - (2 * (tall ? 78 : 86)) / size.h;
-    const lo = -1 + (2 * (tall ? 92 : 100)) / size.h;
+    const hi = 1 - (2 * (size.w <= 700 ? 132 : 95)) / size.h;
+    const lo = -1 + (2 * (size.w <= 700 ? 128 : 150)) / size.h;
     const points = [];
     for (const p of Object.values(plots)) {
       const { x, z } = p.g.position;
@@ -1033,7 +1041,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     const hit = ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && (h.object.visible || h.object.frame?.visible) && h.object.userData.id); // an empty mast slot still takes a tap for its tower
-    if (hit) onPick(hit.object.userData.id);
+    if (hit) onPick(hit.object.userData.id, hit.object.userData.year);
   });
 
   // ---- what each state looks like (every state also has words on its label) ----
@@ -1175,10 +1183,20 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     if (id === 'judge' && tall) anchor.z += 1.3;
     anchor.project(camera);
     const hidden = anchor.z > 1 || Math.abs(anchor.x) > 1.02 || Math.abs(anchor.y) > 1.02;
-    return { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below: below || (id === 'judge' && tall), hidden };
+    const pos = { x: ((anchor.x + 1) / 2) * size.w, y: ((1 - anchor.y) / 2) * size.h, below: below || (id === 'judge' && tall), hidden };
+    if (id === 'yearly' && spire.targets.length && !hidden) {
+      // Keep other labels off the selectable floors and beacon, including during a camera move.
+      const base = anchor.copy(p.g.position).project(camera);
+      const x = (base.x + 1) * size.w / 2;
+      const y = (1 - base.y) * size.h / 2;
+      const r = 1.8 * camera.projectionMatrix.elements[5] * size.h / (2 * p.g.position.distanceTo(camera.position));
+      pos.bounds = { x: Math.min(x, pos.x) - r, y: pos.y, width: Math.abs(x - pos.x) + 2 * r, height: Math.max(0, y - pos.y) };
+    }
+    return pos;
   }
 
   function animate(t) {
+    spire.tick(t);
     water.material.uniforms.t.value = t;
     sky.material.uniforms.t.value = t;
     for (const c of cars) {
@@ -1380,5 +1398,5 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, 
     if (inside) inside.fresh = true;
   };
 
-  return { setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
+  return { setYearly, setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
 }
