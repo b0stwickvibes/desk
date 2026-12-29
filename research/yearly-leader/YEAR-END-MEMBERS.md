@@ -187,6 +187,9 @@ close of the year's last trading day.
     the same buy day, so a wrong figure from the price source would pass both. It checks the working-out, not the
     source.
   - It makes market-data requests with the paper data key and nothing else. It places no order.
+- **The look was approved by Devin on 2026-12-29**: "Yes, run the look after January 1". That covers `pick.py 2027`
+  without `--save`, on real prices with the paper data key, on or after January 1, 2027. It does not cover the save
+  (`--save`), which is asked for after the look has been read, and it does not cover a real run of the monthly page.
 - Still to do before the first paper pick: run `pick.py 2027` on real prices after December 31; the 24 first-traded
   names from the past years have not been checked against prices.
 - On the 24 names, from general knowledge only and not from prices: none looks like a company whose earlier ticker
