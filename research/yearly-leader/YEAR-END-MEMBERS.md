@@ -1,9 +1,9 @@
 # Yearly leader, second version: count every company in the index at year end
 
-**Status: written 2026-12-29 at Devin's request ("let's try testing to include those that would qualify ... so we give
+**Status when written, 2026-12-29, at Devin's request ("let's try testing to include those that would qualify ... so we give
 others a chance"). No code written, nothing downloaded, nothing run.** The first rule in `PROPOSAL.md`, its code and
 its saved result are not changed by this page. Code written 2026-12-29 as `year_end.py`, checked on made-up data;
-nothing downloaded and not run.
+RUN ONCE on 2026-12-29: neither stop line tripped. Result at the end of this page.
 
 This is a calculation only. It places no orders of any kind and involves no real money. Nothing here is advice to buy
 any stock.
@@ -101,3 +101,54 @@ tripped, and the cause is found before anything is concluded.
   be written into the proposal as made after seeing these results, with a note of whether the 2027 picks were
   already known when it was made (the year ends on December 31).
 - Tracking both versions in the monthly page would be a change to its fixed line-up and needs Devin's word.
+
+## Result (run once, 2026-12-29)
+
+The code and this page were committed (`9b35b27`) before the download. Values at the close of 2026-12-24, with the
+0.05% cost unless it says otherwise. Not yet re-counted by a second script.
+
+**The price source has no 2015 prices, so 2016 could not be ranked.** By the rule fixed above, the January 2017
+purchase is the claim's typed name, Nvidia, under both versions. It is not a pick made by code.
+
+| Bought | In the index all year | In the index at year end | Same money in SPY |
+|---|---|---|---|
+| 2017 | NVDA $566,583 (typed) | NVDA $566,583 (typed) | $38,210 |
+| 2018 | NRG $46,393 | NRG $46,393 | $31,397 |
+| 2019 | AMD $255,369 | AMD $255,369 | $33,243 |
+| 2020 | AMD $97,935 | AMD $97,935 | $25,129 |
+| 2021 | NVDA $108,794 | **TSLA $16,169** | $21,720 |
+| 2022 | DVN $11,914 | DVN $11,914 | $16,556 |
+| 2023 | OXY $9,215 | OXY $9,215 | $20,436 |
+| 2024 | NVDA $29,564 | NVDA $29,564 | $16,219 |
+| 2025 | NVDA $10,293 | **PLTR $27,671** | $12,946 |
+| 2026 | WDC $19,188 | WDC $19,188 | $10,951 |
+
+| Purchases | All year | Year end | SPY |
+|---|---|---|---|
+| Ten, 2017 to 2026 (includes the typed 2017 pick) | $1,155,247, 7 of 10 ahead | $1,080,000, 7 of 10 ahead | $226,807 |
+| Nine, 2018 to 2026 (all picked by code) | $588,664, 6 of 9 ahead | $513,417, 6 of 9 ahead | $188,597 |
+| Five, 2022 to 2026 | $80,173, 2 of 5 ahead | $97,551, 3 of 5 ahead | $77,108 |
+
+**Against the claim.** For 2018 to 2026 the year-end version's nine picks by code are the claim's nine typed picks.
+Without the cost, the ten purchases come to $1,080,540 against the claim's $1,080,524. The comparison comes to
+$226,921 against the claim's $228,506; the claim used an index figure from another source, this run used the SPY
+fund.
+
+**What the two versions disagree on.** Two years: 2021 (Tesla in place of Nvidia, $92,626 less at the 2026-12-24 close) and 2025
+(Palantir in place of Nvidia, $17,378 more at that close). Over the nine purchases picked by code, counting mid-year
+joiners comes out $75,247 lower; over the five most recent, $17,378 higher.
+
+**Concentration.** The typed January 2017 Nvidia purchase is $566,583 of the year-end version's $1,080,000.
+
+**Checks.** Stop line 2: switched back to "member all year", the run gave Part 1's picks, member counts, left-out
+lists and dollar values exactly. Stop line 1: 1 company left out (BCR, the 2017 ranking, as in Part 1), limit 5.
+
+**Not ranked because first traded that year (24 names).** Several are companies renamed, merged or re-formed that
+the price source did not link to an earlier ticker: APTV (2017), LIN (2018), HWM and VTRS (2020), BBWI (2021), WBD
+(2022), PSKY (2025), and there may be more among the rest. None of the 24 has been checked for whether its
+predecessor would have led its year; that is open.
+
+**This is not a pass and not evidence for either version.** Every year here had already been looked at. What it
+shows is narrow: the code's nine picks for 2018 to 2026 are the claim's nine, and the ten-purchase total without
+cost is within $16 of the claim's. The 2017 pick was taken from the claim and is not confirmed, the comparison
+figure differs, and no second script has re-counted.
