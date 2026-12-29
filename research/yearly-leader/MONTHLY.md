@@ -2,7 +2,8 @@
 
 **Status: written 2026-12-28 on Devin's word ("write up the monthly report with that fixed line-up and set it to run in
 the cloud on the first trading day of each month"). The line-up and its definitions are fixed here before the report
-has been built or run. Not built. Not scheduled.**
+was built or run. Built 2026-12-28 as `monthly.py`, with checks on made-up data only. Not yet run on real
+prices. Not scheduled.**
 
 ## What it is for
 
@@ -57,8 +58,8 @@ source or the index list cannot move them. From January 2027 on, each year's pic
 by the same rule, in January after the buy day's close, checked by a second separately written script, and saved in a committed file;
 every later month reads them from that file. No name is typed by hand.
 
-The code for this report is still to be written. `run.py` as committed stops at 2026-12-24 by design and does not
-compute lines 2, 4 or 5; the report will reuse its rule, not change it.
+The report's code is `monthly.py`. `run.py` as committed stops at 2026-12-24 by design and is not changed; the report
+reuses its rule.
 
 Lines 4 and 5 are yardsticks, not suggestions to buy them. Line 5 aims for twice the S&P 500's move each day, not twice
 its return over a year, and it can fall much further than the index.
@@ -78,6 +79,18 @@ its return over a year, and it can fall much further than the index.
   value). These are read in January, not acted on in the month.
 - **What could not be checked.** If a price, the index list or the login failed, the page says exactly which and shows
   no figures for anything that depended on it. It never fills a gap with an old or estimated number.
+
+## Details fixed on 2026-12-28 with the code
+
+- A stock whose prices end more than 10 days before the page's day is treated as stopped: held at its last price and
+  named on the page with that date. Prices that end 1 to 10 days short are a gap in the data: that record is not shown.
+- The page's day is the index fund's latest close. If that is more than 4 days before the day asked for, or the two
+  comparison funds do not run to the same day, nothing is shown.
+- In the race, more than 5 index members without usable prices blanks the race; any left out at all are reported.
+- The January page names the finished year's leader only when prices run to that year's final trading day.
+- The race is not shown when the index list's last change is more than 120 days before the page's day.
+- An empty answer from the ticker-change source is a failed source, not "no renames": nothing that depends on it is shown.
+- A saved pick must be the first of its own ten names, with a buy day in its own year on or after 2027-01-04.
 
 ## When methods get compared
 
