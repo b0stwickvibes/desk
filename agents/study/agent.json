@@ -3,7 +3,7 @@
   "status": "draft, not armed",
   "contract": {
     "tier": "reporter",
-    "host": "god",
+    "host": "laptop",
     "wake": [
       {
         "id": "weekly",

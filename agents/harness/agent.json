@@ -3,7 +3,7 @@
   "status": "draft, not armed",
   "contract": {
     "tier": "tool",
-    "host": "god",
+    "host": "laptop",
     "wake": [],
     "result": {
       "where": "agent_runs",
