@@ -79,6 +79,33 @@ code decides, on the rule below.
 
 **Alongside, reported only:** the same rule for the top 10 ($1,000 each). It has no pass line.
 
+## Details fixed on 2026-12-28 with the code, before anything was downloaded
+
+- Trading days come from the days the SPY fund traded. "Last close of the year" is the price on that year's final
+  trading day and no other day; a company with no price on that exact day, or on the final trading day of the year
+  before, is left out and listed.
+- Each company's prices are asked for under the ticker it had at the end of the ranked year, so a later rename does
+  not lose it.
+- The membership file is the single file in the public folder whose name starts "S&P 500 Historical Components". If
+  there is not exactly one, the download stops.
+- Share classes treated as one company: the same ticker before a dot (BRK.A and BRK.B), and the pairs GOOG/GOOGL,
+  FOX/FOXA, NWS/NWSA, UA/UAA, DISCA/DISCK. This can change the top 10 only.
+- A spin-off needs no lookup: a company created during the year was not in the index on the first trading day, so the
+  membership test already leaves it out.
+- Price histories are downloaded for the top 15 of each year, enough to fill the top 10 if some have no price on the
+  buy day.
+- Only ticker changes dated up to the last trading day of the ranked year are used for that year, so a later rename
+  cannot alter an earlier year. The price history for the January purchase is also asked for under the year-end ticker.
+- The membership file can go on showing an old ticker after a recorded change. When the change is at most 60 days old
+  and the new ticker is not in the same row, the old ticker is read as the new one, and every such case is printed. If
+  two tickers in one row resolve to the same company, the run stops.
+- The download stops, keeping nothing for that year, if prices come back for under half of a year's members or for none
+  of its top 15. Tickers the price source rejects are listed.
+- The result file holds the full ranked list for every year, every company left out, and for each typed name whether it
+  was in the index all year and the days it entered or left.
+- The first result is written to `result_part1.json` and the code refuses to overwrite it. A corrected run goes to a
+  second file.
+
 ## Part 1: rebuild of 2018 to 2026 (years already looked at; it can fail, it cannot pass)
 
 Rebuild the nine January picks for 2018 to 2026 with the rule above and prices through December 24, 2026. The price
