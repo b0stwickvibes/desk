@@ -78,7 +78,7 @@ def company(ticker: str, on: date, changes: list[Change], listed: frozenset[str]
     late = [c for c in changes if c.old == ticker and 0 <= (on - c.day).days <= STALE_DAYS and c.new not in listed]
     stale = max(late, key=lambda c: c.day) if late else None
     if stale:
-        ticker = stale.new
+        ticker, on = stale.new, stale.day
     for _ in range(20):
         later = [c for c in changes if c.old == ticker and c.day > on]
         if not later:
@@ -108,8 +108,9 @@ def members_all_year(record: Record, changes: list[Change], first: date, last: d
         names: dict[str, str] = {}
         for t in sorted(tickers):
             name, late = company(t, day, known, tickers)
-            if name in names:
-                raise SystemExit(f"refused: on {day} the tickers {names[name]} and {t} both resolve to {name}")
+            if name in names:  # two tickers of one company in one row (old and new both listed, or two classes merged): one company
+                stale.append({"row": day.isoformat(), "listed_as": t, "read_as": name, "same_company_as": names[name]})
+                continue
             names[name] = t
             if late:
                 stale.append({"row": day.isoformat(), "listed_as": t, "read_as": late.new, "changed_on": late.day.isoformat()})
@@ -326,8 +327,9 @@ def fetch(key: str, secret: str) -> int:
     record = load_record()
     if not (RAW / "spy.json").exists():
         spy = fetch_bars(["SPY"], START, END, None, key, secret)[0]
-        if len(spy) < 2500:
-            raise SystemExit(f"refused: only {len(spy)} trading days came back for the index fund")
+        got_days = sorted(d for _, d, _ in spy)
+        if len(spy) < 2500 or got_days[0] != START or got_days[-1] != END:
+            raise SystemExit(f"refused: the index fund's prices came back incomplete ({len(spy)} days)")
         _save("spy.json", [[d.isoformat(), c] for _, d, c in spy])
     sessions = sessions_by_year([date.fromisoformat(d) for d, _ in _load("spy.json")])  # type: ignore[union-attr]
     if not (RAW / "changes.json").exists():
@@ -389,7 +391,7 @@ def part1(out: Path) -> int:
             raise SystemExit(f"refused: nothing in the top {DEPTH} for {b}, or the index fund, has a price on {buy_day}")
         years[b] = {
             "ranked_year": b - 1, "buy_day": buy_day.isoformat(), "members": len(y["members"]), "left_out": y["left_out"], "rejected_by_the_price_source": y["rejected"],
-            "passed_over_no_price_on_buy_day": passed, "pick": held[0], "typed": TYPED[b], "versus_typed": versus_typed(held[0]["ticker"], TYPED[b], y["members"]),
+            "passed_over_no_price_on_buy_day": passed, "top_names_with_no_price_history": sorted(t for t, rows in series.items() if not rows), "pick": held[0], "typed": TYPED[b], "versus_typed": versus_typed(held[0]["ticker"], TYPED[b], y["members"]),
             "typed_on_record": typed_on_record(TYPED[b], y["members"], y["moves"]),
             "top10_value_at_1000_each": sum(h["value"] for h in held) / 10 if len(held) == TOP else None, "top10": [h["ticker"] for h in held], "index": index,
             "ranked": [[t, round(100 * r, 2)] for t, r in y["ranked"]],
@@ -400,6 +402,10 @@ def part1(out: Path) -> int:
     out.write_text(json.dumps(result, indent=1))
     for b, y in years.items():
         print(f"{b}: {y['pick']['ticker']:6} {y['pick']['year_return_pct']:+7.1f}% in {b - 1}  now ${y['pick']['value']:>10,.0f}  index ${y['index']['value']:>8,.0f}  typed {y['typed']:5} {y['versus_typed']}  left out {y['left_out']}")
+        for case in y["old_ticker_read_as_new"]:
+            print(f"      {b - 1} ticker read as another: {case}")
+        if y["passed_over_no_price_on_buy_day"]:
+            print(f"      {b} passed over, no price on the buy day: {y['passed_over_no_price_on_buy_day']}")
     print(json.dumps(result["judgement"], indent=1))
     return 0
 

@@ -97,10 +97,19 @@ def test_an_old_ticker_is_not_read_as_new_once_the_change_is_long_past_or_the_ne
     assert run.company("OLD", D(2020, 3, 10), change, frozenset({"OLD"}))[0] == "NEW"
 
 
-def test_two_tickers_resolving_to_one_company_on_one_day_stop_the_run() -> None:
-    record = rec((D(2019, 12, 20), "AAA OLD NEW"))
-    with pytest.raises(SystemExit):
-        run.members_all_year(record, [run.Change("OLD", "NEW", D(2020, 6, 9))], FIRST, LAST)
+def test_two_tickers_of_one_company_in_one_row_count_once_and_are_recorded() -> None:
+    record = rec((D(2019, 12, 20), "AAA OLD NEW"), (D(2020, 6, 9), "AAA NEW"))
+    members, moves, stale = run.members_all_year(record, [run.Change("OLD", "NEW", D(2020, 6, 9))], FIRST, LAST)
+    assert members == ["AAA", "NEW"] and moves == []
+    assert stale == [{"row": "2019-12-20", "listed_as": "OLD", "read_as": "NEW", "same_company_as": "NEW"}]
+    merged = [run.Change("DISCA", "WBD", D(2020, 4, 11)), run.Change("DISCK", "WBD", D(2020, 4, 11))]
+    record = rec((D(2019, 12, 20), "AAA DISCA DISCK"), (D(2020, 4, 11), "AAA WBD"))
+    assert run.members_all_year(record, merged, FIRST, LAST)[0] == ["AAA", "WBD"]
+
+
+def test_a_lagging_file_follows_a_second_rename() -> None:
+    changes = [run.Change("A", "B", D(2020, 6, 1)), run.Change("B", "C", D(2020, 6, 8))]
+    assert run.company("A", D(2020, 6, 10), changes, frozenset({"A"}))[0] == "C"
 
 
 def test_an_old_change_does_not_link_a_ticker_reused_by_another_company() -> None:
@@ -315,3 +324,21 @@ def test_a_changed_membership_file_is_refused(tmp_path: Path, monkeypatch: pytes
     (tmp_path / "membership.csv").write_bytes(b'date,tickers\n2026-01-02,"AAA"\n')
     with pytest.raises(SystemExit):
         run.load_record()
+
+
+def test_index_fund_prices_that_stop_early_are_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    good = _service([])
+
+    def get(url: str, query: dict, key: str, secret: str) -> dict:
+        page = good(url, query, key, secret)
+        if url == run.BARS_URL and query["symbols"] == "SPY":
+            page["bars"]["SPY"] = [b for b in page["bars"].get("SPY", []) if b["t"][:10] <= "2026-06-30"]
+        return page
+
+    monkeypatch.setattr(run, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(run, "PAUSE", 0)
+    monkeypatch.setattr(run, "_get", get)
+    monkeypatch.setattr(run, "_public", _public)
+    with pytest.raises(SystemExit):
+        run.fetch("PKfake", "fake")
+    assert not (tmp_path / "raw" / "spy.json").exists()

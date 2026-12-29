@@ -1,7 +1,7 @@
 # Yearly leader: each January, last year's best S&P 500 stock
 
-**Status: Part 1 APPROVED by Devin on 2026-12-28 ("Approve and run Part 1 with the data key"). Nothing has been
-written in code, downloaded or run.** Part 2 is proposed, not approved.
+**Status: Part 1 APPROVED by Devin on 2026-12-28 ("Approve and run Part 1 with the data key"). The code and its
+checks are written and committed; nothing has been downloaded or run.** Part 2 is proposed, not approved.
 
 A separate track from the QQQM and SPYM paper bots, which stay as they are. This is a calculation and a paper
 record. It places no orders of any kind, takes no slot on the dashboard, and involves no real money. Nothing here is
@@ -97,8 +97,9 @@ code decides, on the rule below.
 - Only ticker changes dated up to the last trading day of the ranked year are used for that year, so a later rename
   cannot alter an earlier year. The price history for the January purchase is also asked for under the year-end ticker.
 - The membership file can go on showing an old ticker after a recorded change. When the change is at most 60 days old
-  and the new ticker is not in the same row, the old ticker is read as the new one, and every such case is printed. If
-  two tickers in one row resolve to the same company, the run stops.
+  and the new ticker is not in the same row, the old ticker is read as the new one. If two tickers in one row resolve
+  to the same company, they count once. Every such case is printed and kept in the result, to be read by hand.
+- The index fund's prices must run from 2016-01-04 to 2026-12-24 exactly, or the download stops.
 - The download stops, keeping nothing for that year, if prices come back for under half of a year's members or for none
   of its top 15. Tickers the price source rejects are listed.
 - The result file holds the full ranked list for every year, every company left out, and for each typed name whether it
