@@ -171,8 +171,24 @@ close of the year's last trading day.
   orders?" Answer: "Yes". It is a written record only: no orders of any kind, no real money.
 - The choice does not make the history evidence. Every year above had been seen before the choice.
 - Done 2026-12-29: the monthly page's race and history record follow this rule (`MONTHLY.md`).
-- Still to do before the first paper pick: the step that works out and saves each January's pick is not written; the 24
-  first-traded names have not been checked against prices.
+- Written 2026-12-29, checked on made-up data only, not yet run on real prices: `pick.py`, the step that works out and
+  saves each January's pick.
+  - `pick.py 2027` on a day after December 31 prints the ranking, the first-traded names to look at, and anything left
+    out. It saves nothing.
+  - `pick.py 2027 --save` on a day after the buy day works it out again, has `pick_check.py` (plain loops, no shared
+    code) work it out from the same downloaded figures, and saves to `picks.json` only if both agree on the pick, the
+    ten names, the member count and both lists. A saved year is never changed.
+  - It reads finished days only (New York date) and refuses on the year's final day or the buy day itself, with more
+    than five members left out, with an index list older than 120 days, with fewer than ten of the top thirty priced
+    on the buy day, when the first day with prices is not the calendar's first trading day of January (a person has
+    to look), or when any pick already saved is unsound. The saved file is replaced in one step or not at all. The
+    figures it used are kept in `raw_pick/`, which is git-ignored.
+  - What the second script does not check: both scripts read the same downloaded figures, the same trading days and
+    the same buy day, so a wrong figure from the price source would pass both. It checks the working-out, not the
+    source.
+  - It makes market-data requests with the paper data key and nothing else. It places no order.
+- Still to do before the first paper pick: run `pick.py 2027` on real prices after December 31; the 24 first-traded
+  names from the past years have not been checked against prices.
 - On the 24 names, from general knowledge only and not from prices: none looks like a company whose earlier ticker
   would have led its year, and the spin-offs among them (SanDisk in 2025 is the largest mover) are out by the rule
   because they have no full-year return. Because the price source does not link some renames, each January's pick

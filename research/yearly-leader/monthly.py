@@ -146,11 +146,12 @@ def history_purchases() -> list[Purchase]:
     return out
 
 
-def clean_purchases() -> list[Purchase]:
+def clean_purchases(path: Path | None = None) -> list[Purchase]:
     """The clean record's picks, if any have been saved. Never invented here; a malformed entry stops the section."""
-    if not PICKS.exists():
+    path = path or PICKS
+    if not path.exists():
         return []
-    raw = json.loads(PICKS.read_text())["purchases"]
+    raw = json.loads(path.read_text())["purchases"]
     if not all(isinstance(p.get("top10"), list) and isinstance(p.get("ticker"), str) for p in raw):
         raise Missing("a sound saved pick (a ticker and a list of ten names)")
     out = [Purchase(int(p["year"]), date.fromisoformat(p["buy_day"]), p["ticker"], tuple(p["top10"])) for p in raw]
@@ -247,9 +248,10 @@ def members_at_close(record: run.Record, changes: list[run.Change], first: date,
     return sorted({run.company(t, day, known, tickers)[0] for t in tickers})
 
 
-def race(record: run.Record, changes: list[run.Change], sessions: dict[int, tuple[date, date]], latest: date, key: str, secret: str) -> dict:
-    """The five best so far in the year of the latest close, among companies in the index at that close (YEAR-END-MEMBERS.md).
-    A company whose first price is dated inside the year has no full-year return: it is not ranked, and is named on the page."""
+def standings(record: run.Record, changes: list[run.Change], sessions: dict[int, tuple[date, date]], latest: date, key: str, secret: str) -> dict:
+    """Every company in the index at the close of `latest`, ranked by its return since the last close of the year before
+    (YEAR-END-MEMBERS.md). A company whose first price anywhere is dated inside the year has no full-year return: it is not ranked,
+    and is named. Any other member without usable prices is left out, and more than the limit of those stops the ranking."""
     first, prev_end = sessions[latest.year][0], sessions[latest.year - 1][1]
     if (latest - record[-1][0]).days > LIST_DAYS:
         raise Missing(f"an up-to-date index list (its last change is dated {record[-1][0]})")
@@ -264,14 +266,23 @@ def race(record: run.Record, changes: list[run.Change], sessions: dict[int, tupl
             into.update({t: px[day] for t, px in bars(chunk, day, day, latest, key, secret).items() if day in px})
     ranked, missing = run.rank_year(members, prev, end)
     new: dict[str, date] = {}
+    first_bar: dict[str, date] = {}  # the first price on record of every member that has a close now but none a year ago
     for t in [t for t in missing if end.get(t, 0) > 0]:
         days = bars([t], OLDEST, latest, latest, key, secret)[t]  # its whole history: only a first-ever price inside the year excuses it
+        if days:
+            first_bar[t] = min(days)
         if days and min(days).year == latest.year:
             new[t] = min(days)
     left_out = [t for t in missing if t not in new]
     if len(left_out) > run.MAX_MISSING:
         raise Missing(f"prices for {len(left_out)} of the {len(members)} index members")
-    return {"year": latest.year, "through": latest, "members": len(members), "left_out": left_out, "first_traded": new, "top": ranked[:5], "list_dated": record[-1][0]}
+    return {"year": latest.year, "through": latest, "members": members, "prev": prev, "end": end, "ranked": ranked, "left_out": left_out, "first_traded": new, "first_bar": first_bar, "list_dated": record[-1][0]}
+
+
+def race(record: run.Record, changes: list[run.Change], sessions: dict[int, tuple[date, date]], latest: date, key: str, secret: str) -> dict:
+    """The five best so far in the year of the latest close, for the page."""
+    got = standings(record, changes, sessions, latest, key, secret)
+    return {"year": got["year"], "through": latest, "members": len(got["members"]), "left_out": got["left_out"], "first_traded": got["first_traded"], "top": got["ranked"][:5], "list_dated": got["list_dated"]}
 
 
 # ---------- the page ----------
