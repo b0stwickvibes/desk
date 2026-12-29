@@ -5,7 +5,9 @@ line tripped, so the track stays open. Result at the end of this page.** Part 2 
 
 **Changed by Devin on 2026-12-29, after seeing both versions' results: a company now counts if it is in the index at
 the close of the year's last trading day ("member all year" below is replaced). The reason, the results and what
-is still to do are in `YEAR-END-MEMBERS.md`. The text below is kept as it was written.**
+is still to do are in `YEAR-END-MEMBERS.md`. Part 2, the paper record, was approved by Devin the same day (first
+paper purchase at the close of Monday, January 4, 2027; no orders, no real money). The text below is kept as it was
+written.**
 
 A separate track from the QQQM and SPYM paper bots, which stay as they are. This is a calculation and a paper
 record. It places no orders of any kind, takes no slot on the dashboard, and involves no real money. Nothing here is

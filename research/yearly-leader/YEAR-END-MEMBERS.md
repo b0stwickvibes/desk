@@ -105,7 +105,9 @@ tripped, and the cause is found before anything is concluded.
 ## Result (run once, 2026-12-29)
 
 The code and this page were committed (`9b35b27`) before the download. Values at the close of 2026-12-24, with the
-0.05% cost unless it says otherwise. Not yet re-counted by a second script.
+0.05% cost unless it says otherwise. Re-counted on 2026-12-29 by a second script that shares no code with the first
+(`recount_year_end.py`): the picks, member counts, left-out and first-traded lists agree, and every dollar value agrees
+to four decimals.
 
 **The price source has no 2015 prices, so 2016 could not be ranked.** By the rule fixed above, the January 2017
 purchase is the claim's typed name, Nvidia, under both versions. It is not a pick made by code.
@@ -151,7 +153,7 @@ predecessor would have led its year; that is open.
 **This is not a pass and not evidence for either version.** Every year here had already been looked at. What it
 shows is narrow: the code's nine picks for 2018 to 2026 are the claim's nine, and the ten-purchase total without
 cost is within $16 of the claim's. The 2017 pick was taken from the claim and is not confirmed, the comparison
-figure differs, and no second script has re-counted.
+figure differs.
 
 ## Decision (Devin, 2026-12-29)
 
@@ -163,7 +165,15 @@ close of the year's last trading day.
 - Everything else in the rule is unchanged: $10,000 at the close of the first trading day of January, held forever,
   picked by code, the 0.05% cost counted in our own figures (the pasted claim counted none), the same money in SPY
   as the comparison.
-- The Part 2 pass lines in `PROPOSAL.md` are unchanged. Part 2, the paper record, is still not approved.
+- The Part 2 pass lines in `PROPOSAL.md` are unchanged.
+- **Part 2, the paper record, was approved by Devin on 2026-12-29** in answer to: "Do you approve starting the paper
+  record with this rule, first paper purchase at the close of Monday, January 4, 2027, with no real money and no
+  orders?" Answer: "Yes". It is a written record only: no orders of any kind, no real money.
 - The choice does not make the history evidence. Every year above had been seen before the choice.
 - Still to do before the first paper pick: the monthly page's race and its history record still use the all-year
-  rule and need to follow this one; the 24 first-traded names have not been checked; no second-script re-count yet.
+  rule and need to follow this one; the step that works out and saves each January's pick is not written; the 24
+  first-traded names have not been checked against prices.
+- On the 24 names, from general knowledge only and not from prices: none looks like a company whose earlier ticker
+  would have led its year, and the spin-offs among them (SanDisk in 2025 is the largest mover) are out by the rule
+  because they have no full-year return. Because the price source does not link some renames, each January's pick
+  step must print that year's first-traded names so a person can look before the pick is saved.
