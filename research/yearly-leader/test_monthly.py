@@ -95,9 +95,9 @@ def test_flags_name_a_pick_under_the_worst_pick_line_and_the_early_stop_line() -
     assert len(monthly.flags(loud)) == 2 and "$4,000" in monthly.flags(loud)[0] and "BELOW the Part 2 early-stop" in monthly.flags(loud)[1]
 
 
-def test_history_picks_come_from_the_saved_result_and_match_part_1() -> None:
+def test_history_picks_come_from_the_saved_file_under_the_chosen_rule() -> None:
     got = monthly.history_purchases()
-    assert [(p.year, p.ticker) for p in got] == [(2022, "DVN"), (2023, "OXY"), (2024, "NVDA"), (2025, "NVDA"), (2026, "WDC")]
+    assert [(p.year, p.ticker) for p in got] == [(2022, "DVN"), (2023, "OXY"), (2024, "NVDA"), (2025, "PLTR"), (2026, "WDC")]
     assert all(len(p.top10) == 10 and p.buy_day.year == p.year and p.buy_day.month == 1 for p in got)
 
 
@@ -109,6 +109,8 @@ def test_no_clean_record_is_invented(tmp_path: Path, monkeypatch: pytest.MonkeyP
 # ---------- the whole page against a made-up price service ----------
 
 LIST = b'date,tickers\n2021-12-01,"AAA,BBB,CCC"\n2023-12-18,"AAA,BBB,CCC"\n2024-06-24,"AAA,BBB,CCC"\n'  # the made-up index list
+BORN: dict[str, date] = {}  # made-up tickers whose prices start late, set per test
+HOLE: dict[str, tuple[date, date]] = {}  # made-up tickers with a stretch of missing prices, set per test
 CUT: dict[str, date] = {}  # made-up tickers whose prices end early, set per test
 RATE = {"SPY": 0.10, "SPMO": 0.15, "SSO": 0.18, "AAA": 0.40, "BBB": -0.20, "CCC": 0.05}
 ASOF = D(2024, 6, 28)
@@ -140,7 +142,7 @@ def _service(calls: list[dict], fail: str | None = None):
             raise urllib.error.HTTPError(url, 401, "no", None, None)
         start, end = D.fromisoformat(query["start"]), D.fromisoformat(query["end"])
         flat = [(s, {"t": f"{d}T05:00:00Z", "c": _price(s, d)}) for s in symbols if not (fail == "stock" and s == "T3") for d in _days()
-                if start <= d <= end and not (s in CUT and d > CUT[s])]
+                if start <= d <= end and not (s in CUT and d > CUT[s]) and not (s in BORN and d < BORN[s]) and not (s in HOLE and HOLE[s][0] <= d <= HOLE[s][1])]
         at = int(query.get("page_token", 0))
         out: dict = {"bars": {}, "next_page_token": str(at + 2000) if at + 2000 < len(flat) else None}
         for s, bar in flat[at : at + 2000]:
@@ -279,7 +281,7 @@ def test_a_broken_connection_is_reported_not_raised(tmp_path: Path, monkeypatch:
 
 
 def test_the_january_page_says_the_year_is_finished() -> None:
-    racing = {"year": 2023, "through": D(2023, 12, 29), "members": 3, "left_out": [], "top": [("AAA", 0.4)], "list_dated": D(2023, 12, 18)}
+    racing = {"year": 2023, "through": D(2023, 12, 29), "members": 3, "left_out": [], "first_traded": {}, "top": [("AAA", 0.4)], "list_dated": D(2023, 12, 18)}
     text = monthly.page(D(2023, 12, 29), "x", "y", racing, [], year_over=True)
     assert "That year is finished. By the rule, January's pick is AAA" in text and "if the year ended today" not in text.lower()
 
@@ -344,3 +346,31 @@ def test_an_empty_ticker_change_answer_is_a_failed_source(tmp_path: Path, monkey
     text, code = monthly.build(ASOF, "PKfake", "fakesecret")
     assert code == 1 and "Ticker changes: could not read any ticker change on record" in text
     assert "| Hold |" not in text and "1. AAA" not in text and "January's pick" not in text
+
+
+def test_the_race_counts_a_mid_year_joiner_and_names_a_company_that_first_traded_this_year(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(sys.modules[__name__], "LIST", b'date,tickers\n2021-12-01,"AAA,BBB,CCC"\n2024-05-20,"AAA,BBB,CCC,JJJ,NEW"\n')
+    monkeypatch.setitem(RATE, "JJJ", 0.90)  # joined the index in May: counts under the chosen rule, and leads
+    monkeypatch.setitem(BORN, "NEW", D(2024, 3, 1))  # first traded this year: no full-year return, not ranked, named
+    text, code = monthly.build(ASOF, "PKfake", "fakesecret")
+    assert code == 0 and "1. JJJ" in text and "among 5 companies in the index at that close" in text
+    assert "first traded this year" in text and "NEW (2024-03-01)" in text and "Left out" not in text
+
+
+def test_the_page_and_the_back_test_agree_on_who_is_in_the_index_at_a_close() -> None:
+    spec = importlib.util.spec_from_file_location("yearly_leader_year_end_for_monthly", Path(__file__).with_name("year_end.py"))
+    ye = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ye)
+    record = [(D(2019, 12, 1), frozenset({"AAA", "BBB", "CCC"})), (D(2020, 6, 1), frozenset({"AAA", "BBB", "JJJ"}))]
+    changes = [run.Change("BBB", "BBX", D(2020, 9, 1)), run.Change("AAA", "AAX", D(2021, 2, 1))]
+    args = (record, changes, D(2020, 1, 2), D(2020, 12, 31))
+    assert monthly.members_at_close(*args) == ye.members_at_close(*args) == ["AAA", "BBX", "JJJ"]
+
+
+def test_a_company_with_older_prices_and_a_hole_is_left_out_not_called_new(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(sys.modules[__name__], "LIST", b'date,tickers\n2021-12-01,"AAA,BBB,CCC"\n2024-05-20,"AAA,BBB,CCC,GAP"\n')
+    monkeypatch.setitem(HOLE, "GAP", (D(2023, 1, 1), D(2024, 2, 29)))  # traded in 2022, nothing through February 2024, prices again from March
+    text, code = monthly.build(ASOF, "PKfake", "fakesecret")
+    assert "first traded this year" not in text and "Left out for no usable prices" in text and "GAP" in text

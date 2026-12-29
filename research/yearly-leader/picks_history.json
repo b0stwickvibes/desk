@@ -1,0 +1,90 @@
+{
+ "rule": "in the index at the close of the last trading day of the year before (YEAR-END-MEMBERS.md)",
+ "years": {
+  "2022": {
+   "buy_day": "2022-01-03",
+   "pick": "DVN",
+   "top10": [
+    "DVN",
+    "MRO",
+    "MRNA",
+    "FTNT",
+    "SBNY",
+    "F",
+    "FANG",
+    "NVDA",
+    "NUE",
+    "IT"
+   ],
+   "passed_over_no_price_on_buy_day": []
+  },
+  "2023": {
+   "buy_day": "2023-01-03",
+   "pick": "OXY",
+   "top10": [
+    "OXY",
+    "HES",
+    "XOM",
+    "MPC",
+    "SLB",
+    "APA",
+    "VLO",
+    "HAL",
+    "FSLR",
+    "COP"
+   ],
+   "passed_over_no_price_on_buy_day": []
+  },
+  "2024": {
+   "buy_day": "2024-01-02",
+   "pick": "NVDA",
+   "top10": [
+    "NVDA",
+    "META",
+    "RCL",
+    "BLDR",
+    "UBER",
+    "CCL",
+    "PHM",
+    "AMD",
+    "PANW",
+    "AVGO"
+   ],
+   "passed_over_no_price_on_buy_day": []
+  },
+  "2025": {
+   "buy_day": "2025-01-02",
+   "pick": "PLTR",
+   "top10": [
+    "PLTR",
+    "VST",
+    "NVDA",
+    "UAL",
+    "AXON",
+    "TPL",
+    "AVGO",
+    "TRGP",
+    "HWM",
+    "CEG"
+   ],
+   "passed_over_no_price_on_buy_day": []
+  },
+  "2026": {
+   "buy_day": "2026-01-02",
+   "pick": "WDC",
+   "top10": [
+    "WDC",
+    "MU",
+    "STX",
+    "HOOD",
+    "NEM",
+    "WBD",
+    "LRCX",
+    "PLTR",
+    "FIX",
+    "APP"
+   ],
+   "passed_over_no_price_on_buy_day": []
+  }
+ }
+}

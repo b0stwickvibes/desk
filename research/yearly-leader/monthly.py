@@ -25,10 +25,11 @@ STAKE, COST = run.STAKE, run.COST
 FUNDS = ("SPMO", "SSO", "SPY")
 LINES = ("Hold", "Rebalanced", "Top 10", "SPMO", "SSO", "S&P 500")
 HISTORY_YEARS = range(2022, 2027)
-PART1 = HERE / "result_part1_no_prices.json"
+HISTORY = HERE / "picks_history.json"  # the chosen rule's picks for January 2022 to 2026, worked out once by year_end.py
 PICKS = HERE / "picks.json"  # the clean record from January 2027; absent until Part 2 is approved and a pick is saved
 WORST_PICK, EARLY_STOP = 4_000.0, 0.5
 GAP_DAYS = 10  # a stock whose prices end within this many days of the page's day has a data gap, not a confirmed stop
+OLDEST = date(2015, 12, 1)  # where the search for a company's first price starts, as in year_end.py
 LIST_DAYS = 120  # the index list's last change may be this many days before the page's day; older and the race is not shown
 LATE_DAYS = 4  # the index fund's latest close may be this many days before the day asked for (weekends, holidays)
 
@@ -134,14 +135,14 @@ def flags(clean: dict) -> list[str]:
 
 
 def history_purchases() -> list[Purchase]:
-    """January 2022 to 2026, read from the saved Part 1 result and never worked out again."""
-    years = json.loads(PART1.read_text())["years"]
+    """January 2022 to 2026 under the chosen rule, read from the saved file and never worked out again."""
+    years = json.loads(HISTORY.read_text())["years"]
     out = []
     for b in HISTORY_YEARS:
         y = years[str(b)]
-        if len(y["top10"]) != 10:
-            raise SystemExit(f"refused: the saved Part 1 result has no full top 10 for {b}")
-        out.append(Purchase(b, date.fromisoformat(y["buy_day"]), y["pick"]["ticker"], tuple(y["top10"])))
+        if len(set(y["top10"])) != 10 or y["top10"][0] != y["pick"] or date.fromisoformat(y["buy_day"]).year != b:
+            raise SystemExit(f"refused: the saved picks have no sound top 10 for {b}")
+        out.append(Purchase(b, date.fromisoformat(y["buy_day"]), y["pick"], tuple(y["top10"])))
     return out
 
 
@@ -238,24 +239,39 @@ def record_from_market(purchases: list[Purchase], funds: dict[str, Prices], chan
     return record_values(purchases, stocks, funds, companies, asof)
 
 
+def members_at_close(record: run.Record, changes: list[run.Change], first: date, last: date) -> list[str]:
+    """Companies in the index at the close of `last`, each named by the ticker it has then. The same rule as year_end.py's
+    function of this name (a check holds the two together); kept here so the page does not import the back-test."""
+    known = [c for c in changes if c.day <= last]
+    day, tickers = run.rows_in_year(record, first, last)[-1]
+    return sorted({run.company(t, day, known, tickers)[0] for t in tickers})
+
+
 def race(record: run.Record, changes: list[run.Change], sessions: dict[int, tuple[date, date]], latest: date, key: str, secret: str) -> dict:
-    """The five best so far in the year of the latest close, among companies in the index from that year's first trading day."""
+    """The five best so far in the year of the latest close, among companies in the index at that close (YEAR-END-MEMBERS.md).
+    A company whose first price is dated inside the year has no full-year return: it is not ranked, and is named on the page."""
     first, prev_end = sessions[latest.year][0], sessions[latest.year - 1][1]
     if (latest - record[-1][0]).days > LIST_DAYS:
         raise Missing(f"an up-to-date index list (its last change is dated {record[-1][0]})")
     if prev_end != final_session(latest.year - 1):
         raise Missing(f"the final trading day of {latest.year - 1} (prices show {prev_end})")
-    members = run.members_all_year(record, changes, first, latest)[0]
+    members = members_at_close(record, changes, first, latest)
     prev: dict[str, float] = {}
     end: dict[str, float] = {}
     for i in range(0, len(members), 100):
         chunk = members[i : i + 100]
         for day, into in ((prev_end, prev), (latest, end)):
             into.update({t: px[day] for t, px in bars(chunk, day, day, latest, key, secret).items() if day in px})
-    ranked, left_out = run.rank_year(members, prev, end)
+    ranked, missing = run.rank_year(members, prev, end)
+    new: dict[str, date] = {}
+    for t in [t for t in missing if end.get(t, 0) > 0]:
+        days = bars([t], OLDEST, latest, latest, key, secret)[t]  # its whole history: only a first-ever price inside the year excuses it
+        if days and min(days).year == latest.year:
+            new[t] = min(days)
+    left_out = [t for t in missing if t not in new]
     if len(left_out) > run.MAX_MISSING:
         raise Missing(f"prices for {len(left_out)} of the {len(members)} index members")
-    return {"year": latest.year, "through": latest, "members": len(members), "left_out": left_out, "top": ranked[:5], "list_dated": record[-1][0]}
+    return {"year": latest.year, "through": latest, "members": len(members), "left_out": left_out, "first_traded": new, "top": ranked[:5], "list_dated": record[-1][0]}
 
 
 # ---------- the page ----------
@@ -291,7 +307,7 @@ def page(asof: date, history: dict | str, clean: dict | str, racing: dict | str,
     if isinstance(racing, str):
         out += [racing, ""]
     else:
-        out += [f"{racing['year']}, through the close of {racing['through']}, among {racing['members']} companies in the index since the year's first trading day:", ""]
+        out += [f"{racing['year']}, through the close of {racing['through']}, among {racing['members']} companies in the index at that close:", ""]
         out += [f"{i}. {t} {100 * r:+.1f}%" for i, (t, r) in enumerate(racing["top"], 1)]
         if not racing["top"]:
             out += ["", "No ranking yet."]
@@ -301,6 +317,8 @@ def page(asof: date, history: dict | str, clean: dict | str, racing: dict | str,
             out += ["", f"If the year ended today, January's pick would be {racing['top'][0][0]}."]
         if racing["left_out"]:
             out += [f"Left out for no usable prices, so the list may be missing a leader: {', '.join(racing['left_out'])}."]
+        if racing["first_traded"]:
+            out += ["Not ranked because they first traded this year (worth a look in case one is an older company under a new ticker): " + ", ".join(f"{t} ({d})" for t, d in sorted(racing["first_traded"].items())) + "."]
         out += [f"Index list last changed on {racing['list_dated']}.", ""]
     out += ["## Things to know (no action in the month)", ""]
     notes = flags(clean) if isinstance(clean, dict) else []

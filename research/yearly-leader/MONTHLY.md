@@ -80,6 +80,21 @@ its return over a year, and it can fall much further than the index.
 - **What could not be checked.** If a price, the index list or the login failed, the page says exactly which and shows
   no figures for anything that depended on it. It never fills a gap with an old or estimated number.
 
+## Changed 2026-12-29: the page follows the rule Devin chose
+
+On 2026-12-29 Devin chose the year-end-member version of the rule (`YEAR-END-MEMBERS.md`): a company counts if it is
+in the index at the close of the year's last trading day. Where this page says otherwise, this section replaces it.
+
+- **History record.** The picks and top-ten lists for January 2022 to 2026 are read from `picks_history.json`, not
+  from the Part 1 result. That file was worked out once from the kept downloads by `year_end.py history`, holds
+  names and dates only, and is never worked out again. Under this rule the January 2025 pick is Palantir.
+- **This year's race.** It ranks the companies in the index at the latest close, not only those in it since the
+  year's first trading day.
+- **Companies that first traded this year** have no full-year return and are not ranked. The page names each with
+  its first price date (the first price anywhere in its history, searched back to December 2015), because the price source does not link every renamed company to its old ticker and a person
+  should look. Any other member without a usable price is still reported as left out.
+- The six-line line-up, the two records and everything about failed or stale sources are unchanged.
+
 ## Details fixed on 2026-12-28 with the code
 
 - A stock whose prices end more than 10 days before the page's day is treated as stopped: held at its last price and

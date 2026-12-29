@@ -2,6 +2,7 @@
 
   year_end.py fetch     download only what Part 1 did not keep (market data; key from ALPACA_API_KEY / ALPACA_SECRET_KEY)
   year_end.py result    no network: both versions side by side, January 2017 to 2026, from the kept downloads
+  year_end.py history   no network: the pick and top ten for January 2022 to 2026 under this rule, with no prices, for the monthly page
 
 Part 1's code, downloads and result are read and never written. Sends no orders. The key is never printed.
 """
@@ -22,6 +23,7 @@ import run  # noqa: E402  the first rule, reused unchanged
 RAW2 = HERE / "raw_year_end"
 OUT = HERE / "result_year_end.json"
 PART1 = HERE / "result_part1_no_prices.json"
+HISTORY = HERE / "picks_history.json"
 BUYS = range(2017, 2027)
 EARLY = date(2015, 12, 1)  # where the search for older prices starts; the source may hold nothing this old
 MAX_LEFT_OUT = 5  # stop line 1
@@ -225,7 +227,28 @@ def result(out: Path) -> int:
     return 0
 
 
+def history(out: Path) -> int:
+    """The chosen rule's pick and top ten for each January 2022 to 2026, worked out once from the kept downloads. Names and
+    dates only, so it can be committed; the monthly page reads it and never works these out again."""
+    if out.exists():
+        raise SystemExit(f"refused: {out.name} exists; it is worked out once")
+    record, changes, spy = run.load_record(), run.load_changes(), _spy()
+    sessions = run.sessions_by_year(sorted(spy))
+    years = {}
+    for b in run.FIVE:
+        r = rank("year_end", b - 1, record, changes, sessions, _saved_closes(b - 1), _load2(f"closes_extra_{b - 1}.json"))
+        held, passed = run.buy(r["ranked"], _series(b), sessions[b][0], 10)
+        if len(held) != 10:
+            raise SystemExit(f"refused: only {len(held)} of the top names bought in {b} have a kept price history")
+        years[str(b)] = {"buy_day": sessions[b][0].isoformat(), "pick": held[0]["ticker"], "top10": [h["ticker"] for h in held], "passed_over_no_price_on_buy_day": passed}
+        print(f"{b}: {held[0]['ticker']}  top ten {' '.join(h['ticker'] for h in held)}")
+    out.write_text(json.dumps({"rule": "in the index at the close of the last trading day of the year before (YEAR-END-MEMBERS.md)", "years": years}, indent=1) + "\n")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["history"]:
+        return history(HISTORY)
     if argv[1:] == ["result"]:
         return result(OUT)
     if argv[1:] == ["fetch"]:

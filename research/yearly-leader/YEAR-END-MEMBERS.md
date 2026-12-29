@@ -92,7 +92,7 @@ If stop line 2 trips, no result is reported: the output is kept under a separate
 and the defect is recorded on this page. If stop line 1 trips, the result is kept and shown with the line marked as
 tripped, and the cause is found before anything is concluded.
 
-## What happens after
+## What happens after (written before the run; replaced by the Decision section at the end)
 
 - This test has no pass line. It does not open or close either version. Part 2, the paper record, is still not
   approved.
@@ -105,7 +105,7 @@ tripped, and the cause is found before anything is concluded.
 ## Result (run once, 2026-12-29)
 
 The code and this page were committed (`9b35b27`) before the download. Values at the close of 2026-12-24, with the
-0.05% cost unless it says otherwise. Re-counted on 2026-12-29 by a second script that shares no code with the first
+0.05% cost unless it says otherwise. The year-end version was re-counted on 2026-12-29 by a second script that shares no code with the first
 (`recount_year_end.py`): the picks, member counts, left-out and first-traded lists agree, and every dollar value agrees
 to four decimals.
 
@@ -170,8 +170,8 @@ close of the year's last trading day.
   record with this rule, first paper purchase at the close of Monday, January 4, 2027, with no real money and no
   orders?" Answer: "Yes". It is a written record only: no orders of any kind, no real money.
 - The choice does not make the history evidence. Every year above had been seen before the choice.
-- Still to do before the first paper pick: the monthly page's race and its history record still use the all-year
-  rule and need to follow this one; the step that works out and saves each January's pick is not written; the 24
+- Done 2026-12-29: the monthly page's race and history record follow this rule (`MONTHLY.md`).
+- Still to do before the first paper pick: the step that works out and saves each January's pick is not written; the 24
   first-traded names have not been checked against prices.
 - On the 24 names, from general knowledge only and not from prices: none looks like a company whose earlier ticker
   would have led its year, and the spin-offs among them (SanDisk in 2025 is the largest mover) are out by the rule
