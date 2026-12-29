@@ -3,20 +3,20 @@
  "generated_et": "2027-02-12 15:45:05",
  "book_usd": 10000,
  "bots": [
-  {"id": "ibs-qqq", "name": "IBS QQQ", "symbol": "QQQ", "rule": "Buys QQQ after a weak day, sells after a strong day or after 10 days.", "state": "resting", "held_days": 0, "held_qty": 0, "entry_px": null, "last_ibs": 0.41, "trades": 3, "wins": 2, "sum_pct": 1.48, "note": "no signal (IBS 0.41)"},
-  {"id": "ibs-spy", "name": "IBS SPY", "symbol": "SPY", "rule": "Buys SPY after a weak day, sells after a strong day or after 10 days.", "state": "holding", "held_days": 2, "held_qty": 14, "entry_px": 681.2, "last_ibs": 0.66, "trades": 4, "wins": 2, "sum_pct": -0.31, "note": "holding (IBS 0.66)"},
+  {"id": "ibs-qqq", "name": "IBS QQQ", "symbol": "QQQM", "rule": "Watches QQQ. After a weak day it buys QQQM, the same companies at a lower share price; it sells after a strong day or after 10 days.", "state": "resting", "held_days": 0, "held_qty": 0, "entry_px": null, "last_ibs": 0.41, "trades": 3, "wins": 2, "sum_pct": 1.48, "note": "no signal (IBS 0.41)"},
+  {"id": "ibs-spy", "name": "IBS SPY", "symbol": "SPYM", "rule": "Watches SPY. After a weak day it buys SPYM, the same companies at a lower share price; it sells after a strong day or after 10 days.", "state": "holding", "held_days": 2, "held_qty": 14, "entry_px": 80.04, "last_ibs": 0.66, "trades": 4, "wins": 2, "sum_pct": -0.31, "note": "holding (IBS 0.66)"},
   {"id": "month-tlt", "name": "Month-End TLT", "symbol": "TLT", "rule": "Owns TLT, a government bond fund, for the last 5 market days of each month.", "state": "resting", "held_days": 0, "held_qty": 0, "entry_px": null, "last_ibs": null, "trades": 1, "wins": 1, "sum_pct": 0.58, "note": "waiting for month-end: buys on Feb 22"},
   {"id": "vol-spy", "name": "Vol Target SPY", "symbol": "SPY", "rule": "Holds more SPY when the market is calm and less when it is jumpy.", "state": "holding", "held_days": 28, "held_qty": 7, "entry_px": null, "last_ibs": null, "trades": 0, "wins": 0, "sum_pct": 0, "note": "target 54% in SPY: no change"}
  ],
  "trades": [
-  {"bot": "ibs-qqq", "symbol": "QQQ", "entry_day": "2027-01-07", "entry_px": 598.4, "exit_day": "2027-01-11", "exit_px": 608.03, "qty": 16, "held_days": 2, "close_reason": "closed near the high (IBS 0.88 > 0.8)", "result_pct": 1.61},
-  {"bot": "ibs-spy", "symbol": "SPY", "entry_day": "2027-01-08", "entry_px": 684.1, "exit_day": "2027-01-12", "exit_px": 689.85, "qty": 14, "held_days": 2, "close_reason": "closed near the high (IBS 0.83 > 0.8)", "result_pct": 0.84},
-  {"bot": "ibs-spy", "symbol": "SPY", "entry_day": "2027-01-22", "entry_px": 690.35, "exit_day": "2027-01-26", "exit_px": 686.07, "qty": 14, "held_days": 2, "close_reason": "closed near the high (IBS 0.91 > 0.8)", "result_pct": -0.62},
-  {"bot": "ibs-qqq", "symbol": "QQQ", "entry_day": "2027-01-20", "entry_px": 611.9, "exit_day": "2027-01-27", "exit_px": 603.64, "qty": 16, "held_days": 5, "close_reason": "closed near the high (IBS 0.81 > 0.8)", "result_pct": -1.35},
+  {"bot": "ibs-qqq", "symbol": "QQQM", "entry_day": "2027-01-07", "entry_px": 245.34, "exit_day": "2027-01-11", "exit_px": 249.29, "qty": 16, "held_days": 2, "close_reason": "closed near the high (IBS 0.88 > 0.8)", "result_pct": 1.61},
+  {"bot": "ibs-spy", "symbol": "SPYM", "entry_day": "2027-01-08", "entry_px": 80.38, "exit_day": "2027-01-12", "exit_px": 81.06, "qty": 14, "held_days": 2, "close_reason": "closed near the high (IBS 0.83 > 0.8)", "result_pct": 0.84},
+  {"bot": "ibs-spy", "symbol": "SPYM", "entry_day": "2027-01-22", "entry_px": 81.12, "exit_day": "2027-01-26", "exit_px": 80.61, "qty": 14, "held_days": 2, "close_reason": "closed near the high (IBS 0.91 > 0.8)", "result_pct": -0.62},
+  {"bot": "ibs-qqq", "symbol": "QQQM", "entry_day": "2027-01-20", "entry_px": 250.88, "exit_day": "2027-01-27", "exit_px": 247.49, "qty": 16, "held_days": 5, "close_reason": "closed near the high (IBS 0.81 > 0.8)", "result_pct": -1.35},
   {"bot": "month-tlt", "symbol": "TLT", "entry_day": "2027-01-25", "entry_px": 89.62, "exit_day": "2027-01-29", "exit_px": 90.14, "qty": 111, "held_days": 4, "close_reason": "month-end: out at the month's last close", "result_pct": 0.58},
-  {"bot": "ibs-qqq", "symbol": "QQQ", "entry_day": "2027-02-01", "entry_px": 600.25, "exit_day": "2027-02-04", "exit_px": 607.57, "qty": 16, "held_days": 3, "close_reason": "closed near the high (IBS 0.84 > 0.8)", "result_pct": 1.22},
-  {"bot": "ibs-spy", "symbol": "SPY", "entry_day": "2027-02-02", "entry_px": 688.8, "exit_day": "2027-02-05", "exit_px": 682.19, "qty": 14, "held_days": 3, "close_reason": "closed near the high (IBS 0.82 > 0.8)", "result_pct": -0.96},
-  {"bot": "ibs-spy", "symbol": "SPY", "entry_day": "2027-02-08", "entry_px": 679.5, "exit_day": "2027-02-09", "exit_px": 682.42, "qty": 14, "held_days": 1, "close_reason": "closed near the high (IBS 0.93 > 0.8)", "result_pct": 0.43}
+  {"bot": "ibs-qqq", "symbol": "QQQM", "entry_day": "2027-02-01", "entry_px": 246.1, "exit_day": "2027-02-04", "exit_px": 249.1, "qty": 16, "held_days": 3, "close_reason": "closed near the high (IBS 0.84 > 0.8)", "result_pct": 1.22},
+  {"bot": "ibs-spy", "symbol": "SPYM", "entry_day": "2027-02-02", "entry_px": 80.93, "exit_day": "2027-02-05", "exit_px": 80.16, "qty": 14, "held_days": 3, "close_reason": "closed near the high (IBS 0.82 > 0.8)", "result_pct": -0.96},
+  {"bot": "ibs-spy", "symbol": "SPYM", "entry_day": "2027-02-08", "entry_px": 79.84, "exit_day": "2027-02-09", "exit_px": 80.18, "qty": 14, "held_days": 1, "close_reason": "closed near the high (IBS 0.93 > 0.8)", "result_pct": 0.43}
  ],
  "thoughts": [
   {"bot": "ibs-qqq", "time_et": "2027-01-04 15:45", "text": "no signal (IBS 0.41)"},

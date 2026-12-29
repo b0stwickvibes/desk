@@ -9,6 +9,8 @@ node_modules/
 # research: downloaded price data (re-fetch, never commit)
 research/**/btcusdt_1h.json
 research/**/trades_*.csv
+research/basket-ibs/raw/
+research/breakout-scan/raw/
 *.csv.gz
 *.parquet
 *.pkl

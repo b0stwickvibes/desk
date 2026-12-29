@@ -14,7 +14,7 @@ from desk import caps as caps_mod
 from desk import halt, runs
 from desk.ibs import Decision
 
-ALLOWED = frozenset({"QQQ", "SPY"})
+ALLOWED = frozenset({"QQQM", "SPYM"})
 PASSIVE = frozenset({"hold", "none", "skip"})
 ACTIONS = frozenset({"buy", "sell"})
 

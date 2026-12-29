@@ -1,6 +1,7 @@
 """Daily paper dry run (IBS dip buyer + Treasury month-end), no broker and no keys. Runs near 15:45 ET from launchd.
 
-Reads today's QQQ and SPY high, low and last price from a free public quote, runs the same plan as
+Reads today's QQQ and SPY high, low and last price from a free public quote (they decide), and the last price of
+QQQM and SPYM (the funds that would be bought, same companies at a lower share price), runs the same plan as
 scripts/plan.py (including its stale-price and time-of-day check), and writes down what the rule WOULD do
 before the close is known. It keeps a pretend position book so the next day knows what is "held".
 Nothing is sent anywhere: no broker, no database, no text message. One Mac banner per run.
@@ -169,13 +170,17 @@ def run(now: datetime, *, fetch=fetch, notify=banner) -> int:
         if state.get("last_day") == day.isoformat():
             _log(now, day, [["", "SKIP", "", "", "", "", "already ran today; book unchanged"]])
             return 0
-        quotes = {s: fetch(s) for s in sorted(plan_mod.SYMBOLS)}
-        data = {"day": day.isoformat(), "asof": min(q["asof"] for q in quotes.values()).isoformat(),
+        quotes = {s: fetch(plan_mod.ibs.SIGNAL[s]) for s in sorted(plan_mod.SYMBOLS)}  # the day that decides
+        own = {s: fetch(s) for s in quotes}  # the price of what would be bought
+        plan_mod._bars({s: {k: q[k] for k in ("high", "low", "close")} for s, q in own.items()})  # a price outside its own day is refused
+        times = [q["asof"] for q in [*quotes.values(), *own.values()]]
+        data = {"day": day.isoformat(), "asof": min(times).isoformat(), "trade_px": {s: q["close"] for s, q in own.items()},
                 "close_et": shut.strftime("%H:%M"), "equity": PRETEND_EQUITY,
                 "holidays": [h.isoformat() for h in HOLIDAYS_2027],
                 "bars": {s: {k: q[k] for k in ("high", "low", "close")} for s, q in quotes.items()},
                 "positions": [{"symbol": s, "qty": p["qty"], "entry_day": p["entry_day"]} for s, p in state["positions"].items()]}
         plan_mod.check_fresh(data, now)
+        plan_mod.check_fresh({**data, "asof": max(times).isoformat()}, now)  # the newest quote too: none may be from the future
         decisions = plan_mod.plan(data)
     except Exception as exc:  # noqa: BLE001 - any failure: write it down, change nothing, exit 2
         why = str(exc) if isinstance(exc, plan_mod.PlanError) else f"{type(exc).__name__}: {exc}"

@@ -18,7 +18,7 @@ overnight (median 2-4 days). The main book's ``eod_flatten`` force-closes
 EVERY position on its account at 15:50 ET, so this lane trades a second
 Alpaca paper account and the flatten sweep is left untouched.
 
-Sizing: full allocation per signal, no leverage, no stop. QQQ + SPY together
+Sizing: full allocation per signal, no leverage, no stop. QQQM + SPYM together
 never exceed 100% of the account's equity.
 """
 from __future__ import annotations
@@ -31,7 +31,10 @@ from typing import Any
 from desk.edge_health import grade_edge, profit_factor
 
 STRATEGY_TAG = "ibs_swing"
-SYMBOLS: tuple[str, ...] = ("QQQ", "SPY")
+# The day's high, low and last price are read from QQQ and SPY, the funds the rule was tested on. The orders go
+# to QQQM and SPYM: the same companies at a lower share price, so a small book can still buy whole shares.
+SIGNAL: dict[str, str] = {"QQQM": "QQQ", "SPYM": "SPY"}  # traded fund -> fund whose day decides
+SYMBOLS: tuple[str, ...] = tuple(SIGNAL)
 ENTRY_IBS = 0.20
 EXIT_IBS = 0.80
 MAX_HOLD_DAYS = 10
@@ -334,10 +337,10 @@ def recap_text(
     lines: list[str] = []
     if closed_today:
         tot = sum(t.pnl_usd for t in closed_today)
-        lines.append(f"QQQ/SPY dip-buyer, {day}: closed {len(closed_today)} trade(s), "
+        lines.append(f"QQQM/SPYM dip-buyer, {day}: closed {len(closed_today)} trade(s), "
                      f"{'+' if tot >= 0 else '-'}${abs(tot):,.2f}.")
     else:
-        lines.append(f"QQQ/SPY dip-buyer, {day}: no trade closed today.")
+        lines.append(f"QQQM/SPYM dip-buyer, {day}: no trade closed today.")
     acted = [d for d in decisions if d.get("action") in ("buy", "sell")]
     if mode != "execute":
         lines.append("Watching only: no orders are placed until this lane's own paper "

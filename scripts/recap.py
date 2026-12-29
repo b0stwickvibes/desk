@@ -18,9 +18,9 @@ from desk import ibs, ledger, notify  # noqa: E402
 
 SAMPLE = {
     "day": "2026-12-08", "mode": "execute", "equity": 83000.0,
-    "decisions": [{"symbol": "QQQ", "action": "buy", "qty": 3, "reason": "closed near the low (IBS 0.14 < 0.2)"},
-                  {"symbol": "SPY", "action": "none", "reason": "no signal (IBS 0.55)"}],
-    "positions": [{"symbol": "QQQ", "qty": 3, "unrealized_pct": 0.0}],
+    "decisions": [{"symbol": "QQQM", "action": "buy", "qty": 3, "reason": "closed near the low (IBS 0.14 < 0.2)"},
+                  {"symbol": "SPYM", "action": "none", "reason": "no signal (IBS 0.55)"}],
+    "positions": [{"symbol": "QQQM", "qty": 3, "unrealized_pct": 0.0}],
     "closed_today": [],
 }
 

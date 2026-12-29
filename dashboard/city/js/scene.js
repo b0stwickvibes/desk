@@ -518,7 +518,7 @@ const WATER = {
   }`,
 };
 
-export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }) {
+export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove, onHover, onRoomPick }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -649,6 +649,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   // ---- the plots ----
   const plots = {};
   const pickables = [];
+  let inside = null; // { room, id } while the picture shows the inside of a tower
   const bridges = new THREE.Group();
   scene.add(bridges);
 
@@ -675,7 +676,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     // the tower's own light strips, so they can go down when the bot missed its run or the market was shut
     const trims = new Map();
     g.traverse((o) => o.material?.isMeshBasicMaterial && o.material.visible && !o.material.transparent && trims.set(o.material, o.material.color.clone()));
-    if (id !== 'lot') pickables.push(g);
+    pickables.push(g); // the empty plot takes a tap too: it shows its label
 
     const select = mesh(new THREE.TorusGeometry(quayR + 0.4, 0.09, 6, 64), neon(0xbff6ff, 1.8), 0, 0.45, 0, g);
     select.rotation.x = Math.PI / 2;
@@ -974,6 +975,7 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       fit();
       if (viewName !== 'skyline') setView(viewName, true);
     } else applySlide();
+    inside?.room.resize(w, h);
     dirty = true;
   }
   new ResizeObserver(resize).observe(host);
@@ -998,8 +1000,36 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
   const ray = new THREE.Raycaster();
   let down = null;
   renderer.domElement.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+  const pointAt = (e) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  };
+  const hitAt = (e) => {
+    ray.setFromCamera(pointAt(e), camera);
+    return ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && (h.object.visible || h.object.frame?.visible) && h.object.userData.id)?.object.userData.id ?? null;
+  };
+  // a mouse resting on a building shows its label; inside a room it only changes the pointer
+  let hoverAt = 0;
+  let hovered = null;
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons || performance.now() - hoverAt < 60) return;
+    hoverAt = performance.now();
+    const id = inside ? inside.room.pick(pointAt(e))?.id ?? null : hitAt(e);
+    renderer.domElement.style.cursor = id && id !== 'window' && id !== 'clock' ? 'pointer' : '';
+    if (inside || id === hovered) return;
+    hovered = id;
+    onHover?.(id);
+  });
+  renderer.domElement.addEventListener('pointerleave', () => {
+    if (hovered) onHover?.((hovered = null));
+  });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+    if (inside) {
+      const hit = inside.room.pick(pointAt(e));
+      if (hit) onRoomPick?.(hit.id, hit.uv);
+      return;
+    }
     const r = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
     const hit = ray.intersectObjects(pickables, true).find((h) => h.object.isMesh && (h.object.visible || h.object.frame?.visible) && h.object.userData.id); // an empty mast slot still takes a tap for its tower
@@ -1243,11 +1273,29 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
       composer.setSize(size.w, size.h);
       slowFrames = -1e9;
     }
+    if (inside) {
+      // inside a tower: the city is still drawn, from that tower, onto the room's window
+      if (!reducedMotion) animate(t);
+      else if (!dirty && !inside.fresh) return;
+      const own = plots[inside.id].g;
+      own.visible = false;
+      renderer.setRenderTarget(windowTarget);
+      renderer.render(scene, windowCamera);
+      renderer.setRenderTarget(null);
+      own.visible = true;
+      inside.room.update(t, dt);
+      renderer.render(inside.room.scene, inside.room.camera);
+      inside.fresh = false;
+      dirty = false;
+      onFrame(size);
+      return;
+    }
     if (!reducedMotion) {
       // a slow sway until the viewer takes the camera
       if (fly) {
-        const k = Math.min(1, (t - fly.t0) / 1.7);
-        const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        const k = Math.min(1, (t - fly.t0) / (fly.dur ?? 1.7));
+        // 'push' starts softly and is still moving when the lift doors meet; 'out' lands gently; a view change eases both ways
+        const e = fly.ease === 'push' ? 2.2 * k * k - 1.2 * k * k * k : fly.ease === 'out' ? 1 - (1 - k) ** 3 : k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
         camera.position.lerpVectors(fly.p0, fly.p1, e);
         controls.target.lerpVectors(fly.q0, fly.q1, e);
         slideK = fly.s0 + (fly.s1 - fly.s0) * e;
@@ -1277,5 +1325,60 @@ export function createScene(host, { reducedMotion, onPick, onFrame, onUserMove }
     onFrame(size);
   });
 
-  return { setState, select, project, setView, setPatrol, setHistory, setCrew };
+  // ---- rooms: the same renderer draws the inside of a tower, with the city on its window ----
+  const windowTarget = new THREE.WebGLRenderTarget(1184, 352, { type: THREE.HalfFloatType });
+  const windowCamera = new THREE.PerspectiveCamera(30, 1184 / 352, 0.5, 400);
+  /** Where the camera ends its push in: close, nearly level, looking at the floor the room is on. The same from any starting view. */
+  function doorstep(id) {
+    const v = viewpoint(id);
+    const p = plots[id];
+    if (!v || !p) return null;
+    const target = new THREE.Vector3(v.target.x, Math.max(5, p.top * 0.62), v.target.z);
+    return { target, pos: standAt({ target, az: v.az, polar: 1.42, dist: Math.max(9, v.dist * 0.36) }) };
+  }
+  /** A short push up to a tower, on the way in. */
+  function approach(id, seconds) {
+    const d = doorstep(id);
+    if (!d || reducedMotion) return;
+    fly = { t0: clock.getElapsedTime(), dur: seconds, ease: 'push', p0: camera.position.clone(), q0: controls.target.clone(), s0: slideK, p1: d.pos, q1: d.target, s1: slideK };
+    controls.minDistance = 1; // the doorstep is closer than the skyline's limit
+    dirty = true;
+  }
+  /** On the way out: the camera starts at the doorstep and pulls back to the tower's own view. */
+  function depart(id, seconds) {
+    setView(id, true);
+    const d = doorstep(id);
+    if (!d || reducedMotion) return;
+    fly = { t0: clock.getElapsedTime(), dur: seconds, ease: 'out', p0: d.pos, q0: d.target, s0: slideK, p1: camera.position.clone(), q1: controls.target.clone(), s1: slideK };
+    camera.position.copy(d.pos);
+    controls.target.copy(d.target);
+    dirty = true;
+  }
+  function enterRoom(room, id) {
+    const p = plots[id];
+    if (!p) return;
+    const { x, z } = p.g.position;
+    // from about two thirds of the way up, looking inland over the bay bridge toward the sunset
+    windowCamera.position.set(x, Math.max(5, p.top * 0.62), z);
+    windowCamera.lookAt(x * 0.25 + 3, 5.5, -30);
+    windowCamera.updateMatrixWorld();
+    room.setWindow(windowTarget.texture);
+    room.resize(size.w, size.h);
+    inside = { room, id, fresh: true };
+    controls.enabled = false;
+    renderer.domElement.style.cursor = '';
+    dirty = true;
+  }
+  function exitRoom() {
+    inside = null;
+    controls.enabled = true;
+    dirty = true;
+  }
+  /** Ask for one more picture: with motion off, nothing is drawn until something changes. */
+  const redraw = () => {
+    dirty = true;
+    if (inside) inside.fresh = true;
+  };
+
+  return { setState, select, project, setView, setPatrol, setHistory, setCrew, approach, depart, enterRoom, exitRoom, redraw, get inRoom() { return !!inside; } };
 }

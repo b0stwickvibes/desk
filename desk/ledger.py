@@ -9,7 +9,7 @@ from desk import ibs
 from desk.orders import PREFIX
 
 
-_ID = re.compile(rf"^{re.escape(PREFIX)}\d{{4}}-\d\d-\d\d-(QQQ|SPY)-(buy|sell)$")
+_ID = re.compile(rf"^{re.escape(PREFIX)}\d{{4}}-\d\d-\d\d-(QQQM|SPYM)-(buy|sell)$")
 
 
 def is_desk_trade_id(client_order_id: Any) -> bool:

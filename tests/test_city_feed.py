@@ -31,17 +31,17 @@ def _vol(*rows: tuple) -> list[dict]:
 
 DESK = _desk(
     ("2027-01-01", "", "CLOSED", "", "", "", "", "market shut today"),
-    ("2027-01-04", "QQQ", "buy", 16, 600.0, 0.12, "", "closed near the low (IBS 0.12 < 0.2)"),
-    ("2027-01-04", "SPY", "hold", "", 690.0, 0.5, "", "no signal (IBS 0.50)"),
+    ("2027-01-04", "QQQM", "buy", 16, 600.0, 0.12, "", "closed near the low (IBS 0.12 < 0.2)"),
+    ("2027-01-04", "SPYM", "hold", "", 690.0, 0.5, "", "no signal (IBS 0.50)"),
     ("2027-01-05", "", "ERROR", "", "", "", "", "QQQ quote is 3 hours old"),
-    ("2027-01-06", "QQQ", "sell", 16, 609.0, 0.9, 1.5, "closed near the high (IBS 0.90 > 0.8)"),
-    ("2027-01-06", "SPY", "hold", "", 688.0, 0.25, "", "no signal (IBS 0.25)"),
+    ("2027-01-06", "QQQM", "sell", 16, 609.0, 0.9, 1.5, "closed near the high (IBS 0.90 > 0.8)"),
+    ("2027-01-06", "SPYM", "hold", "", 688.0, 0.25, "", "no signal (IBS 0.25)"),
     ("2027-01-06", "", "SKIP", "", "", "", "", "already ran today; book unchanged"),
-    ("2027-01-07", "QQQ", "hold", "", 610.0, 0.6, "", "no signal (IBS 0.60)"),
-    ("2027-01-07", "SPY", "buy", 14, 685.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
+    ("2027-01-07", "QQQM", "hold", "", 610.0, 0.6, "", "no signal (IBS 0.60)"),
+    ("2027-01-07", "SPYM", "buy", 14, 685.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
     ("2027-01-07", "TLT", "MISSED", "", "", "", "", "month-end: no entry on 2026-12-24; this month's trade not counted"),
-    ("2027-01-08", "QQQ", "sell", 16, 611.0, 0.9, "", "sale with no buy on record"),
-    ("2027-01-08", "SPY", "hold", "", 684.0, 0.4, "", "holding (IBS 0.40)"),
+    ("2027-01-08", "QQQM", "sell", 16, 611.0, 0.9, "", "sale with no buy on record"),
+    ("2027-01-08", "SPYM", "hold", "", 684.0, 0.4, "", "holding (IBS 0.40)"),
 )
 VOL = _vol(("2027-01-04 15:48", "HOLD", 0.2, 690.0, 0.5428, "target 56% within band of 54%"),
            ("2027-01-05 15:48", "ERROR", "", "", "", "URLError(secret-looking detail)"),
@@ -70,7 +70,7 @@ def test_only_what_the_logs_say_reaches_the_city() -> None:
 
 def test_month_end_trade_and_an_empty_log() -> None:
     rows = _desk(("2027-01-25", "TLT", "buy", 125, 80.0, "", "", "month-end: in at today's open, out at the 2027-01-29 close"),
-                 ("2027-01-26", "QQQ", "hold", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
+                 ("2027-01-26", "QQQM", "hold", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
                  ("2027-01-29", "TLT", "sell", 125, 79.2, "", -1.0, "month-end: out at the month's last close"))
     d = feed.build(rows, [], NOW)
     assert d["trades"][0]["bot"] == "month-tlt" and d["gate"]["trades"] == 0          # the 50-trade count is the dip buyers only
@@ -90,13 +90,13 @@ def test_the_city_accepts_what_the_feed_writes(tmp_path: Path) -> None:
 
 
 def test_held_days_are_market_sessions_and_history_is_not_rewritten() -> None:
-    rows = _desk(("2027-01-04", "QQQ", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),          # Monday
-                 ("2027-01-11", "QQQ", "sell", 16, 606.0, 0.9, 1.0, "closed near the high (IBS 0.90 > 0.8)"),       # next Monday, no rows between
+    rows = _desk(("2027-01-04", "QQQM", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),          # Monday
+                 ("2027-01-11", "QQQM", "sell", 16, 606.0, 0.9, 1.0, "closed near the high (IBS 0.90 > 0.8)"),       # next Monday, no rows between
                  ("2027-01-25", "TLT", "buy", 125, 80.0, "", "", "month-end: in at today's open"),
-                 ("2027-01-26", "QQQ", "none", "", 600.0, 0.25, "", "no signal (IBS 0.25)"),
-                 ("2027-01-27", "QQQ", "skip", "", "", "", "", "no price data for today"),
+                 ("2027-01-26", "QQQM", "none", "", 600.0, 0.25, "", "no signal (IBS 0.25)"),
+                 ("2027-01-27", "QQQM", "skip", "", "", "", "", "no price data for today"),
                  ("2027-02-01", "TLT", "MISSED", "", "", "", "", "month-end exit run missed; trade not counted"),
-                 ("2027-02-02", "QQQ", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"))
+                 ("2027-02-02", "QQQM", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"))
     d = feed.build(rows, _vol(("2027-01-18 15:48", "NO_SESSION", "", 690.0, 0.5, "last bar"), ("2027-01-16 15:48", "NO_SESSION", "", 690.0, 0.5, "x"),
                               ("2027-01-19 15:48", "BUY", 0.2, 690.0, 0.6, "BUY: buy $1,234.00 of SPY https://example.invalid/ticket")), NOW,
                    is_open=lambda day: day.weekday() < 5 and day.isoformat() != "2027-01-18")
@@ -110,8 +110,8 @@ def test_held_days_are_market_sessions_and_history_is_not_rewritten() -> None:
 
 
 def test_damaged_rows_never_blank_the_page_or_write_bad_numbers() -> None:
-    rows = _desk(("2027-01-04", "QQQ", "buy", 16, 600.0, "nan", "", None), ("2027-01-05", "QQQ", "sell", 16, "", 0.9, "", "closed near the high"),
-                 ("2027-01-06", "SPY", "none", "", 690.0, "inf", "", "no signal"))
+    rows = _desk(("2027-01-04", "QQQM", "buy", 16, 600.0, "nan", "", None), ("2027-01-05", "QQQM", "sell", 16, "", 0.9, "", "closed near the high"),
+                 ("2027-01-06", "SPYM", "none", "", 690.0, "inf", "", "no signal"))
     rows.append(dict.fromkeys(HEAD))
     d = feed.build(rows, [], NOW)
     json.dumps(d, allow_nan=False)
@@ -120,13 +120,13 @@ def test_damaged_rows_never_blank_the_page_or_write_bad_numbers() -> None:
 
 
 def test_the_page_never_shows_a_holding_before_the_buy_or_hides_one_that_was_later_missed() -> None:
-    rows = _desk(("2027-01-04", "QQQ", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
-                 ("2027-01-05", "QQQ", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
-                 ("2027-01-11", "QQQ", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),              # nothing logged Jan 6-8
+    rows = _desk(("2027-01-04", "QQQM", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
+                 ("2027-01-05", "QQQM", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
+                 ("2027-01-11", "QQQM", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),              # nothing logged Jan 6-8
                  ("2027-01-25", "TLT", "buy", 125, 80.0, "", "", "month-end: in at today's open"),
-                 ("2027-01-26", "QQQ", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
+                 ("2027-01-26", "QQQM", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"),
                  ("2027-02-01", "TLT", "MISSED", "", "", "", "", "month-end exit run missed; trade not counted"),
-                 ("2027-02-02", "QQQ", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"))
+                 ("2027-02-02", "QQQM", "none", "", 600.0, 0.5, "", "no signal (IBS 0.50)"))
     d = feed.build(rows, [], NOW)
     out = Path(feed.CITY / "data" / "_test_holds.json")
     script = ("import { check, stateAt } from './js/data.js'; import { readFileSync } from 'node:fs';"
@@ -169,7 +169,7 @@ def test_the_brief_the_masts_and_the_dispatcher_say_only_what_the_log_shows() ->
         got = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=feed.CITY, capture_output=True, text=True, check=True).stdout)
     finally:
         out.unlink(missing_ok=True)
-    assert got["briefs"]["2027-01-01"] == "The market was shut. Nothing was bought or sold."
+    assert got["briefs"]["2027-01-01"] == "The market was closed. Nothing was bought or sold."
     assert got["briefs"]["2027-01-04"] == "All 4 bots ran without a fault. IBS QQQ bought."
     assert got["briefs"]["2027-01-05"] == "0 of 4 bots ran without a fault. IBS QQQ, IBS SPY, Month-End TLT and Vol Target SPY had a failed or missed run."
     assert got["briefs"]["2027-01-06"] == "3 of 4 bots ran without a fault. No line in the log for Vol Target SPY. IBS QQQ sold for a win of +1.50%."
@@ -184,8 +184,8 @@ def test_the_brief_the_masts_and_the_dispatcher_say_only_what_the_log_shows() ->
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_a_held_bot_with_no_line_is_a_gap_and_a_shut_newest_day_does_not_hide_it() -> None:
-    rows = _desk(("2027-01-05", "QQQ", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
-                 ("2027-01-06", "QQQ", "hold", "", 601.0, 0.5, "", "holding (IBS 0.50)"),                 # nothing from the desk on Jan 7
+    rows = _desk(("2027-01-05", "QQQM", "buy", 16, 600.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2)"),
+                 ("2027-01-06", "QQQM", "hold", "", 601.0, 0.5, "", "holding (IBS 0.50)"),                 # nothing from the desk on Jan 7
                  ("2027-01-08", "", "CLOSED", "", "", "", "", "market shut today"))
     vol = _vol(("2027-01-05 15:48", "HOLD", 0.2, 690.0, 0.54, "x"), ("2027-01-06 15:48", "HOLD", 0.2, 690.0, 0.54, "x"),
                ("2027-01-07 15:48", "SELL", 0.2, 690.0, 0.70, "x"), ("2027-01-08 15:48", "NO_SESSION", "", 690.0, 0.70, "x"),
@@ -211,8 +211,8 @@ def test_a_held_bot_with_no_line_is_a_gap_and_a_shut_newest_day_does_not_hide_it
 
 
 def test_a_skip_that_is_a_fault_reads_as_failed_and_no_room_to_buy_stays_a_decision() -> None:
-    rows = _desk(("2027-01-05", "QQQ", "skip", "", 600.0, "", "", "today's range is zero or unreadable"),
-                 ("2027-01-05", "SPY", "skip", 0, 690.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2); no room to buy (room $0)"))
+    rows = _desk(("2027-01-05", "QQQM", "skip", "", 600.0, "", "", "today's range is zero or unreadable"),
+                 ("2027-01-05", "SPYM", "skip", 0, 690.0, 0.1, "", "closed near the low (IBS 0.10 < 0.2); no room to buy (room $0)"))
     d = feed.build(rows, [], NOW)
     said = {x["bot"]: x["text"] for x in d["thoughts"]}
     state = {b["id"]: b["state"] for b in d["bots"]}

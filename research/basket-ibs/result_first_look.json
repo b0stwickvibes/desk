@@ -1,0 +1,6404 @@
+{
+ "window": [
+  "2022-01-03",
+  "2024-12-31"
+ ],
+ "basket": [
+  "AAPL",
+  "AMGN",
+  "AXP",
+  "BA",
+  "CAT",
+  "CRM",
+  "CSCO",
+  "CVX",
+  "DIS",
+  "DOW",
+  "GS",
+  "HD",
+  "HON",
+  "IBM",
+  "INTC",
+  "JNJ",
+  "JPM",
+  "KO",
+  "MCD",
+  "MMM",
+  "MRK",
+  "MSFT",
+  "NKE",
+  "PG",
+  "TRV",
+  "UNH",
+  "V",
+  "VZ",
+  "WBA",
+  "WMT"
+ ],
+ "slots": 5,
+ "cost_each_side": 0.0002,
+ "gate": {
+  "trades": 50,
+  "win_pct": 56.0,
+  "profit_factor": 1.3,
+  "avg_trade_pct": 0.15,
+  "max_drop_pct": 15.0
+ },
+ "result": {
+  "trades": 773,
+  "win_pct": 59.249677,
+  "profit_factor": 0.973574,
+  "avg_trade_pct": -0.03211,
+  "max_drop_pct": 30.309296,
+  "book_change_pct": -8.98,
+  "lines": {
+   "trades": true,
+   "win_pct": true,
+   "profit_factor": false,
+   "avg_trade_pct": false,
+   "max_drop_pct": false
+  },
+  "passes": false
+ },
+ "second_source": [
+  "WBA"
+ ],
+ "coverage": {
+  "AAPL": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "AMGN": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "AXP": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "BA": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "CAT": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "CRM": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "CSCO": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "CVX": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "DIS": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "DOW": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "GS": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "HD": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "HON": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "IBM": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "INTC": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "JNJ": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "JPM": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "KO": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "MCD": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "MMM": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "MRK": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "MSFT": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "NKE": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "PG": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "TRV": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "UNH": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "V": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "VZ": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "WBA": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ],
+  "WMT": [
+   753,
+   "2022-01-03",
+   "2024-12-31"
+  ]
+ },
+ "trades": [
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-01-03",
+   "exit_day": "2022-01-04",
+   "sessions": 1,
+   "result_pct": 2.666858,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-01-04",
+   "exit_day": "2022-01-06",
+   "sessions": 2,
+   "result_pct": -0.578549,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-01-04",
+   "exit_day": "2022-01-07",
+   "sessions": 3,
+   "result_pct": 1.994414,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-01-04",
+   "exit_day": "2022-01-10",
+   "sessions": 4,
+   "result_pct": -5.313908,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-01-04",
+   "exit_day": "2022-01-11",
+   "sessions": 5,
+   "result_pct": 1.346458,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-01-06",
+   "exit_day": "2022-01-11",
+   "sessions": 3,
+   "result_pct": -0.073053,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-01-07",
+   "exit_day": "2022-01-11",
+   "sessions": 2,
+   "result_pct": -4.287523,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-01-12",
+   "exit_day": "2022-01-14",
+   "sessions": 2,
+   "result_pct": -3.517696,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2022-01-12",
+   "exit_day": "2022-01-14",
+   "sessions": 2,
+   "result_pct": -2.574549,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-01-14",
+   "exit_day": "2022-01-18",
+   "sessions": 1,
+   "result_pct": -1.458799,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-01-10",
+   "exit_day": "2022-01-18",
+   "sessions": 5,
+   "result_pct": -0.856427,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-01-04",
+   "exit_day": "2022-01-19",
+   "sessions": 10,
+   "result_pct": -4.987575,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2022-01-18",
+   "exit_day": "2022-01-24",
+   "sessions": 4,
+   "result_pct": -4.855526,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2022-01-12",
+   "exit_day": "2022-01-24",
+   "sessions": 7,
+   "result_pct": -12.056392,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-01-18",
+   "exit_day": "2022-01-24",
+   "sessions": 4,
+   "result_pct": -5.187685,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2022-01-18",
+   "exit_day": "2022-01-24",
+   "sessions": 4,
+   "result_pct": -2.11413,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-01-19",
+   "exit_day": "2022-01-24",
+   "sessions": 3,
+   "result_pct": 5.430406,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-01-26",
+   "exit_day": "2022-01-28",
+   "sessions": 2,
+   "result_pct": -1.943795,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-01-25",
+   "exit_day": "2022-01-28",
+   "sessions": 3,
+   "result_pct": 3.087966,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-01-26",
+   "exit_day": "2022-01-28",
+   "sessions": 2,
+   "result_pct": 3.643364,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-01-25",
+   "exit_day": "2022-01-28",
+   "sessions": 3,
+   "result_pct": 0.229673,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-01-26",
+   "exit_day": "2022-01-31",
+   "sessions": 3,
+   "result_pct": -1.976623,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-02-02",
+   "exit_day": "2022-02-08",
+   "sessions": 4,
+   "result_pct": -3.407397,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-02-03",
+   "exit_day": "2022-02-08",
+   "sessions": 3,
+   "result_pct": -0.235926,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-02-03",
+   "exit_day": "2022-02-08",
+   "sessions": 3,
+   "result_pct": 1.430209,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-02-03",
+   "exit_day": "2022-02-08",
+   "sessions": 3,
+   "result_pct": 1.827164,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-14",
+   "sessions": 3,
+   "result_pct": -0.62953,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-14",
+   "sessions": 3,
+   "result_pct": -0.118373,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2022-02-08",
+   "exit_day": "2022-02-14",
+   "sessions": 4,
+   "result_pct": -2.052182,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-02-14",
+   "exit_day": "2022-02-16",
+   "sessions": 2,
+   "result_pct": 4.190843,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2022-02-03",
+   "exit_day": "2022-02-17",
+   "sessions": 10,
+   "result_pct": -0.244904,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2022-02-17",
+   "exit_day": "2022-02-24",
+   "sessions": 4,
+   "result_pct": -5.198627,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-02-17",
+   "exit_day": "2022-02-24",
+   "sessions": 4,
+   "result_pct": 2.088832,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2022-02-15",
+   "exit_day": "2022-02-24",
+   "sessions": 6,
+   "result_pct": -6.171118,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-02-09",
+   "exit_day": "2022-02-24",
+   "sessions": 10,
+   "result_pct": -5.744627,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-02-17",
+   "exit_day": "2022-02-24",
+   "sessions": 4,
+   "result_pct": -3.980991,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2022-03-01",
+   "exit_day": "2022-03-02",
+   "sessions": 1,
+   "result_pct": 2.451375,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-03-01",
+   "exit_day": "2022-03-04",
+   "sessions": 3,
+   "result_pct": 2.045225,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-03-01",
+   "exit_day": "2022-03-15",
+   "sessions": 10,
+   "result_pct": -1.17401,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-03-03",
+   "exit_day": "2022-03-15",
+   "sessions": 8,
+   "result_pct": -4.782604,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-03-01",
+   "exit_day": "2022-03-15",
+   "sessions": 10,
+   "result_pct": -6.141255,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-03-01",
+   "exit_day": "2022-03-15",
+   "sessions": 10,
+   "result_pct": -0.343831,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-03-04",
+   "exit_day": "2022-03-17",
+   "sessions": 9,
+   "result_pct": -2.912735,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-03-21",
+   "exit_day": "2022-03-25",
+   "sessions": 4,
+   "result_pct": 2.842729,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-03-21",
+   "exit_day": "2022-03-28",
+   "sessions": 5,
+   "result_pct": -4.619665,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-03-21",
+   "exit_day": "2022-03-28",
+   "sessions": 5,
+   "result_pct": 1.186716,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-03-21",
+   "exit_day": "2022-03-29",
+   "sessions": 6,
+   "result_pct": 0.872191,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-03-18",
+   "exit_day": "2022-03-30",
+   "sessions": 8,
+   "result_pct": 1.553836,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-03-31",
+   "exit_day": "2022-04-01",
+   "sessions": 1,
+   "result_pct": 1.362653,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-03-30",
+   "exit_day": "2022-04-04",
+   "sessions": 3,
+   "result_pct": -4.374252,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-04-05",
+   "exit_day": "2022-04-07",
+   "sessions": 2,
+   "result_pct": -2.601241,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-03-30",
+   "exit_day": "2022-04-07",
+   "sessions": 6,
+   "result_pct": -4.973478,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-04-04",
+   "exit_day": "2022-04-08",
+   "sessions": 4,
+   "result_pct": 1.631303,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-03-29",
+   "exit_day": "2022-04-12",
+   "sessions": 10,
+   "result_pct": -7.841259,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-04-12",
+   "exit_day": "2022-04-13",
+   "sessions": 1,
+   "result_pct": 0.426916,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2022-03-31",
+   "exit_day": "2022-04-13",
+   "sessions": 9,
+   "result_pct": -2.5019,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-04-08",
+   "exit_day": "2022-04-13",
+   "sessions": 3,
+   "result_pct": 2.425391,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-04-08",
+   "exit_day": "2022-04-13",
+   "sessions": 3,
+   "result_pct": -0.091668,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-04-08",
+   "exit_day": "2022-04-13",
+   "sessions": 3,
+   "result_pct": -0.554797,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-04-14",
+   "exit_day": "2022-04-19",
+   "sessions": 2,
+   "result_pct": 1.004956,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-04-14",
+   "exit_day": "2022-04-19",
+   "sessions": 2,
+   "result_pct": 1.036688,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-04-14",
+   "exit_day": "2022-04-19",
+   "sessions": 2,
+   "result_pct": 1.911249,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-04-13",
+   "exit_day": "2022-04-19",
+   "sessions": 3,
+   "result_pct": 2.194503,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-04-19",
+   "exit_day": "2022-04-20",
+   "sessions": 1,
+   "result_pct": 0.839552,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-04-20",
+   "exit_day": "2022-04-25",
+   "sessions": 3,
+   "result_pct": -6.298557,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-04-14",
+   "exit_day": "2022-04-25",
+   "sessions": 6,
+   "result_pct": -8.099926,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-04-20",
+   "exit_day": "2022-04-25",
+   "sessions": 3,
+   "result_pct": -2.341211,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-04-20",
+   "exit_day": "2022-04-25",
+   "sessions": 3,
+   "result_pct": -1.360931,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-04-26",
+   "exit_day": "2022-04-28",
+   "sessions": 2,
+   "result_pct": 1.7118,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-04-20",
+   "exit_day": "2022-04-28",
+   "sessions": 6,
+   "result_pct": -6.528888,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-04-26",
+   "exit_day": "2022-05-02",
+   "sessions": 4,
+   "result_pct": -1.269757,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2022-04-26",
+   "exit_day": "2022-05-02",
+   "sessions": 4,
+   "result_pct": 5.144408,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-04-28",
+   "exit_day": "2022-05-03",
+   "sessions": 3,
+   "result_pct": -2.580296,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2022-04-26",
+   "exit_day": "2022-05-04",
+   "sessions": 6,
+   "result_pct": 0.8481,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-04-29",
+   "exit_day": "2022-05-04",
+   "sessions": 3,
+   "result_pct": 4.802263,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-05-13",
+   "sessions": 6,
+   "result_pct": -6.061621,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-05-17",
+   "sessions": 8,
+   "result_pct": -12.276738,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-05-16",
+   "exit_day": "2022-05-17",
+   "sessions": 1,
+   "result_pct": 3.24829,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-05-17",
+   "sessions": 8,
+   "result_pct": -0.454159,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-05-19",
+   "sessions": 10,
+   "result_pct": -9.728521,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-05-05",
+   "exit_day": "2022-05-19",
+   "sessions": 10,
+   "result_pct": -2.177796,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-05-18",
+   "exit_day": "2022-05-20",
+   "sessions": 2,
+   "result_pct": 0.601525,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-05-19",
+   "exit_day": "2022-05-23",
+   "sessions": 2,
+   "result_pct": 2.567088,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-05-19",
+   "exit_day": "2022-05-23",
+   "sessions": 2,
+   "result_pct": 2.016671,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2022-05-18",
+   "exit_day": "2022-05-24",
+   "sessions": 4,
+   "result_pct": -1.140844,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-05-23",
+   "exit_day": "2022-05-24",
+   "sessions": 1,
+   "result_pct": 0.908491,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-05-17",
+   "exit_day": "2022-05-24",
+   "sessions": 5,
+   "result_pct": -5.53454,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-05-26",
+   "exit_day": "2022-05-27",
+   "sessions": 1,
+   "result_pct": 1.639144,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-05-26",
+   "exit_day": "2022-05-27",
+   "sessions": 1,
+   "result_pct": 0.763776,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-05-31",
+   "exit_day": "2022-06-02",
+   "sessions": 2,
+   "result_pct": 17.526606,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-06-01",
+   "exit_day": "2022-06-02",
+   "sessions": 1,
+   "result_pct": 2.879475,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2022-05-31",
+   "exit_day": "2022-06-07",
+   "sessions": 5,
+   "result_pct": 3.130568,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-06-01",
+   "exit_day": "2022-06-07",
+   "sessions": 4,
+   "result_pct": -1.126036,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-06-03",
+   "exit_day": "2022-06-07",
+   "sessions": 2,
+   "result_pct": 0.28252,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-06-03",
+   "exit_day": "2022-06-07",
+   "sessions": 2,
+   "result_pct": 0.19345,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-05-31",
+   "exit_day": "2022-06-07",
+   "sessions": 5,
+   "result_pct": 0.024386,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-06-08",
+   "exit_day": "2022-06-16",
+   "sessions": 6,
+   "result_pct": -3.600463,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-06-08",
+   "exit_day": "2022-06-16",
+   "sessions": 6,
+   "result_pct": -4.391436,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-06-16",
+   "exit_day": "2022-06-17",
+   "sessions": 1,
+   "result_pct": 4.816267,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2022-06-08",
+   "exit_day": "2022-06-21",
+   "sessions": 8,
+   "result_pct": -6.060602,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-06-17",
+   "exit_day": "2022-06-21",
+   "sessions": 1,
+   "result_pct": 1.951965,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-06-16",
+   "exit_day": "2022-06-23",
+   "sessions": 4,
+   "result_pct": 8.214451,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-06-08",
+   "exit_day": "2022-06-23",
+   "sessions": 10,
+   "result_pct": -12.183439,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-06-08",
+   "exit_day": "2022-06-23",
+   "sessions": 10,
+   "result_pct": -9.301374,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-06-21",
+   "exit_day": "2022-06-24",
+   "sessions": 3,
+   "result_pct": 0.919864,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-06-27",
+   "exit_day": "2022-07-01",
+   "sessions": 4,
+   "result_pct": -2.370881,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-06-27",
+   "exit_day": "2022-07-01",
+   "sessions": 4,
+   "result_pct": -7.267826,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-06-21",
+   "exit_day": "2022-07-01",
+   "sessions": 8,
+   "result_pct": -5.970272,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2022-06-28",
+   "exit_day": "2022-07-05",
+   "sessions": 4,
+   "result_pct": -7.335397,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-06-27",
+   "exit_day": "2022-07-05",
+   "sessions": 5,
+   "result_pct": -5.630511,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-07-06",
+   "exit_day": "2022-07-07",
+   "sessions": 1,
+   "result_pct": 1.090919,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-07-06",
+   "exit_day": "2022-07-13",
+   "sessions": 5,
+   "result_pct": 0.864446,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2022-07-07",
+   "exit_day": "2022-07-14",
+   "sessions": 5,
+   "result_pct": -5.319382,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-07-13",
+   "exit_day": "2022-07-15",
+   "sessions": 2,
+   "result_pct": 5.645634,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-07-08",
+   "exit_day": "2022-07-15",
+   "sessions": 5,
+   "result_pct": 1.224124,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-07-18",
+   "exit_day": "2022-07-19",
+   "sessions": 1,
+   "result_pct": 5.650937,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-07-07",
+   "exit_day": "2022-07-19",
+   "sessions": 8,
+   "result_pct": -6.687116,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-07-18",
+   "exit_day": "2022-07-19",
+   "sessions": 1,
+   "result_pct": 2.669901,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-07-08",
+   "exit_day": "2022-07-20",
+   "sessions": 8,
+   "result_pct": 2.23624,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-07-19",
+   "exit_day": "2022-07-20",
+   "sessions": 1,
+   "result_pct": 0.79019,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-07-19",
+   "exit_day": "2022-07-21",
+   "sessions": 2,
+   "result_pct": -2.442714,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-07-20",
+   "exit_day": "2022-07-21",
+   "sessions": 1,
+   "result_pct": -2.912314,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2022-07-18",
+   "exit_day": "2022-07-22",
+   "sessions": 4,
+   "result_pct": 0.405383,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2022-07-22",
+   "exit_day": "2022-07-25",
+   "sessions": 1,
+   "result_pct": 1.08579,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-07-22",
+   "exit_day": "2022-07-25",
+   "sessions": 1,
+   "result_pct": -1.000663,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-07-22",
+   "exit_day": "2022-07-25",
+   "sessions": 1,
+   "result_pct": 0.106575,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-07-22",
+   "exit_day": "2022-07-27",
+   "sessions": 3,
+   "result_pct": -0.941547,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-07-26",
+   "exit_day": "2022-07-27",
+   "sessions": 1,
+   "result_pct": 3.686728,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-07-26",
+   "exit_day": "2022-07-28",
+   "sessions": 2,
+   "result_pct": 6.310876,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2022-07-29",
+   "exit_day": "2022-08-01",
+   "sessions": 1,
+   "result_pct": 2.831207,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-07-22",
+   "exit_day": "2022-08-03",
+   "sessions": 8,
+   "result_pct": -6.87401,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-08-01",
+   "exit_day": "2022-08-05",
+   "sessions": 4,
+   "result_pct": -1.304597,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-07-26",
+   "exit_day": "2022-08-05",
+   "sessions": 8,
+   "result_pct": 0.612509,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-08-02",
+   "exit_day": "2022-08-09",
+   "sessions": 5,
+   "result_pct": 2.228736,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2022-08-03",
+   "exit_day": "2022-08-10",
+   "sessions": 5,
+   "result_pct": 0.255976,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2022-08-08",
+   "exit_day": "2022-08-12",
+   "sessions": 4,
+   "result_pct": 5.67661,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2022-08-08",
+   "exit_day": "2022-08-12",
+   "sessions": 4,
+   "result_pct": 6.760955,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-08-09",
+   "exit_day": "2022-08-12",
+   "sessions": 3,
+   "result_pct": 1.15817,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-08-02",
+   "exit_day": "2022-08-15",
+   "sessions": 9,
+   "result_pct": 5.126685,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-08-17",
+   "exit_day": "2022-08-19",
+   "sessions": 2,
+   "result_pct": -2.068305,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2022-08-19",
+   "exit_day": "2022-08-23",
+   "sessions": 2,
+   "result_pct": 2.685787,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-08-17",
+   "exit_day": "2022-08-25",
+   "sessions": 6,
+   "result_pct": -4.394576,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2022-08-11",
+   "exit_day": "2022-08-25",
+   "sessions": 10,
+   "result_pct": 0.625599,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-08-23",
+   "exit_day": "2022-08-25",
+   "sessions": 2,
+   "result_pct": 0.735029,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-08-19",
+   "exit_day": "2022-08-25",
+   "sessions": 4,
+   "result_pct": 0.013015,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-08-17",
+   "exit_day": "2022-08-31",
+   "sessions": 10,
+   "result_pct": -13.249926,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-08-26",
+   "exit_day": "2022-09-01",
+   "sessions": 4,
+   "result_pct": -1.346923,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-08-26",
+   "exit_day": "2022-09-01",
+   "sessions": 4,
+   "result_pct": -0.984218,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-08-26",
+   "exit_day": "2022-09-01",
+   "sessions": 4,
+   "result_pct": -4.834248,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-08-31",
+   "exit_day": "2022-09-01",
+   "sessions": 1,
+   "result_pct": 0.429773,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-09-02",
+   "exit_day": "2022-09-07",
+   "sessions": 2,
+   "result_pct": 2.67924,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-09-02",
+   "exit_day": "2022-09-07",
+   "sessions": 2,
+   "result_pct": 1.299413,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-09-02",
+   "exit_day": "2022-09-07",
+   "sessions": 2,
+   "result_pct": 1.13669,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-09-02",
+   "exit_day": "2022-09-07",
+   "sessions": 2,
+   "result_pct": -0.943855,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-08-26",
+   "exit_day": "2022-09-08",
+   "sessions": 8,
+   "result_pct": -0.87394,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-09-07",
+   "exit_day": "2022-09-09",
+   "sessions": 2,
+   "result_pct": 2.782642,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-09-13",
+   "exit_day": "2022-09-14",
+   "sessions": 1,
+   "result_pct": 1.283216,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-09-12",
+   "exit_day": "2022-09-16",
+   "sessions": 4,
+   "result_pct": -7.286523,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-09-09",
+   "exit_day": "2022-09-16",
+   "sessions": 5,
+   "result_pct": 1.204277,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2022-09-16",
+   "exit_day": "2022-09-19",
+   "sessions": 1,
+   "result_pct": 0.247514,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-09-15",
+   "exit_day": "2022-09-19",
+   "sessions": 2,
+   "result_pct": -1.483851,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-09-12",
+   "exit_day": "2022-09-19",
+   "sessions": 5,
+   "result_pct": -8.263681,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-09-12",
+   "exit_day": "2022-09-19",
+   "sessions": 5,
+   "result_pct": -6.162285,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-09-21",
+   "exit_day": "2022-09-28",
+   "sessions": 5,
+   "result_pct": -4.90931,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-09-21",
+   "exit_day": "2022-09-28",
+   "sessions": 5,
+   "result_pct": -0.706626,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2022-09-21",
+   "exit_day": "2022-10-04",
+   "sessions": 9,
+   "result_pct": 2.190916,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2022-09-29",
+   "exit_day": "2022-10-04",
+   "sessions": 3,
+   "result_pct": 0.622229,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-09-21",
+   "exit_day": "2022-10-05",
+   "sessions": 10,
+   "result_pct": -4.813445,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-09-21",
+   "exit_day": "2022-10-05",
+   "sessions": 10,
+   "result_pct": 0.273447,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-10-06",
+   "exit_day": "2022-10-13",
+   "sessions": 5,
+   "result_pct": 5.069782,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2022-09-29",
+   "exit_day": "2022-10-13",
+   "sessions": 10,
+   "result_pct": -1.89628,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-10-06",
+   "exit_day": "2022-10-13",
+   "sessions": 5,
+   "result_pct": -3.843943,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-10-06",
+   "exit_day": "2022-10-13",
+   "sessions": 5,
+   "result_pct": 4.287124,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-10-05",
+   "exit_day": "2022-10-13",
+   "sessions": 6,
+   "result_pct": -0.521267,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2022-10-14",
+   "exit_day": "2022-10-17",
+   "sessions": 1,
+   "result_pct": 2.87109,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-10-14",
+   "exit_day": "2022-10-21",
+   "sessions": 5,
+   "result_pct": 7.992808,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-10-14",
+   "exit_day": "2022-10-21",
+   "sessions": 5,
+   "result_pct": 1.74175,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2022-10-14",
+   "exit_day": "2022-10-21",
+   "sessions": 5,
+   "result_pct": 5.890419,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-10-14",
+   "exit_day": "2022-10-21",
+   "sessions": 5,
+   "result_pct": 1.044662,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-10-17",
+   "exit_day": "2022-10-21",
+   "sessions": 4,
+   "result_pct": 3.86886,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-10-28",
+   "sessions": 2,
+   "result_pct": 7.468779,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-10-28",
+   "sessions": 2,
+   "result_pct": 2.797975,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-10-28",
+   "sessions": 2,
+   "result_pct": 6.9367,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-10-25",
+   "exit_day": "2022-10-28",
+   "sessions": 3,
+   "result_pct": 3.292193,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2022-10-26",
+   "exit_day": "2022-10-28",
+   "sessions": 2,
+   "result_pct": 2.965083,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2022-10-31",
+   "exit_day": "2022-11-01",
+   "sessions": 1,
+   "result_pct": 1.762594,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-10-31",
+   "exit_day": "2022-11-07",
+   "sessions": 5,
+   "result_pct": -1.029813,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-11-01",
+   "exit_day": "2022-11-07",
+   "sessions": 4,
+   "result_pct": -9.565641,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2022-10-31",
+   "exit_day": "2022-11-07",
+   "sessions": 5,
+   "result_pct": 5.862635,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-11-09",
+   "exit_day": "2022-11-10",
+   "sessions": 1,
+   "result_pct": 9.979915,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-11-09",
+   "exit_day": "2022-11-10",
+   "sessions": 1,
+   "result_pct": 3.943832,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-11-09",
+   "exit_day": "2022-11-10",
+   "sessions": 1,
+   "result_pct": 8.096298,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2022-10-31",
+   "exit_day": "2022-11-10",
+   "sessions": 8,
+   "result_pct": 1.680322,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-10-31",
+   "exit_day": "2022-11-10",
+   "sessions": 8,
+   "result_pct": 7.304944,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-11-14",
+   "exit_day": "2022-11-17",
+   "sessions": 3,
+   "result_pct": -0.483493,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2022-11-11",
+   "exit_day": "2022-11-17",
+   "sessions": 4,
+   "result_pct": 4.39881,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-11-14",
+   "exit_day": "2022-11-17",
+   "sessions": 3,
+   "result_pct": -0.4314,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-11-21",
+   "exit_day": "2022-11-22",
+   "sessions": 1,
+   "result_pct": 1.55536,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-11-21",
+   "exit_day": "2022-11-22",
+   "sessions": 1,
+   "result_pct": 2.999561,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2022-11-14",
+   "exit_day": "2022-11-22",
+   "sessions": 6,
+   "result_pct": 0.803498,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-11-23",
+   "exit_day": "2022-11-25",
+   "sessions": 1,
+   "result_pct": 0.592852,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2022-11-11",
+   "exit_day": "2022-11-28",
+   "sessions": 10,
+   "result_pct": -2.634344,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-11-28",
+   "exit_day": "2022-11-29",
+   "sessions": 1,
+   "result_pct": 1.990276,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2022-11-21",
+   "exit_day": "2022-11-30",
+   "sessions": 6,
+   "result_pct": -0.650499,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-11-29",
+   "exit_day": "2022-11-30",
+   "sessions": 1,
+   "result_pct": 5.607783,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2022-11-25",
+   "exit_day": "2022-11-30",
+   "sessions": 3,
+   "result_pct": 2.686193,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-11-23",
+   "exit_day": "2022-11-30",
+   "sessions": 4,
+   "result_pct": 1.340456,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2022-11-25",
+   "exit_day": "2022-11-30",
+   "sessions": 3,
+   "result_pct": 2.447074,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2022-12-01",
+   "exit_day": "2022-12-02",
+   "sessions": 1,
+   "result_pct": 0.753411,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2022-12-05",
+   "exit_day": "2022-12-08",
+   "sessions": 3,
+   "result_pct": 1.212286,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2022-12-08",
+   "exit_day": "2022-12-12",
+   "sessions": 2,
+   "result_pct": 3.973369,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2022-12-05",
+   "exit_day": "2022-12-12",
+   "sessions": 5,
+   "result_pct": 0.170615,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-12-05",
+   "exit_day": "2022-12-12",
+   "sessions": 5,
+   "result_pct": -1.363347,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2022-12-01",
+   "exit_day": "2022-12-12",
+   "sessions": 7,
+   "result_pct": 1.93957,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2022-12-13",
+   "exit_day": "2022-12-16",
+   "sessions": 3,
+   "result_pct": -1.820667,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2022-12-05",
+   "exit_day": "2022-12-19",
+   "sessions": 10,
+   "result_pct": -3.712096,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2022-12-13",
+   "exit_day": "2022-12-21",
+   "sessions": 6,
+   "result_pct": -0.251237,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2022-12-19",
+   "exit_day": "2022-12-22",
+   "sessions": 3,
+   "result_pct": 0.997134,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-12-21",
+   "exit_day": "2022-12-22",
+   "sessions": 1,
+   "result_pct": 0.762941,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2022-12-13",
+   "exit_day": "2022-12-23",
+   "sessions": 8,
+   "result_pct": -3.422981,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2022-12-16",
+   "exit_day": "2022-12-23",
+   "sessions": 5,
+   "result_pct": 0.674235,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2022-12-13",
+   "exit_day": "2022-12-28",
+   "sessions": 10,
+   "result_pct": -3.381968,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2022-12-27",
+   "exit_day": "2022-12-30",
+   "sessions": 3,
+   "result_pct": -0.324623,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2022-12-27",
+   "exit_day": "2022-12-30",
+   "sessions": 3,
+   "result_pct": 0.372151,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2022-12-28",
+   "exit_day": "2022-12-30",
+   "sessions": 2,
+   "result_pct": 1.724856,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2022-12-28",
+   "exit_day": "2023-01-03",
+   "sessions": 3,
+   "result_pct": 0.825722,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2022-12-28",
+   "exit_day": "2023-01-03",
+   "sessions": 3,
+   "result_pct": -0.576625,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-01-03",
+   "exit_day": "2023-01-04",
+   "sessions": 1,
+   "result_pct": 2.476021,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2023-01-03",
+   "exit_day": "2023-01-06",
+   "sessions": 3,
+   "result_pct": 3.596506,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-01-05",
+   "exit_day": "2023-01-06",
+   "sessions": 1,
+   "result_pct": 2.795493,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-01-05",
+   "exit_day": "2023-01-06",
+   "sessions": 1,
+   "result_pct": 1.13809,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-01-05",
+   "exit_day": "2023-01-06",
+   "sessions": 1,
+   "result_pct": 2.340329,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-01-09",
+   "exit_day": "2023-01-11",
+   "sessions": 2,
+   "result_pct": 1.560448,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-01-09",
+   "exit_day": "2023-01-11",
+   "sessions": 2,
+   "result_pct": 0.773758,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-01-11",
+   "exit_day": "2023-01-12",
+   "sessions": 1,
+   "result_pct": 1.489236,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-01-09",
+   "exit_day": "2023-01-13",
+   "sessions": 4,
+   "result_pct": -1.923926,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-01-12",
+   "exit_day": "2023-01-13",
+   "sessions": 1,
+   "result_pct": 0.784616,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-01-09",
+   "exit_day": "2023-01-13",
+   "sessions": 4,
+   "result_pct": -0.802669,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-01-12",
+   "exit_day": "2023-01-13",
+   "sessions": 1,
+   "result_pct": 0.30786,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-01-17",
+   "exit_day": "2023-01-20",
+   "sessions": 3,
+   "result_pct": -3.864093,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-01-17",
+   "exit_day": "2023-01-20",
+   "sessions": 3,
+   "result_pct": -4.737944,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-01-17",
+   "exit_day": "2023-01-20",
+   "sessions": 3,
+   "result_pct": -4.407311,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-01-05",
+   "exit_day": "2023-01-20",
+   "sessions": 10,
+   "result_pct": -0.700985,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-01-17",
+   "exit_day": "2023-01-20",
+   "sessions": 3,
+   "result_pct": -2.119952,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-01-24",
+   "exit_day": "2023-01-25",
+   "sessions": 1,
+   "result_pct": 0.80559,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-01-23",
+   "exit_day": "2023-01-25",
+   "sessions": 2,
+   "result_pct": 0.434833,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-01-26",
+   "exit_day": "2023-01-31",
+   "sessions": 3,
+   "result_pct": 3.260057,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-01-26",
+   "exit_day": "2023-01-31",
+   "sessions": 3,
+   "result_pct": -3.277486,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-01-24",
+   "exit_day": "2023-01-31",
+   "sessions": 5,
+   "result_pct": 0.029545,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-01-25",
+   "exit_day": "2023-01-31",
+   "sessions": 4,
+   "result_pct": -1.126197,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-01-25",
+   "exit_day": "2023-02-02",
+   "sessions": 6,
+   "result_pct": -3.940342,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-02-02",
+   "exit_day": "2023-02-07",
+   "sessions": 3,
+   "result_pct": 2.548062,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-02-03",
+   "exit_day": "2023-02-07",
+   "sessions": 2,
+   "result_pct": 0.790692,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-02-03",
+   "exit_day": "2023-02-07",
+   "sessions": 2,
+   "result_pct": 3.523546,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-02-01",
+   "exit_day": "2023-02-07",
+   "sessions": 4,
+   "result_pct": -4.086652,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2023-02-03",
+   "exit_day": "2023-02-10",
+   "sessions": 5,
+   "result_pct": -2.856053,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-02-08",
+   "exit_day": "2023-02-10",
+   "sessions": 2,
+   "result_pct": -0.192104,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-02-08",
+   "exit_day": "2023-02-13",
+   "sessions": 3,
+   "result_pct": 1.057297,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-02-08",
+   "exit_day": "2023-02-15",
+   "sessions": 5,
+   "result_pct": -0.401113,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-02-16",
+   "exit_day": "2023-02-17",
+   "sessions": 1,
+   "result_pct": -0.299067,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-02-15",
+   "exit_day": "2023-02-17",
+   "sessions": 2,
+   "result_pct": 1.323329,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-02-14",
+   "exit_day": "2023-02-17",
+   "sessions": 3,
+   "result_pct": 0.849048,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-02-15",
+   "exit_day": "2023-02-17",
+   "sessions": 2,
+   "result_pct": 1.668086,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-02-21",
+   "exit_day": "2023-02-23",
+   "sessions": 2,
+   "result_pct": -0.300145,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-02-08",
+   "exit_day": "2023-02-23",
+   "sessions": 10,
+   "result_pct": -4.282969,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-02-21",
+   "exit_day": "2023-02-24",
+   "sessions": 3,
+   "result_pct": -0.905187,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-02-23",
+   "exit_day": "2023-02-24",
+   "sessions": 1,
+   "result_pct": 0.504813,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-02-24",
+   "exit_day": "2023-03-01",
+   "sessions": 3,
+   "result_pct": 1.042323,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-02-24",
+   "exit_day": "2023-03-01",
+   "sessions": 3,
+   "result_pct": 3.188597,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-03-01",
+   "exit_day": "2023-03-02",
+   "sessions": 1,
+   "result_pct": 0.78861,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-02-21",
+   "exit_day": "2023-03-02",
+   "sessions": 7,
+   "result_pct": 0.497008,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-02-21",
+   "exit_day": "2023-03-02",
+   "sessions": 7,
+   "result_pct": 0.554759,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-03-01",
+   "exit_day": "2023-03-02",
+   "sessions": 1,
+   "result_pct": 1.924534,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-02-24",
+   "exit_day": "2023-03-03",
+   "sessions": 5,
+   "result_pct": -1.23085,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-03-06",
+   "exit_day": "2023-03-08",
+   "sessions": 2,
+   "result_pct": -0.078468,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-03-06",
+   "exit_day": "2023-03-08",
+   "sessions": 2,
+   "result_pct": -0.297844,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-03-06",
+   "exit_day": "2023-03-08",
+   "sessions": 2,
+   "result_pct": -2.75121,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-03-08",
+   "exit_day": "2023-03-14",
+   "sessions": 4,
+   "result_pct": -0.562783,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-03-02",
+   "exit_day": "2023-03-15",
+   "sessions": 9,
+   "result_pct": -2.011446,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-03-06",
+   "exit_day": "2023-03-15",
+   "sessions": 7,
+   "result_pct": -7.547419,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-03-09",
+   "exit_day": "2023-03-15",
+   "sessions": 4,
+   "result_pct": 0.715979,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-03-08",
+   "exit_day": "2023-03-16",
+   "sessions": 6,
+   "result_pct": -2.657104,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-03-17",
+   "exit_day": "2023-03-20",
+   "sessions": 1,
+   "result_pct": 2.796821,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-03-17",
+   "exit_day": "2023-03-20",
+   "sessions": 1,
+   "result_pct": 0.950516,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-03-17",
+   "exit_day": "2023-03-20",
+   "sessions": 1,
+   "result_pct": 2.189051,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2023-03-22",
+   "exit_day": "2023-03-24",
+   "sessions": 2,
+   "result_pct": 1.492696,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-03-22",
+   "exit_day": "2023-03-24",
+   "sessions": 2,
+   "result_pct": 1.018848,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-03-17",
+   "exit_day": "2023-03-24",
+   "sessions": 5,
+   "result_pct": 0.632171,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-03-22",
+   "exit_day": "2023-03-24",
+   "sessions": 2,
+   "result_pct": 2.999683,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-03-27",
+   "exit_day": "2023-03-28",
+   "sessions": 1,
+   "result_pct": 1.709318,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-03-28",
+   "exit_day": "2023-03-29",
+   "sessions": 1,
+   "result_pct": 0.941013,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-03-27",
+   "exit_day": "2023-03-29",
+   "sessions": 2,
+   "result_pct": 2.233941,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-03-27",
+   "exit_day": "2023-03-30",
+   "sessions": 3,
+   "result_pct": 0.987348,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-03-29",
+   "exit_day": "2023-03-30",
+   "sessions": 1,
+   "result_pct": 0.703402,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-03-30",
+   "exit_day": "2023-03-31",
+   "sessions": 1,
+   "result_pct": 1.523356,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-03-27",
+   "exit_day": "2023-03-31",
+   "sessions": 4,
+   "result_pct": 4.882119,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-03-30",
+   "exit_day": "2023-03-31",
+   "sessions": 1,
+   "result_pct": 1.406575,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2023-03-17",
+   "exit_day": "2023-03-31",
+   "sessions": 10,
+   "result_pct": 3.535394,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-03-30",
+   "exit_day": "2023-03-31",
+   "sessions": 1,
+   "result_pct": 2.226068,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-04-04",
+   "exit_day": "2023-04-05",
+   "sessions": 1,
+   "result_pct": 1.616636,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2023-04-04",
+   "exit_day": "2023-04-10",
+   "sessions": 3,
+   "result_pct": -0.922599,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-04-05",
+   "exit_day": "2023-04-10",
+   "sessions": 2,
+   "result_pct": 0.583828,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-04-04",
+   "exit_day": "2023-04-10",
+   "sessions": 3,
+   "result_pct": 0.458563,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-04-10",
+   "exit_day": "2023-04-13",
+   "sessions": 3,
+   "result_pct": 0.175149,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-04-11",
+   "exit_day": "2023-04-13",
+   "sessions": 2,
+   "result_pct": 0.378074,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-04-04",
+   "exit_day": "2023-04-13",
+   "sessions": 6,
+   "result_pct": -0.992269,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-04-04",
+   "exit_day": "2023-04-13",
+   "sessions": 6,
+   "result_pct": 0.984734,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-04-14",
+   "exit_day": "2023-04-17",
+   "sessions": 1,
+   "result_pct": 1.058174,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-04-14",
+   "exit_day": "2023-04-17",
+   "sessions": 1,
+   "result_pct": 0.660142,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-04-18",
+   "exit_day": "2023-04-19",
+   "sessions": 1,
+   "result_pct": 0.053793,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-04-17",
+   "exit_day": "2023-04-21",
+   "sessions": 4,
+   "result_pct": -1.736403,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2023-04-19",
+   "exit_day": "2023-04-21",
+   "sessions": 2,
+   "result_pct": -2.14159,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-04-21",
+   "exit_day": "2023-04-24",
+   "sessions": 1,
+   "result_pct": 0.493028,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-04-14",
+   "exit_day": "2023-04-24",
+   "sessions": 6,
+   "result_pct": -4.502952,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-04-11",
+   "exit_day": "2023-04-25",
+   "sessions": 10,
+   "result_pct": -10.762135,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-04-18",
+   "exit_day": "2023-04-25",
+   "sessions": 5,
+   "result_pct": -4.249934,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-04-24",
+   "exit_day": "2023-04-27",
+   "sessions": 3,
+   "result_pct": -1.372039,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-04-21",
+   "exit_day": "2023-04-27",
+   "sessions": 4,
+   "result_pct": -1.3226,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-04-25",
+   "exit_day": "2023-04-27",
+   "sessions": 2,
+   "result_pct": 1.918212,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-04-25",
+   "exit_day": "2023-04-27",
+   "sessions": 2,
+   "result_pct": 1.864009,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-04-24",
+   "exit_day": "2023-04-28",
+   "sessions": 4,
+   "result_pct": 1.729241,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-05-01",
+   "exit_day": "2023-05-05",
+   "sessions": 4,
+   "result_pct": -4.016987,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-05-01",
+   "exit_day": "2023-05-05",
+   "sessions": 4,
+   "result_pct": -2.312382,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-04-28",
+   "exit_day": "2023-05-08",
+   "sessions": 6,
+   "result_pct": -0.567773,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-05-08",
+   "exit_day": "2023-05-09",
+   "sessions": 1,
+   "result_pct": 0.182073,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-05-01",
+   "exit_day": "2023-05-11",
+   "sessions": 8,
+   "result_pct": -1.035326,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-05-08",
+   "exit_day": "2023-05-11",
+   "sessions": 3,
+   "result_pct": -2.144677,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-05-01",
+   "exit_day": "2023-05-12",
+   "sessions": 9,
+   "result_pct": -1.288598,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-05-11",
+   "exit_day": "2023-05-15",
+   "sessions": 2,
+   "result_pct": 0.555601,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-05-11",
+   "exit_day": "2023-05-15",
+   "sessions": 2,
+   "result_pct": 3.215791,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-05-16",
+   "exit_day": "2023-05-17",
+   "sessions": 1,
+   "result_pct": 2.173192,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-05-09",
+   "exit_day": "2023-05-17",
+   "sessions": 6,
+   "result_pct": -1.175391,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-05-08",
+   "exit_day": "2023-05-18",
+   "sessions": 8,
+   "result_pct": -4.248842,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-05-17",
+   "exit_day": "2023-05-18",
+   "sessions": 1,
+   "result_pct": 0.873343,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-05-15",
+   "exit_day": "2023-05-18",
+   "sessions": 3,
+   "result_pct": -1.779861,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-05-16",
+   "exit_day": "2023-05-22",
+   "sessions": 4,
+   "result_pct": 4.74213,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-05-19",
+   "exit_day": "2023-05-22",
+   "sessions": 1,
+   "result_pct": 0.474313,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-05-19",
+   "exit_day": "2023-05-25",
+   "sessions": 4,
+   "result_pct": -2.613065,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-05-19",
+   "exit_day": "2023-05-26",
+   "sessions": 5,
+   "result_pct": 2.373954,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-05-19",
+   "exit_day": "2023-05-26",
+   "sessions": 5,
+   "result_pct": -2.951439,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-05-31",
+   "sessions": 6,
+   "result_pct": -4.47006,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-05-22",
+   "exit_day": "2023-06-01",
+   "sessions": 7,
+   "result_pct": -0.551283,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2023-05-31",
+   "exit_day": "2023-06-02",
+   "sessions": 2,
+   "result_pct": 10.104198,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-05-26",
+   "exit_day": "2023-06-02",
+   "sessions": 4,
+   "result_pct": 1.656776,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-05-26",
+   "exit_day": "2023-06-02",
+   "sessions": 4,
+   "result_pct": 1.26497,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-06-05",
+   "exit_day": "2023-06-06",
+   "sessions": 1,
+   "result_pct": 2.075681,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-06-05",
+   "exit_day": "2023-06-06",
+   "sessions": 1,
+   "result_pct": 0.656195,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-06-05",
+   "exit_day": "2023-06-07",
+   "sessions": 2,
+   "result_pct": 3.04103,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-06-01",
+   "exit_day": "2023-06-08",
+   "sessions": 5,
+   "result_pct": 2.175624,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-06-07",
+   "exit_day": "2023-06-08",
+   "sessions": 1,
+   "result_pct": 1.639398,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-05-25",
+   "exit_day": "2023-06-09",
+   "sessions": 10,
+   "result_pct": -1.222572,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-06-07",
+   "exit_day": "2023-06-12",
+   "sessions": 3,
+   "result_pct": 2.578176,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-06-12",
+   "exit_day": "2023-06-20",
+   "sessions": 5,
+   "result_pct": 1.494333,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-06-06",
+   "exit_day": "2023-06-21",
+   "sessions": 10,
+   "result_pct": 1.679788,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-06-09",
+   "exit_day": "2023-06-22",
+   "sessions": 8,
+   "result_pct": -0.716195,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-06-08",
+   "exit_day": "2023-06-23",
+   "sessions": 10,
+   "result_pct": -0.132972,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-06-09",
+   "exit_day": "2023-06-26",
+   "sessions": 10,
+   "result_pct": -3.09179,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-06-23",
+   "exit_day": "2023-06-26",
+   "sessions": 1,
+   "result_pct": -0.007332,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2023-06-26",
+   "exit_day": "2023-06-27",
+   "sessions": 1,
+   "result_pct": 1.465305,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-06-26",
+   "exit_day": "2023-06-28",
+   "sessions": 2,
+   "result_pct": 2.278726,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-06-20",
+   "exit_day": "2023-06-29",
+   "sessions": 7,
+   "result_pct": -0.931006,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2023-06-22",
+   "exit_day": "2023-06-29",
+   "sessions": 5,
+   "result_pct": 2.717188,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-06-27",
+   "exit_day": "2023-06-29",
+   "sessions": 2,
+   "result_pct": 0.957004,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-06-30",
+   "exit_day": "2023-07-03",
+   "sessions": 1,
+   "result_pct": 0.144534,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-06-29",
+   "exit_day": "2023-07-03",
+   "sessions": 2,
+   "result_pct": 2.223703,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-07-03",
+   "exit_day": "2023-07-05",
+   "sessions": 1,
+   "result_pct": 0.658393,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-06-21",
+   "exit_day": "2023-07-06",
+   "sessions": 10,
+   "result_pct": -3.75156,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-07-05",
+   "exit_day": "2023-07-06",
+   "sessions": 1,
+   "result_pct": -1.700361,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-07-06",
+   "exit_day": "2023-07-10",
+   "sessions": 2,
+   "result_pct": 2.693802,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-06-28",
+   "exit_day": "2023-07-10",
+   "sessions": 7,
+   "result_pct": -2.441821,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-07-05",
+   "exit_day": "2023-07-11",
+   "sessions": 4,
+   "result_pct": 3.294372,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-07-03",
+   "exit_day": "2023-07-11",
+   "sessions": 5,
+   "result_pct": -1.615768,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-07-10",
+   "exit_day": "2023-07-11",
+   "sessions": 1,
+   "result_pct": 1.90516,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-07-12",
+   "exit_day": "2023-07-13",
+   "sessions": 1,
+   "result_pct": 1.229567,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-07-13",
+   "exit_day": "2023-07-17",
+   "sessions": 2,
+   "result_pct": 0.179851,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-07-12",
+   "exit_day": "2023-07-18",
+   "sessions": 4,
+   "result_pct": 2.087309,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-07-18",
+   "exit_day": "2023-07-19",
+   "sessions": 1,
+   "result_pct": 1.725843,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-07-06",
+   "exit_day": "2023-07-20",
+   "sessions": 10,
+   "result_pct": -2.982886,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-07-10",
+   "exit_day": "2023-07-20",
+   "sessions": 8,
+   "result_pct": 1.738571,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-07-20",
+   "exit_day": "2023-07-21",
+   "sessions": 1,
+   "result_pct": 1.382317,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-07-17",
+   "exit_day": "2023-07-24",
+   "sessions": 5,
+   "result_pct": 1.847203,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-07-11",
+   "exit_day": "2023-07-25",
+   "sessions": 10,
+   "result_pct": 0.072282,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-07-24",
+   "exit_day": "2023-07-25",
+   "sessions": 1,
+   "result_pct": 0.725428,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-07-20",
+   "exit_day": "2023-07-25",
+   "sessions": 3,
+   "result_pct": 1.144415,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-07-19",
+   "exit_day": "2023-07-26",
+   "sessions": 5,
+   "result_pct": 1.321253,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-07-25",
+   "exit_day": "2023-07-26",
+   "sessions": 1,
+   "result_pct": -0.705877,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-07-25",
+   "exit_day": "2023-07-31",
+   "sessions": 4,
+   "result_pct": 1.38886,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2023-07-21",
+   "exit_day": "2023-07-31",
+   "sessions": 6,
+   "result_pct": 2.877563,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2023-07-26",
+   "exit_day": "2023-07-31",
+   "sessions": 3,
+   "result_pct": -0.360725,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-07-27",
+   "exit_day": "2023-07-31",
+   "sessions": 2,
+   "result_pct": 1.539107,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-07-31",
+   "exit_day": "2023-08-03",
+   "sessions": 3,
+   "result_pct": -2.555064,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-08-01",
+   "exit_day": "2023-08-03",
+   "sessions": 2,
+   "result_pct": 0.387259,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-08-03",
+   "exit_day": "2023-08-08",
+   "sessions": 3,
+   "result_pct": 3.046875,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-07-25",
+   "exit_day": "2023-08-08",
+   "sessions": 10,
+   "result_pct": -2.502403,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-08-01",
+   "exit_day": "2023-08-11",
+   "sessions": 8,
+   "result_pct": -0.249296,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-08-08",
+   "exit_day": "2023-08-14",
+   "sessions": 4,
+   "result_pct": 0.186786,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-08-09",
+   "exit_day": "2023-08-14",
+   "sessions": 3,
+   "result_pct": -1.483873,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-08-01",
+   "exit_day": "2023-08-15",
+   "sessions": 10,
+   "result_pct": 0.359506,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-08-03",
+   "exit_day": "2023-08-17",
+   "sessions": 10,
+   "result_pct": -1.882843,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-08-14",
+   "exit_day": "2023-08-21",
+   "sessions": 5,
+   "result_pct": 0.220622,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-08-15",
+   "exit_day": "2023-08-21",
+   "sessions": 4,
+   "result_pct": -4.726059,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-08-21",
+   "exit_day": "2023-08-23",
+   "sessions": 2,
+   "result_pct": -4.034117,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-08-11",
+   "exit_day": "2023-08-25",
+   "sessions": 10,
+   "result_pct": -6.395568,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-08-14",
+   "exit_day": "2023-08-28",
+   "sessions": 10,
+   "result_pct": -11.900311,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-08-21",
+   "exit_day": "2023-08-29",
+   "sessions": 6,
+   "result_pct": 1.601008,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-08-24",
+   "exit_day": "2023-08-29",
+   "sessions": 3,
+   "result_pct": 2.596714,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-08-17",
+   "exit_day": "2023-08-31",
+   "sessions": 10,
+   "result_pct": 0.244285,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-08-30",
+   "exit_day": "2023-09-07",
+   "sessions": 5,
+   "result_pct": 0.329444,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-08-30",
+   "exit_day": "2023-09-08",
+   "sessions": 6,
+   "result_pct": -1.975339,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-09-07",
+   "exit_day": "2023-09-08",
+   "sessions": 1,
+   "result_pct": -0.039992,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-08-28",
+   "exit_day": "2023-09-08",
+   "sessions": 8,
+   "result_pct": 0.070125,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-08-31",
+   "exit_day": "2023-09-12",
+   "sessions": 7,
+   "result_pct": 0.635475,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-09-08",
+   "exit_day": "2023-09-13",
+   "sessions": 3,
+   "result_pct": -0.442651,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-09-13",
+   "exit_day": "2023-09-14",
+   "sessions": 1,
+   "result_pct": 1.93022,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2023-08-30",
+   "exit_day": "2023-09-14",
+   "sessions": 10,
+   "result_pct": 0.964825,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-09-08",
+   "exit_day": "2023-09-22",
+   "sessions": 10,
+   "result_pct": -6.455751,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-09-08",
+   "exit_day": "2023-09-22",
+   "sessions": 10,
+   "result_pct": -6.479421,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-09-14",
+   "exit_day": "2023-09-25",
+   "sessions": 7,
+   "result_pct": 0.844663,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-09-22",
+   "exit_day": "2023-09-25",
+   "sessions": 1,
+   "result_pct": 0.2817,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-09-14",
+   "exit_day": "2023-09-25",
+   "sessions": 7,
+   "result_pct": -2.164455,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-09-12",
+   "exit_day": "2023-09-26",
+   "sessions": 10,
+   "result_pct": -12.427745,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-09-22",
+   "exit_day": "2023-10-02",
+   "sessions": 6,
+   "result_pct": 0.476712,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-09-26",
+   "exit_day": "2023-10-02",
+   "sessions": 4,
+   "result_pct": 0.665156,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-10-02",
+   "exit_day": "2023-10-03",
+   "sessions": 1,
+   "result_pct": 0.652435,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-09-26",
+   "exit_day": "2023-10-04",
+   "sessions": 6,
+   "result_pct": -2.907547,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-09-25",
+   "exit_day": "2023-10-04",
+   "sessions": 7,
+   "result_pct": -3.731827,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-10-02",
+   "exit_day": "2023-10-04",
+   "sessions": 2,
+   "result_pct": -0.79234,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-10-03",
+   "exit_day": "2023-10-05",
+   "sessions": 2,
+   "result_pct": 1.556064,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-10-05",
+   "exit_day": "2023-10-06",
+   "sessions": 1,
+   "result_pct": 1.41033,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-10-05",
+   "exit_day": "2023-10-06",
+   "sessions": 1,
+   "result_pct": 0.161599,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2023-10-05",
+   "exit_day": "2023-10-09",
+   "sessions": 2,
+   "result_pct": 3.98448,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-10-05",
+   "exit_day": "2023-10-09",
+   "sessions": 2,
+   "result_pct": -2.075902,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-09-26",
+   "exit_day": "2023-10-10",
+   "sessions": 10,
+   "result_pct": -1.118072,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-10-11",
+   "exit_day": "2023-10-12",
+   "sessions": 1,
+   "result_pct": 0.056021,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-10-11",
+   "exit_day": "2023-10-12",
+   "sessions": 1,
+   "result_pct": 6.963575,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2023-10-12",
+   "exit_day": "2023-10-13",
+   "sessions": 1,
+   "result_pct": 0.820797,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-10-06",
+   "exit_day": "2023-10-13",
+   "sessions": 5,
+   "result_pct": 0.732962,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-10-11",
+   "exit_day": "2023-10-16",
+   "sessions": 3,
+   "result_pct": -0.70724,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-10-11",
+   "exit_day": "2023-10-17",
+   "sessions": 4,
+   "result_pct": 3.986933,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-10-12",
+   "exit_day": "2023-10-17",
+   "sessions": 3,
+   "result_pct": -0.691115,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2023-10-18",
+   "exit_day": "2023-10-25",
+   "sessions": 5,
+   "result_pct": -2.049765,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-10-18",
+   "exit_day": "2023-10-25",
+   "sessions": 5,
+   "result_pct": 1.939414,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-10-13",
+   "exit_day": "2023-10-27",
+   "sessions": 10,
+   "result_pct": -3.296275,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2023-10-13",
+   "exit_day": "2023-10-27",
+   "sessions": 10,
+   "result_pct": -8.354245,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-10-27",
+   "exit_day": "2023-10-30",
+   "sessions": 1,
+   "result_pct": 1.164912,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-10-27",
+   "exit_day": "2023-10-30",
+   "sessions": 1,
+   "result_pct": 1.66107,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2023-10-25",
+   "exit_day": "2023-10-30",
+   "sessions": 3,
+   "result_pct": 0.891732,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-10-16",
+   "exit_day": "2023-10-30",
+   "sessions": 10,
+   "result_pct": -1.441395,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-10-30",
+   "exit_day": "2023-10-31",
+   "sessions": 1,
+   "result_pct": 1.368701,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-10-25",
+   "exit_day": "2023-11-01",
+   "sessions": 5,
+   "result_pct": -4.197634,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-11-01",
+   "exit_day": "2023-11-02",
+   "sessions": 1,
+   "result_pct": 3.278608,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2023-11-01",
+   "exit_day": "2023-11-02",
+   "sessions": 1,
+   "result_pct": 1.002008,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-11-01",
+   "exit_day": "2023-11-02",
+   "sessions": 1,
+   "result_pct": -0.039992,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-09",
+   "sessions": 4,
+   "result_pct": 0.146497,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-10",
+   "sessions": 5,
+   "result_pct": 2.92792,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-10",
+   "sessions": 5,
+   "result_pct": 0.888836,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-17",
+   "sessions": 10,
+   "result_pct": 0.876068,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-11-03",
+   "exit_day": "2023-11-17",
+   "sessions": 10,
+   "result_pct": 0.542748,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2023-11-17",
+   "exit_day": "2023-11-20",
+   "sessions": 1,
+   "result_pct": 1.027433,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-11-09",
+   "exit_day": "2023-11-20",
+   "sessions": 7,
+   "result_pct": -0.675263,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-11-20",
+   "exit_day": "2023-11-21",
+   "sessions": 1,
+   "result_pct": -0.275389,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-11-21",
+   "exit_day": "2023-11-22",
+   "sessions": 1,
+   "result_pct": 1.055211,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2023-11-22",
+   "exit_day": "2023-11-24",
+   "sessions": 1,
+   "result_pct": 0.623813,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-11-16",
+   "exit_day": "2023-11-24",
+   "sessions": 5,
+   "result_pct": -0.027172,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2023-11-15",
+   "exit_day": "2023-11-30",
+   "sessions": 10,
+   "result_pct": 0.991455,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-11-17",
+   "exit_day": "2023-11-30",
+   "sessions": 8,
+   "result_pct": 1.581121,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2023-11-22",
+   "exit_day": "2023-12-01",
+   "sessions": 6,
+   "result_pct": 0.430285,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2023-11-27",
+   "exit_day": "2023-12-05",
+   "sessions": 6,
+   "result_pct": -0.039992,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-12-04",
+   "exit_day": "2023-12-05",
+   "sessions": 1,
+   "result_pct": 0.026789,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2023-12-04",
+   "exit_day": "2023-12-07",
+   "sessions": 3,
+   "result_pct": 1.562954,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2023-12-07",
+   "exit_day": "2023-12-08",
+   "sessions": 1,
+   "result_pct": -0.165091,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2023-11-27",
+   "exit_day": "2023-12-11",
+   "sessions": 10,
+   "result_pct": 1.64944,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-12-05",
+   "exit_day": "2023-12-11",
+   "sessions": 4,
+   "result_pct": -0.680255,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2023-12-04",
+   "exit_day": "2023-12-12",
+   "sessions": 6,
+   "result_pct": 2.268984,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2023-12-08",
+   "exit_day": "2023-12-13",
+   "sessions": 3,
+   "result_pct": 4.602935,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2023-12-05",
+   "exit_day": "2023-12-13",
+   "sessions": 6,
+   "result_pct": 1.184494,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2023-12-12",
+   "exit_day": "2023-12-13",
+   "sessions": 1,
+   "result_pct": 1.891819,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-12-12",
+   "exit_day": "2023-12-13",
+   "sessions": 1,
+   "result_pct": 1.548696,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2023-12-14",
+   "exit_day": "2023-12-15",
+   "sessions": 1,
+   "result_pct": -0.523673,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2023-12-14",
+   "exit_day": "2023-12-18",
+   "sessions": 2,
+   "result_pct": 1.795685,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-12-14",
+   "exit_day": "2023-12-18",
+   "sessions": 2,
+   "result_pct": 1.799315,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2023-12-15",
+   "exit_day": "2023-12-19",
+   "sessions": 2,
+   "result_pct": 0.469641,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2023-12-15",
+   "exit_day": "2023-12-21",
+   "sessions": 4,
+   "result_pct": -0.933424,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2023-12-18",
+   "exit_day": "2023-12-21",
+   "sessions": 3,
+   "result_pct": -0.332671,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2023-12-20",
+   "exit_day": "2023-12-27",
+   "sessions": 4,
+   "result_pct": -0.901931,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2023-12-22",
+   "exit_day": "2023-12-27",
+   "sessions": 2,
+   "result_pct": 1.154259,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2023-12-28",
+   "exit_day": "2024-01-02",
+   "sessions": 2,
+   "result_pct": 1.051143,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2023-12-18",
+   "exit_day": "2024-01-03",
+   "sessions": 10,
+   "result_pct": -6.37362,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-01-02",
+   "exit_day": "2024-01-03",
+   "sessions": 1,
+   "result_pct": 1.865863,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2023-12-18",
+   "exit_day": "2024-01-03",
+   "sessions": 10,
+   "result_pct": -3.615998,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-01-03",
+   "exit_day": "2024-01-08",
+   "sessions": 3,
+   "result_pct": 3.544181,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-01-03",
+   "exit_day": "2024-01-08",
+   "sessions": 3,
+   "result_pct": 0.609331,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2023-12-27",
+   "exit_day": "2024-01-08",
+   "sessions": 7,
+   "result_pct": -3.315051,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2023-12-22",
+   "exit_day": "2024-01-08",
+   "sessions": 9,
+   "result_pct": 1.54974,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-01-03",
+   "exit_day": "2024-01-09",
+   "sessions": 4,
+   "result_pct": 0.430279,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-01-09",
+   "exit_day": "2024-01-11",
+   "sessions": 2,
+   "result_pct": -0.595945,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-01-10",
+   "exit_day": "2024-01-12",
+   "sessions": 2,
+   "result_pct": 0.596732,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2024-01-12",
+   "exit_day": "2024-01-16",
+   "sessions": 1,
+   "result_pct": -0.627532,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-01-09",
+   "exit_day": "2024-01-16",
+   "sessions": 4,
+   "result_pct": 3.727895,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-01-16",
+   "exit_day": "2024-01-17",
+   "sessions": 1,
+   "result_pct": 0.050993,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-01-11",
+   "exit_day": "2024-01-18",
+   "sessions": 4,
+   "result_pct": -5.000732,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-01-17",
+   "exit_day": "2024-01-18",
+   "sessions": 1,
+   "result_pct": 2.029139,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-01-11",
+   "exit_day": "2024-01-18",
+   "sessions": 4,
+   "result_pct": -7.826161,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-01-09",
+   "exit_day": "2024-01-19",
+   "sessions": 7,
+   "result_pct": -2.413783,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-01-16",
+   "exit_day": "2024-01-19",
+   "sessions": 3,
+   "result_pct": 0.018966,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-01-19",
+   "exit_day": "2024-01-22",
+   "sessions": 1,
+   "result_pct": 0.156449,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-01-19",
+   "exit_day": "2024-01-22",
+   "sessions": 1,
+   "result_pct": 1.831922,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-01-22",
+   "exit_day": "2024-01-23",
+   "sessions": 1,
+   "result_pct": 0.904717,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-01-22",
+   "exit_day": "2024-01-23",
+   "sessions": 1,
+   "result_pct": 0.509359,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-01-23",
+   "exit_day": "2024-01-24",
+   "sessions": 1,
+   "result_pct": 1.950893,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-01-24",
+   "exit_day": "2024-01-25",
+   "sessions": 1,
+   "result_pct": 2.259876,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-01-22",
+   "exit_day": "2024-01-29",
+   "sessions": 5,
+   "result_pct": 2.656059,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-01-22",
+   "exit_day": "2024-01-29",
+   "sessions": 5,
+   "result_pct": -1.438527,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-01-22",
+   "exit_day": "2024-01-29",
+   "sessions": 5,
+   "result_pct": -0.31743,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-01-30",
+   "exit_day": "2024-02-01",
+   "sessions": 2,
+   "result_pct": -0.66725,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-01-30",
+   "exit_day": "2024-02-01",
+   "sessions": 2,
+   "result_pct": 0.984778,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-01-26",
+   "exit_day": "2024-02-01",
+   "sessions": 4,
+   "result_pct": -0.75444,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-01-23",
+   "exit_day": "2024-02-02",
+   "sessions": 8,
+   "result_pct": -1.041953,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2024-02-05",
+   "exit_day": "2024-02-06",
+   "sessions": 1,
+   "result_pct": 1.070301,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-02-02",
+   "exit_day": "2024-02-08",
+   "sessions": 4,
+   "result_pct": 0.09493,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-02-02",
+   "exit_day": "2024-02-09",
+   "sessions": 5,
+   "result_pct": -0.687323,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-01-31",
+   "exit_day": "2024-02-09",
+   "sessions": 7,
+   "result_pct": 0.33265,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-02-06",
+   "exit_day": "2024-02-12",
+   "sessions": 4,
+   "result_pct": -6.883838,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-02-05",
+   "exit_day": "2024-02-12",
+   "sessions": 5,
+   "result_pct": -3.132049,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-02-09",
+   "exit_day": "2024-02-14",
+   "sessions": 3,
+   "result_pct": -0.777784,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-02-12",
+   "exit_day": "2024-02-14",
+   "sessions": 2,
+   "result_pct": -1.246664,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-02-09",
+   "exit_day": "2024-02-15",
+   "sessions": 4,
+   "result_pct": 3.338828,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-02-15",
+   "exit_day": "2024-02-21",
+   "sessions": 3,
+   "result_pct": -0.775186,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2024-02-16",
+   "exit_day": "2024-02-22",
+   "sessions": 3,
+   "result_pct": 1.033543,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-02-08",
+   "exit_day": "2024-02-23",
+   "sessions": 10,
+   "result_pct": -4.048521,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-02-23",
+   "exit_day": "2024-02-26",
+   "sessions": 1,
+   "result_pct": 1.80479,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-02-12",
+   "exit_day": "2024-02-27",
+   "sessions": 10,
+   "result_pct": -2.454195,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-02-26",
+   "exit_day": "2024-02-27",
+   "sessions": 1,
+   "result_pct": 0.361731,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-02-27",
+   "exit_day": "2024-02-28",
+   "sessions": 1,
+   "result_pct": -2.987668,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-02-23",
+   "exit_day": "2024-02-28",
+   "sessions": 3,
+   "result_pct": 0.675502,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-02-15",
+   "exit_day": "2024-02-29",
+   "sessions": 9,
+   "result_pct": -2.309233,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2024-02-28",
+   "exit_day": "2024-02-29",
+   "sessions": 1,
+   "result_pct": 0.68136,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-02-28",
+   "exit_day": "2024-03-01",
+   "sessions": 2,
+   "result_pct": 0.667196,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-02-23",
+   "exit_day": "2024-03-01",
+   "sessions": 5,
+   "result_pct": -0.472479,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-02-29",
+   "exit_day": "2024-03-01",
+   "sessions": 1,
+   "result_pct": 0.21583,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-02-27",
+   "exit_day": "2024-03-04",
+   "sessions": 4,
+   "result_pct": -0.436291,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-03-01",
+   "exit_day": "2024-03-08",
+   "sessions": 5,
+   "result_pct": -2.708715,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-03-08",
+   "exit_day": "2024-03-11",
+   "sessions": 1,
+   "result_pct": 1.913777,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-03-01",
+   "exit_day": "2024-03-11",
+   "sessions": 6,
+   "result_pct": 1.578432,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-03-11",
+   "exit_day": "2024-03-12",
+   "sessions": 1,
+   "result_pct": 3.114214,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-03-01",
+   "exit_day": "2024-03-13",
+   "sessions": 8,
+   "result_pct": 2.558198,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-03-13",
+   "exit_day": "2024-03-14",
+   "sessions": 1,
+   "result_pct": -0.43931,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-02-29",
+   "exit_day": "2024-03-14",
+   "sessions": 10,
+   "result_pct": -4.659119,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-03-04",
+   "exit_day": "2024-03-18",
+   "sessions": 10,
+   "result_pct": 0.479551,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-03-18",
+   "exit_day": "2024-03-19",
+   "sessions": 1,
+   "result_pct": 1.317965,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-03-14",
+   "exit_day": "2024-03-19",
+   "sessions": 3,
+   "result_pct": -0.33911,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-03-14",
+   "exit_day": "2024-03-20",
+   "sessions": 4,
+   "result_pct": 0.515895,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-03-12",
+   "exit_day": "2024-03-20",
+   "sessions": 6,
+   "result_pct": 1.880643,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-03-21",
+   "exit_day": "2024-03-26",
+   "sessions": 3,
+   "result_pct": -0.228607,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2024-03-21",
+   "exit_day": "2024-03-27",
+   "sessions": 4,
+   "result_pct": -0.637704,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-03-21",
+   "exit_day": "2024-03-27",
+   "sessions": 4,
+   "result_pct": 2.223354,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-03-20",
+   "exit_day": "2024-03-27",
+   "sessions": 5,
+   "result_pct": 1.124202,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-03-26",
+   "exit_day": "2024-03-27",
+   "sessions": 1,
+   "result_pct": 1.179681,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-03-13",
+   "exit_day": "2024-03-27",
+   "sessions": 10,
+   "result_pct": 1.208647,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-03-28",
+   "exit_day": "2024-04-01",
+   "sessions": 1,
+   "result_pct": -0.489995,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-03-28",
+   "exit_day": "2024-04-02",
+   "sessions": 2,
+   "result_pct": -0.330676,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-03-28",
+   "exit_day": "2024-04-03",
+   "sessions": 3,
+   "result_pct": -1.26935,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-04-01",
+   "exit_day": "2024-04-04",
+   "sessions": 3,
+   "result_pct": -2.939762,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-04-01",
+   "exit_day": "2024-04-08",
+   "sessions": 5,
+   "result_pct": -1.664212,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-04-03",
+   "exit_day": "2024-04-09",
+   "sessions": 4,
+   "result_pct": -1.316559,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-04-09",
+   "exit_day": "2024-04-10",
+   "sessions": 1,
+   "result_pct": 0.201174,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-04-04",
+   "exit_day": "2024-04-11",
+   "sessions": 5,
+   "result_pct": 3.642943,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-03-28",
+   "exit_day": "2024-04-11",
+   "sessions": 9,
+   "result_pct": -4.121184,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-04-02",
+   "exit_day": "2024-04-16",
+   "sessions": 10,
+   "result_pct": -3.865247,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-04-08",
+   "exit_day": "2024-04-16",
+   "sessions": 6,
+   "result_pct": -6.101675,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-04-11",
+   "exit_day": "2024-04-17",
+   "sessions": 4,
+   "result_pct": 0.678406,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-04-16",
+   "exit_day": "2024-04-19",
+   "sessions": 3,
+   "result_pct": 1.815421,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-04-11",
+   "exit_day": "2024-04-19",
+   "sessions": 6,
+   "result_pct": -0.971557,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-04-17",
+   "exit_day": "2024-04-23",
+   "sessions": 4,
+   "result_pct": -0.69451,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-04-10",
+   "exit_day": "2024-04-24",
+   "sessions": 10,
+   "result_pct": 8.233564,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-04-24",
+   "exit_day": "2024-04-25",
+   "sessions": 1,
+   "result_pct": 0.010897,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-04-23",
+   "exit_day": "2024-04-29",
+   "sessions": 4,
+   "result_pct": -0.158498,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-04-16",
+   "exit_day": "2024-04-30",
+   "sessions": 10,
+   "result_pct": 3.285081,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-04-25",
+   "exit_day": "2024-05-01",
+   "sessions": 4,
+   "result_pct": 2.928424,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2024-05-01",
+   "exit_day": "2024-05-02",
+   "sessions": 1,
+   "result_pct": 1.27942,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-04-19",
+   "exit_day": "2024-05-02",
+   "sessions": 9,
+   "result_pct": -2.281768,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-04-29",
+   "exit_day": "2024-05-02",
+   "sessions": 3,
+   "result_pct": 0.765373,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-04-19",
+   "exit_day": "2024-05-03",
+   "sessions": 10,
+   "result_pct": -9.685265,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-05-02",
+   "exit_day": "2024-05-06",
+   "sessions": 2,
+   "result_pct": -0.577736,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-04-30",
+   "exit_day": "2024-05-06",
+   "sessions": 4,
+   "result_pct": 1.4709,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-05-06",
+   "exit_day": "2024-05-08",
+   "sessions": 2,
+   "result_pct": 2.573499,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-05-02",
+   "exit_day": "2024-05-08",
+   "sessions": 4,
+   "result_pct": -1.792069,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2024-05-02",
+   "exit_day": "2024-05-08",
+   "sessions": 4,
+   "result_pct": -0.514954,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-05-03",
+   "exit_day": "2024-05-09",
+   "sessions": 4,
+   "result_pct": 0.511558,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-05-08",
+   "exit_day": "2024-05-09",
+   "sessions": 1,
+   "result_pct": 0.484679,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-05-10",
+   "exit_day": "2024-05-13",
+   "sessions": 1,
+   "result_pct": 1.916534,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-05-10",
+   "exit_day": "2024-05-14",
+   "sessions": 2,
+   "result_pct": 3.978495,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-05-08",
+   "exit_day": "2024-05-14",
+   "sessions": 4,
+   "result_pct": 0.377831,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-05-14",
+   "exit_day": "2024-05-15",
+   "sessions": 1,
+   "result_pct": 0.870055,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-05-13",
+   "exit_day": "2024-05-16",
+   "sessions": 3,
+   "result_pct": 1.178472,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-05-06",
+   "exit_day": "2024-05-16",
+   "sessions": 8,
+   "result_pct": 6.21525,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-05-15",
+   "exit_day": "2024-05-17",
+   "sessions": 2,
+   "result_pct": 0.180027,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-05-16",
+   "exit_day": "2024-05-17",
+   "sessions": 1,
+   "result_pct": 0.391659,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-05-14",
+   "exit_day": "2024-05-17",
+   "sessions": 3,
+   "result_pct": -0.697135,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-05-08",
+   "exit_day": "2024-05-17",
+   "sessions": 7,
+   "result_pct": 7.542019,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-05-20",
+   "exit_day": "2024-05-21",
+   "sessions": 1,
+   "result_pct": 1.973703,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-05-20",
+   "exit_day": "2024-05-22",
+   "sessions": 2,
+   "result_pct": 1.433591,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-05-20",
+   "exit_day": "2024-05-30",
+   "sessions": 7,
+   "result_pct": -1.481911,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-05-16",
+   "exit_day": "2024-05-31",
+   "sessions": 10,
+   "result_pct": -17.680817,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-05-17",
+   "exit_day": "2024-05-31",
+   "sessions": 9,
+   "result_pct": -3.505485,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-05-30",
+   "exit_day": "2024-05-31",
+   "sessions": 1,
+   "result_pct": 0.070898,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-05-22",
+   "exit_day": "2024-05-31",
+   "sessions": 6,
+   "result_pct": -5.021205,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-05-21",
+   "exit_day": "2024-05-31",
+   "sessions": 7,
+   "result_pct": -2.758702,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-04",
+   "sessions": 1,
+   "result_pct": -0.884305,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-04",
+   "sessions": 1,
+   "result_pct": 0.504698,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-04",
+   "sessions": 1,
+   "result_pct": 1.374792,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-05",
+   "sessions": 2,
+   "result_pct": 0.645686,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-06-04",
+   "exit_day": "2024-06-05",
+   "sessions": 1,
+   "result_pct": 2.456511,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-06-04",
+   "exit_day": "2024-06-10",
+   "sessions": 4,
+   "result_pct": -0.901789,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-06-04",
+   "exit_day": "2024-06-10",
+   "sessions": 4,
+   "result_pct": 1.591251,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-06-03",
+   "exit_day": "2024-06-10",
+   "sessions": 5,
+   "result_pct": 1.72572,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-06-10",
+   "exit_day": "2024-06-11",
+   "sessions": 1,
+   "result_pct": 7.222011,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-06-10",
+   "exit_day": "2024-06-13",
+   "sessions": 3,
+   "result_pct": -1.598396,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2024-06-11",
+   "exit_day": "2024-06-14",
+   "sessions": 3,
+   "result_pct": 0.089122,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-06-14",
+   "exit_day": "2024-06-17",
+   "sessions": 1,
+   "result_pct": 1.683274,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-06-13",
+   "exit_day": "2024-06-18",
+   "sessions": 3,
+   "result_pct": 1.173342,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-06-10",
+   "exit_day": "2024-06-20",
+   "sessions": 7,
+   "result_pct": -7.306174,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-06-05",
+   "exit_day": "2024-06-20",
+   "sessions": 10,
+   "result_pct": 1.199488,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-06-05",
+   "exit_day": "2024-06-20",
+   "sessions": 10,
+   "result_pct": 0.674512,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-06-21",
+   "exit_day": "2024-06-24",
+   "sessions": 1,
+   "result_pct": 2.554264,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-06-17",
+   "exit_day": "2024-06-24",
+   "sessions": 4,
+   "result_pct": 4.240663,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-06-18",
+   "exit_day": "2024-06-25",
+   "sessions": 4,
+   "result_pct": 0.318991,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-06-24",
+   "exit_day": "2024-06-26",
+   "sessions": 2,
+   "result_pct": 1.297318,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-06-20",
+   "exit_day": "2024-06-26",
+   "sessions": 4,
+   "result_pct": -1.902371,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-06-24",
+   "exit_day": "2024-06-26",
+   "sessions": 2,
+   "result_pct": -2.621021,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-06-26",
+   "exit_day": "2024-06-27",
+   "sessions": 1,
+   "result_pct": 1.218587,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-06-27",
+   "exit_day": "2024-06-28",
+   "sessions": 1,
+   "result_pct": 1.188668,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-06-20",
+   "exit_day": "2024-07-01",
+   "sessions": 7,
+   "result_pct": 3.330456,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-06-28",
+   "exit_day": "2024-07-01",
+   "sessions": 1,
+   "result_pct": 2.147287,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-07-01",
+   "exit_day": "2024-07-02",
+   "sessions": 1,
+   "result_pct": 1.040398,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-06-25",
+   "exit_day": "2024-07-02",
+   "sessions": 5,
+   "result_pct": -1.976824,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-07-02",
+   "exit_day": "2024-07-05",
+   "sessions": 2,
+   "result_pct": -0.358059,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-07-01",
+   "exit_day": "2024-07-05",
+   "sessions": 3,
+   "result_pct": 0.399855,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-06-26",
+   "exit_day": "2024-07-05",
+   "sessions": 6,
+   "result_pct": -3.878755,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-07-03",
+   "exit_day": "2024-07-05",
+   "sessions": 1,
+   "result_pct": 1.385293,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-06-26",
+   "exit_day": "2024-07-10",
+   "sessions": 9,
+   "result_pct": -0.565583,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-07-08",
+   "exit_day": "2024-07-10",
+   "sessions": 2,
+   "result_pct": 2.985769,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-07-05",
+   "exit_day": "2024-07-10",
+   "sessions": 3,
+   "result_pct": 1.429214,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-07-08",
+   "exit_day": "2024-07-10",
+   "sessions": 2,
+   "result_pct": -0.737857,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-07-12",
+   "exit_day": "2024-07-15",
+   "sessions": 1,
+   "result_pct": 0.241674,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-07-11",
+   "exit_day": "2024-07-16",
+   "sessions": 3,
+   "result_pct": 1.123155,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-07-08",
+   "exit_day": "2024-07-16",
+   "sessions": 6,
+   "result_pct": -0.405636,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-07-11",
+   "exit_day": "2024-07-16",
+   "sessions": 3,
+   "result_pct": 2.466468,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-07-15",
+   "exit_day": "2024-07-16",
+   "sessions": 1,
+   "result_pct": 2.062677,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-07-12",
+   "exit_day": "2024-07-17",
+   "sessions": 3,
+   "result_pct": 2.544195,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-07-18",
+   "exit_day": "2024-07-19",
+   "sessions": 1,
+   "result_pct": 0.401983,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "CAT",
+   "entry_day": "2024-07-18",
+   "exit_day": "2024-07-22",
+   "sessions": 2,
+   "result_pct": -1.933253,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-07-17",
+   "exit_day": "2024-07-22",
+   "sessions": 3,
+   "result_pct": -3.201806,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-07-19",
+   "exit_day": "2024-07-22",
+   "sessions": 1,
+   "result_pct": 0.913042,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-07-22",
+   "exit_day": "2024-07-23",
+   "sessions": 1,
+   "result_pct": 0.343494,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-07-16",
+   "exit_day": "2024-07-24",
+   "sessions": 6,
+   "result_pct": 0.34251,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-07-22",
+   "exit_day": "2024-07-25",
+   "sessions": 3,
+   "result_pct": 0.310194,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-07-18",
+   "exit_day": "2024-07-25",
+   "sessions": 5,
+   "result_pct": -3.544156,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-07-22",
+   "exit_day": "2024-07-26",
+   "sessions": 4,
+   "result_pct": 2.223092,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-07-25",
+   "exit_day": "2024-07-26",
+   "sessions": 1,
+   "result_pct": 1.283636,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-07-25",
+   "exit_day": "2024-07-29",
+   "sessions": 2,
+   "result_pct": 3.243081,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-07-26",
+   "exit_day": "2024-07-29",
+   "sessions": 1,
+   "result_pct": 1.971025,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-07-24",
+   "exit_day": "2024-07-29",
+   "sessions": 3,
+   "result_pct": 3.419031,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-07-23",
+   "exit_day": "2024-07-30",
+   "sessions": 5,
+   "result_pct": 1.091303,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-07-29",
+   "exit_day": "2024-08-05",
+   "sessions": 5,
+   "result_pct": -6.876848,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-07-30",
+   "exit_day": "2024-08-07",
+   "sessions": 6,
+   "result_pct": -2.433833,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-07-29",
+   "exit_day": "2024-08-08",
+   "sessions": 8,
+   "result_pct": -3.700704,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-08-07",
+   "exit_day": "2024-08-08",
+   "sessions": 1,
+   "result_pct": 1.694125,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-07-29",
+   "exit_day": "2024-08-08",
+   "sessions": 8,
+   "result_pct": -33.143906,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-07-29",
+   "exit_day": "2024-08-09",
+   "sessions": 9,
+   "result_pct": -2.434115,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-08-05",
+   "exit_day": "2024-08-13",
+   "sessions": 6,
+   "result_pct": 1.367576,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-08-12",
+   "exit_day": "2024-08-13",
+   "sessions": 1,
+   "result_pct": 0.993697,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-08-12",
+   "exit_day": "2024-08-13",
+   "sessions": 1,
+   "result_pct": 0.508111,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-08-09",
+   "exit_day": "2024-08-13",
+   "sessions": 2,
+   "result_pct": -1.126514,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-08-09",
+   "exit_day": "2024-08-14",
+   "sessions": 3,
+   "result_pct": 3.700701,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-08-14",
+   "exit_day": "2024-08-15",
+   "sessions": 1,
+   "result_pct": 3.73113,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-08-15",
+   "exit_day": "2024-08-16",
+   "sessions": 1,
+   "result_pct": 1.009663,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-08-14",
+   "exit_day": "2024-08-16",
+   "sessions": 2,
+   "result_pct": 4.727182,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-08-15",
+   "exit_day": "2024-08-16",
+   "sessions": 1,
+   "result_pct": 1.103499,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-08-15",
+   "exit_day": "2024-08-16",
+   "sessions": 1,
+   "result_pct": 1.383005,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-08-15",
+   "exit_day": "2024-08-20",
+   "sessions": 3,
+   "result_pct": 1.322305,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-08-20",
+   "exit_day": "2024-08-21",
+   "sessions": 1,
+   "result_pct": 1.38784,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-08-21",
+   "exit_day": "2024-08-23",
+   "sessions": 2,
+   "result_pct": 1.073613,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-08-20",
+   "exit_day": "2024-08-27",
+   "sessions": 5,
+   "result_pct": 0.860989,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-08-26",
+   "exit_day": "2024-08-27",
+   "sessions": 1,
+   "result_pct": 0.157741,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "CVX",
+   "entry_day": "2024-08-20",
+   "exit_day": "2024-08-30",
+   "sessions": 8,
+   "result_pct": 2.212186,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-08-19",
+   "exit_day": "2024-08-30",
+   "sessions": 9,
+   "result_pct": 1.144132,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-08-20",
+   "exit_day": "2024-08-30",
+   "sessions": 8,
+   "result_pct": 3.161502,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-08-27",
+   "exit_day": "2024-08-30",
+   "sessions": 3,
+   "result_pct": 1.312488,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-09-03",
+   "exit_day": "2024-09-11",
+   "sessions": 6,
+   "result_pct": -2.349872,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-09-03",
+   "exit_day": "2024-09-11",
+   "sessions": 6,
+   "result_pct": -3.380461,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "INTC",
+   "entry_day": "2024-09-03",
+   "exit_day": "2024-09-11",
+   "sessions": 6,
+   "result_pct": -2.327639,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-08-27",
+   "exit_day": "2024-09-11",
+   "sessions": 10,
+   "result_pct": -7.5498,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-09-03",
+   "exit_day": "2024-09-12",
+   "sessions": 7,
+   "result_pct": -1.180402,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-09-11",
+   "exit_day": "2024-09-12",
+   "sessions": 1,
+   "result_pct": 1.174391,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-09-11",
+   "exit_day": "2024-09-16",
+   "sessions": 3,
+   "result_pct": 1.868171,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-09-13",
+   "exit_day": "2024-09-24",
+   "sessions": 7,
+   "result_pct": -0.652113,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-09-17",
+   "exit_day": "2024-09-24",
+   "sessions": 5,
+   "result_pct": 3.732467,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-09-16",
+   "exit_day": "2024-09-24",
+   "sessions": 6,
+   "result_pct": -2.406891,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-09-24",
+   "exit_day": "2024-09-26",
+   "sessions": 2,
+   "result_pct": -3.610453,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-09-13",
+   "exit_day": "2024-09-26",
+   "sessions": 9,
+   "result_pct": 9.06901,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CSCO",
+   "entry_day": "2024-09-26",
+   "exit_day": "2024-09-30",
+   "sessions": 2,
+   "result_pct": 0.659829,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-09-17",
+   "exit_day": "2024-10-01",
+   "sessions": 10,
+   "result_pct": 6.268573,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-09-26",
+   "exit_day": "2024-10-01",
+   "sessions": 3,
+   "result_pct": 1.418444,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-09-24",
+   "exit_day": "2024-10-03",
+   "sessions": 7,
+   "result_pct": 1.589988,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-09-30",
+   "exit_day": "2024-10-04",
+   "sessions": 4,
+   "result_pct": 1.90609,
+   "why": "closed near the high (IBS 1.00 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2024-10-01",
+   "exit_day": "2024-10-04",
+   "sessions": 3,
+   "result_pct": -2.18668,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-09-24",
+   "exit_day": "2024-10-04",
+   "sessions": 8,
+   "result_pct": 1.847214,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-10-04",
+   "exit_day": "2024-10-07",
+   "sessions": 1,
+   "result_pct": 1.684475,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-10-07",
+   "exit_day": "2024-10-08",
+   "sessions": 1,
+   "result_pct": 1.799684,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-10-01",
+   "exit_day": "2024-10-08",
+   "sessions": 5,
+   "result_pct": -1.46091,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-10-07",
+   "exit_day": "2024-10-08",
+   "sessions": 1,
+   "result_pct": 0.730881,
+   "why": "closed near the high (IBS 0.85 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-10-07",
+   "exit_day": "2024-10-09",
+   "sessions": 2,
+   "result_pct": 1.272106,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-10-09",
+   "exit_day": "2024-10-10",
+   "sessions": 1,
+   "result_pct": 0.741183,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-10-09",
+   "exit_day": "2024-10-10",
+   "sessions": 1,
+   "result_pct": 1.312537,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-10-08",
+   "exit_day": "2024-10-11",
+   "sessions": 3,
+   "result_pct": -2.386283,
+   "why": "closed near the high (IBS 0.98 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-10-10",
+   "exit_day": "2024-10-11",
+   "sessions": 1,
+   "result_pct": 0.26155,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-10-03",
+   "exit_day": "2024-10-11",
+   "sessions": 6,
+   "result_pct": 0.020899,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "AAPL",
+   "entry_day": "2024-10-11",
+   "exit_day": "2024-10-14",
+   "sessions": 1,
+   "result_pct": 1.60733,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "IBM",
+   "entry_day": "2024-10-15",
+   "exit_day": "2024-10-16",
+   "sessions": 1,
+   "result_pct": 0.264648,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-10-14",
+   "exit_day": "2024-10-16",
+   "sessions": 2,
+   "result_pct": 22.904463,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-10-11",
+   "exit_day": "2024-10-18",
+   "sessions": 5,
+   "result_pct": 2.225891,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-10-16",
+   "exit_day": "2024-10-22",
+   "sessions": 4,
+   "result_pct": -0.652249,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-10-08",
+   "exit_day": "2024-10-22",
+   "sessions": 10,
+   "result_pct": -2.181582,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-10-10",
+   "exit_day": "2024-10-23",
+   "sessions": 9,
+   "result_pct": -0.249444,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "MMM",
+   "entry_day": "2024-10-22",
+   "exit_day": "2024-10-28",
+   "sessions": 4,
+   "result_pct": -1.132677,
+   "why": "closed near the high (IBS 0.89 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-10-23",
+   "exit_day": "2024-10-28",
+   "sessions": 3,
+   "result_pct": 0.111459,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-10-28",
+   "exit_day": "2024-10-29",
+   "sessions": 1,
+   "result_pct": 1.215983,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-10-18",
+   "exit_day": "2024-10-30",
+   "sessions": 8,
+   "result_pct": -3.598802,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-10-17",
+   "exit_day": "2024-10-31",
+   "sessions": 10,
+   "result_pct": -7.554973,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-10-22",
+   "exit_day": "2024-10-31",
+   "sessions": 7,
+   "result_pct": -2.813424,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-10-29",
+   "exit_day": "2024-11-05",
+   "sessions": 5,
+   "result_pct": 0.746156,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "JPM",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-06",
+   "sessions": 4,
+   "result_pct": 11.283887,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "MSFT",
+   "entry_day": "2024-10-31",
+   "exit_day": "2024-11-06",
+   "sessions": 4,
+   "result_pct": 3.362096,
+   "why": "closed near the high (IBS 0.97 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-10-30",
+   "exit_day": "2024-11-08",
+   "sessions": 7,
+   "result_pct": 8.576667,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-11-06",
+   "exit_day": "2024-11-08",
+   "sessions": 2,
+   "result_pct": 2.133278,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "BA",
+   "entry_day": "2024-10-28",
+   "exit_day": "2024-11-11",
+   "sessions": 10,
+   "result_pct": -1.187582,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-11-08",
+   "exit_day": "2024-11-13",
+   "sessions": 3,
+   "result_pct": -1.47379,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-11-11",
+   "exit_day": "2024-11-20",
+   "sessions": 7,
+   "result_pct": -9.867299,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "AXP",
+   "entry_day": "2024-11-13",
+   "exit_day": "2024-11-20",
+   "sessions": 5,
+   "result_pct": -0.015666,
+   "why": "closed near the high (IBS 0.81 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-11-08",
+   "exit_day": "2024-11-20",
+   "sessions": 8,
+   "result_pct": -5.544336,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-11-06",
+   "exit_day": "2024-11-20",
+   "sessions": 10,
+   "result_pct": -2.641193,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-11-06",
+   "exit_day": "2024-11-20",
+   "sessions": 10,
+   "result_pct": -8.051969,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-11-20",
+   "exit_day": "2024-11-21",
+   "sessions": 1,
+   "result_pct": 2.571464,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-11-20",
+   "exit_day": "2024-11-25",
+   "sessions": 3,
+   "result_pct": 1.846117,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-11-25",
+   "exit_day": "2024-11-26",
+   "sessions": 1,
+   "result_pct": -4.796603,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-11-25",
+   "exit_day": "2024-11-26",
+   "sessions": 1,
+   "result_pct": 1.159743,
+   "why": "closed near the high (IBS 0.87 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-11-22",
+   "exit_day": "2024-11-26",
+   "sessions": 2,
+   "result_pct": 2.419184,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "TRV",
+   "entry_day": "2024-11-25",
+   "exit_day": "2024-11-26",
+   "sessions": 1,
+   "result_pct": 0.935779,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "UNH",
+   "entry_day": "2024-11-21",
+   "exit_day": "2024-11-26",
+   "sessions": 3,
+   "result_pct": 1.515896,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-11-26",
+   "exit_day": "2024-12-02",
+   "sessions": 3,
+   "result_pct": 2.386124,
+   "why": "closed near the high (IBS 0.99 > 0.8)"
+  },
+  {
+   "symbol": "MCD",
+   "entry_day": "2024-11-27",
+   "exit_day": "2024-12-03",
+   "sessions": 3,
+   "result_pct": 0.363657,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  },
+  {
+   "symbol": "HON",
+   "entry_day": "2024-12-02",
+   "exit_day": "2024-12-04",
+   "sessions": 2,
+   "result_pct": -0.109546,
+   "why": "closed near the high (IBS 0.90 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-11-26",
+   "exit_day": "2024-12-10",
+   "sessions": 9,
+   "result_pct": -0.663394,
+   "why": "closed near the high (IBS 0.82 > 0.8)"
+  },
+  {
+   "symbol": "V",
+   "entry_day": "2024-11-26",
+   "exit_day": "2024-12-10",
+   "sessions": 9,
+   "result_pct": 0.139543,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "NKE",
+   "entry_day": "2024-12-10",
+   "exit_day": "2024-12-11",
+   "sessions": 1,
+   "result_pct": 2.708428,
+   "why": "closed near the high (IBS 0.95 > 0.8)"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-11-27",
+   "exit_day": "2024-12-12",
+   "sessions": 10,
+   "result_pct": -5.220429,
+   "why": "time stop: held 10 sessions"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-12-03",
+   "exit_day": "2024-12-13",
+   "sessions": 8,
+   "result_pct": -3.805896,
+   "why": "closed near the high (IBS 0.84 > 0.8)"
+  },
+  {
+   "symbol": "WBA",
+   "entry_day": "2024-12-04",
+   "exit_day": "2024-12-13",
+   "sessions": 7,
+   "result_pct": 18.831177,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "KO",
+   "entry_day": "2024-12-13",
+   "exit_day": "2024-12-17",
+   "sessions": 2,
+   "result_pct": 0.403449,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "WMT",
+   "entry_day": "2024-12-12",
+   "exit_day": "2024-12-17",
+   "sessions": 3,
+   "result_pct": 1.597588,
+   "why": "closed near the high (IBS 0.94 > 0.8)"
+  },
+  {
+   "symbol": "AMGN",
+   "entry_day": "2024-12-18",
+   "exit_day": "2024-12-19",
+   "sessions": 1,
+   "result_pct": 0.89093,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "MRK",
+   "entry_day": "2024-12-10",
+   "exit_day": "2024-12-19",
+   "sessions": 7,
+   "result_pct": -0.716328,
+   "why": "closed near the high (IBS 0.80 > 0.8)"
+  },
+  {
+   "symbol": "HD",
+   "entry_day": "2024-12-11",
+   "exit_day": "2024-12-20",
+   "sessions": 7,
+   "result_pct": -6.867211,
+   "why": "closed near the high (IBS 0.93 > 0.8)"
+  },
+  {
+   "symbol": "GS",
+   "entry_day": "2024-12-19",
+   "exit_day": "2024-12-23",
+   "sessions": 2,
+   "result_pct": 2.989519,
+   "why": "closed near the high (IBS 0.91 > 0.8)"
+  },
+  {
+   "symbol": "DIS",
+   "entry_day": "2024-12-13",
+   "exit_day": "2024-12-24",
+   "sessions": 7,
+   "result_pct": -0.288025,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-12-19",
+   "exit_day": "2024-12-24",
+   "sessions": 3,
+   "result_pct": 2.490972,
+   "why": "closed near the high (IBS 0.88 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-12-17",
+   "exit_day": "2024-12-24",
+   "sessions": 5,
+   "result_pct": -0.855701,
+   "why": "closed near the high (IBS 0.86 > 0.8)"
+  },
+  {
+   "symbol": "CRM",
+   "entry_day": "2024-12-26",
+   "exit_day": "2024-12-31",
+   "sessions": 3,
+   "result_pct": -2.201727,
+   "why": "window end"
+  },
+  {
+   "symbol": "DOW",
+   "entry_day": "2024-12-27",
+   "exit_day": "2024-12-31",
+   "sessions": 2,
+   "result_pct": 0.209724,
+   "why": "closed near the high (IBS 0.83 > 0.8)"
+  },
+  {
+   "symbol": "JNJ",
+   "entry_day": "2024-12-27",
+   "exit_day": "2024-12-31",
+   "sessions": 2,
+   "result_pct": -0.336344,
+   "why": "closed near the high (IBS 0.96 > 0.8)"
+  },
+  {
+   "symbol": "PG",
+   "entry_day": "2024-12-27",
+   "exit_day": "2024-12-31",
+   "sessions": 2,
+   "result_pct": -1.148483,
+   "why": "window end"
+  },
+  {
+   "symbol": "VZ",
+   "entry_day": "2024-12-20",
+   "exit_day": "2024-12-31",
+   "sessions": 6,
+   "result_pct": 0.110198,
+   "why": "closed near the high (IBS 0.92 > 0.8)"
+  }
+ ]
+}

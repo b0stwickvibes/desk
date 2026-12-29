@@ -1,6 +1,6 @@
 # desk — one trading system, paper first
 
-Restart of gap-go-v2 (Dec 7 2026). Plan: QQQ/SPY IBS dip-buyer, Mac mini launchd, `desk` schema in BrainOS Supabase. No trades from agents, ever. Real money only on Devin's yes to an exact amount.
+Restart of gap-go-v2 (Dec 7 2026). Goal (Devin, 2026-12-27): bots that run by themselves every weekday and make money, proven on paper first. They make rule-based trades in heavily traded US stocks and funds; every rule is written down and tested over five years before it gets a paper slot, and must pass the edge gate below on its own paper trades before any real money. "Reliable stocks" is not a rule: no name is added by hand. Running on paper: the IBS dip-buyer (signal read from QQQ and SPY, orders in QQQM and SPYM, the same companies at a lower share price), Treasury month-end, vol target. Tested and closed 2026-12-27 (failed its first look, 2022-2024): the 30-stock basket dip-buyer, `research/basket-ibs/PROPOSAL.md`; single stocks stay out of the dip rule. Also tested and closed 2026-12-27 (first look failed: profit factor 1.11 against 1.5, average trade +0.37% against +0.5%): the base-breakout rule on a scanner-picked stock list, `research/breakout-scan/PROPOSAL.md`. Mac mini launchd, `desk` schema in BrainOS Supabase. No trades from agents, ever. Real money only on Devin's yes to an exact amount.
 Harvested code lives in `from-gapgo/` (read-only reference; slim and move into `desk/` in build order, see MANIFEST.md).
 
 ## Never again (from gap-go-v2)

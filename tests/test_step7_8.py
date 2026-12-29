@@ -41,19 +41,19 @@ def test_read_json_missing_default_but_corrupt_raises(tmp_path) -> None:
 
 
 def test_ledger_counts_only_desk_ids() -> None:
-    assert ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-QQQ-buy"})
-    assert not ledger.is_strategy_row({"client_order_id": "ibs_swing-2026-12-01-QQQ-buy"})
-    assert not ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-QQQ-buy", "notes": "mock seed"})
-    assert not ledger.is_strategy_row({"client_order_id": "desk-test-QQQ-buy"})
+    assert ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-QQQM-buy"})
+    assert not ledger.is_strategy_row({"client_order_id": "ibs_swing-2026-12-01-QQQM-buy"})
+    assert not ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-QQQM-buy", "notes": "mock seed"})
+    assert not ledger.is_strategy_row({"client_order_id": "desk-test-QQQM-buy"})
     assert not ledger.is_strategy_row({"client_order_id": "desk-foo"})
     assert not ledger.is_strategy_row({"client_order_id": "desk-2026-12-08-TSLA-buy"})
     assert not ledger.is_strategy_row({})
 
 
 def test_trade_row_keeps_both_order_ids() -> None:
-    t = ibs.ClosedTrade("QQQ", "a", "b", 3, 100.0, 101.0, 1.0, 3.0)
-    r = ledger.trade_row(t, entry_cid="desk-2026-12-08-QQQ-buy", exit_cid="desk-2026-12-11-QQQ-sell")
-    assert r["entry_client_order_id"] == "desk-2026-12-08-QQQ-buy" and r["pnl_usd"] == 3.0
+    t = ibs.ClosedTrade("QQQM", "a", "b", 3, 100.0, 101.0, 1.0, 3.0)
+    r = ledger.trade_row(t, entry_cid="desk-2026-12-08-QQQM-buy", exit_cid="desk-2026-12-11-QQQM-sell")
+    assert r["entry_client_order_id"] == "desk-2026-12-08-QQQM-buy" and r["pnl_usd"] == 3.0
     with pytest.raises(ValueError):
         ledger.trade_row(t, entry_cid="desk-x-buy", exit_cid="desk-y-sell")
 
@@ -101,7 +101,7 @@ def test_recap_script_is_a_dry_run() -> None:
     out = subprocess.run([sys.executable, str(ROOT / "scripts" / "recap.py"), "--sample"], capture_output=True, text=True, timeout=30,
                          env={"PATH": "/usr/bin:/bin", "DESK_IMESSAGE_TO": ""})
     assert out.returncode == 0, out.stderr
-    assert "QQQ/SPY dip-buyer, 2026-12-08" in out.stdout and "buy QQQ x3" in out.stdout
+    assert "QQQM/SPYM dip-buyer, 2026-12-08" in out.stdout and "buy QQQM x3" in out.stdout
     assert "dry run" in out.stderr
 
 
@@ -113,7 +113,7 @@ def test_recap_refuses_sample_send_and_no_mode(monkeypatch) -> None:
 
 
 def test_recap_ignores_non_desk_trades(tmp_path) -> None:
-    t = {"symbol": "QQQ", "entry_at": "a", "exit_at": "b", "qty": 1, "entry_price": 100.0, "exit_price": 110.0,
+    t = {"symbol": "QQQM", "entry_at": "a", "exit_at": "b", "qty": 1, "entry_price": 100.0, "exit_price": 110.0,
          "pnl_pct": 10.0, "pnl_usd": 10.0}
     day = {"day": "2026-12-08", "mode": "execute", "decisions": [], "positions": [], "equity": None,
            "closed_today": [dict(t, entry_client_order_id="hand-typed", exit_client_order_id="hand-typed")]}
