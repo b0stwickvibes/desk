@@ -24,3 +24,5 @@ dashboard/city/data/live.tmp
 research/yearly-leader/raw/
 research/yearly-leader/result_part1.json
 research/yearly-leader/result_part1_corrected.json
+research/yearly-leader/raw_year_end/
+research/yearly-leader/result_year_end*.json
