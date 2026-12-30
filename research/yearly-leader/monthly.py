@@ -398,7 +398,7 @@ def build(asof: date, key: str, secret: str) -> tuple[str, int]:
         elif saved:
             clean = attempt("The clean record", lambda: record_from_market(saved, funds, changes, sessions, latest, key, secret))
         else:
-            clean = "Not started. No pick has been saved; the record starts only if Devin approves Part 2."
+            clean = "Not started. No pick has been saved yet. The first paper purchase is at the January 4, 2027 close (approved by Devin on 2026-12-29: a written record only, no orders, no real money)."
         if asof.year > latest.year and latest != final_session(latest.year):
             problems.append(f"This year's race: prices end on {latest}, before the final trading day of {latest.year} ({final_session(latest.year)}), so the finished year's leader cannot be named. No figures are shown for it.")
             racing = "Could not be checked this month; see the end of the page."

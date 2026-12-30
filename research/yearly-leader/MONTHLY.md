@@ -2,8 +2,8 @@
 
 **Status: written 2026-12-28 on Devin's word ("write up the monthly report with that fixed line-up and set it to run in
 the cloud on the first trading day of each month"). The line-up and its definitions are fixed here before the report
-was built or run. Built 2026-12-28 as `monthly.py`, with checks on made-up data only. Not yet run on real
-prices. Not scheduled.**
+was built or run. Built 2026-12-28 as `monthly.py`, with checks on made-up data only. Run once on real
+prices on 2026-12-29 on Devin's word (see the section on that run). Not scheduled.**
 
 ## What it is for
 
@@ -94,6 +94,22 @@ in the index at the close of the year's last trading day. Where this page says o
   its first price date (the first price anywhere in its history, searched back to December 2015), because the price source does not link every renamed company to its old ticker and a person
   should look. Any other member without a usable price is still reported as left out.
 - The six-line line-up, the two records and everything about failed or stale sources are unchanged.
+
+## First run on real prices, 2026-12-29
+
+Devin's word: "Run the monthly page on real prices now; nothing saved to the pick record". One run, market-data
+requests only, nothing saved and no prices kept in Git.
+
+- Asked for prices through 2026-12-29 the same afternoon: the price service refused (HTTP 403) and the page said so
+  and showed no figures. Same-day prices are not available on this key. The page's default, the day before, works.
+- Run through the 2026-12-28 close: everything the page needs was read. History line: $97,350 on $50,000 against
+  $76,936 in the S&P 500. The race ranked 503 members; first was MRNA at +696.3%, then SNDK, DELL, PANW, OKTA.
+  Not ranked as first traded in 2026: FDXF, HONA, VYLR (not checked against prices).
+- The MRNA figure was checked by hand against the same source's daily closes, with and without adjustment ($29.49 to
+  $234.82), and against public year-to-date lists. It is a real one-day move on 2026-08-19, not a data fault.
+- This is a look at an unfinished year, not the pick. The pick is worked out by `pick.py` after the year's last close.
+- The clean record's "not started" line used to say the record starts only if Devin approves Part 2. Part 2 was
+  approved on 2026-12-29, so the line now says the first paper purchase is at the January 4, 2027 close.
 
 ## Details fixed on 2026-12-28 with the code
 
