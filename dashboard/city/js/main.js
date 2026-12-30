@@ -1,3 +1,6 @@
+import { loadYearly, demoYearly } from './yearly-data.js';
+import { createYearlyView } from './yearly-view.js';
+import { yearSign, yearSummary } from './year-sign.js';
 import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID, lastWeekdays, runOf, gapsBefore, dipTrades, brief,
   startDays, dayMark, gate, failureNotice, lastTargetAt, reading, eventsFor, kindOfBot, recap, wall, story, clock12 } from './data.js';
 import { el, tone, facts } from './ui.js';
@@ -28,6 +31,19 @@ let span = 30; // days on the chart monitor; kept when a receipt opens and close
 let insideShown = false; // the controls and panel switch to the room only once the lift doors have shut
 let monthBack = null; // where 'back to the month' returns to after a day was opened from the results wall
 let sampleMode = false;
+let yearly, yearView;
+function showYear(year) {
+  if (yearly.status !== 'running') return;
+  stop();
+  endGuide(false);
+  yearView.open(yearly, year);
+}
+function displayYear(record) {
+  yearly = record;
+  scene?.setYearly(record);
+  yearSign($('year-sign'), record, () => showYear());
+  if (labels.yearly) render();
+}
 let tabTimer = null;
 let replay = null; // while the desk button steps through a day's log lines
 let chartMarks = [];
@@ -48,10 +64,20 @@ start().catch((err) => {
 });
 
 async function start() {
-  const loaded = await loadData();
+  const [loaded, record] = await Promise.all([loadData(), loadYearly()]);
   data = loaded.data;
   sampleMode = isSample(data, loaded.source);
   $('sample').hidden = !sampleMode;
+  yearView = createYearlyView();
+  const count = $('year-count');
+  const demo = loaded.source === 'sample' && record.status === 'not_started' && data.yearly;
+  if (demo) {
+    $('demo-floors').hidden = false;
+    const requested = new URLSearchParams(location.search).get('floors');
+    count.value = ['1', '3', '6'].includes(requested) ? requested : '0';
+    count.onchange = () => displayYear(count.value === '0' ? record : demoYearly(data, Number(count.value)));
+    count.onchange();
+  } else displayYear(record);
   states = data.days.map((_, i) => stateAt(data, i));
   starts = startDays(data);
   index = states.length - 1;
@@ -73,10 +99,11 @@ async function start() {
     const { createScene } = await import('./scene.js');
     scene = createScene($('scene'), {
       reducedMotion, onFrame: placeLabels, onRoomPick,
-      onPick: (id) => (SPOTS[id] ? visit(id) : open(id)),
+      onPick: (id, year) => id === 'yearly' ? showYear(year) : (SPOTS[id] ? visit(id) : open(id)),
       onUserMove: () => endGuide(false),
       onHover: (id) => peek(SPOTS[id] || labels[id] ? id : null),
     });
+    scene.setYearly(yearly);
     scene.setState(states[index]);
     scene.select(view);
     if (cam !== 'skyline') scene.setView(cam, true);
@@ -110,6 +137,11 @@ async function start() {
       } catch {
         // the next check will try again; the file-age line on the operations board shows if it keeps failing
       }
+      const snapshot = await loadYearly();
+      if (JSON.stringify(snapshot) !== JSON.stringify(yearly)) {
+        yearView.close();
+        displayYear(snapshot);
+      }
       if (!timer) {
         updatePanel(states[index]); // "next run" and file age are worked out from the clock
         updateLabels(states[index]);
@@ -125,6 +157,7 @@ async function start() {
   });
   $('wire').onclick = () => $('wire').classList.toggle('paused');
   addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') {
       if (guide) endGuide(true);
       else if (inside) exitTower();
@@ -670,6 +703,7 @@ function buildLabels() {
     labels[id] = node;
   };
   for (const b of data.bots) make(b.id, () => open(b.id));
+  make('yearly', () => showYear());
   make('house', () => open('house'));
   for (const spot of Object.keys(SPOTS)) make(spot, () => visit(spot));
   make(LOT_ID, () => open(LOT_ID));
@@ -687,6 +721,12 @@ const fill = (node, glyph, name, state, extra, key = '') => {
 };
 
 function updateLabels(s) {
+  const closed = yearly.status === 'closed';
+  if (closed) {
+    labels.yearly.replaceChildren(el('strong', {}, 'Closed'));
+    labels.yearly.setAttribute('aria-label', 'Closed');
+  } else fill(labels.yearly, '✦', 'Yearly Leader', yearSummary(yearly), null);
+  labels.yearly.disabled = yearly.status !== 'running';
   for (const b of s.bots) {
     const key = s.shut ? 'shut' : stateKey(b, s);
     fill(labels[b.id], GLYPH[key] ?? '?', b.name, words(b, s), b.sizer ? null : b.trades ? `${pct(b.sum)} over ${count(b.trades, 'trade')}` : 'no completed trades', key);
@@ -713,6 +753,7 @@ function wanted(id, s) {
     const fault = !s.shut && (k === 'missed' || k === 'norecord');
     return fault ? ['full', 1] : ['short', 2];
   }
+  if (id === 'yearly') return ['short', 0];
   if (id === 'house') return view === 'house' ? ['full', 0] : ['short', 2];
   if (id === 'keeper') return cam === 'keeper' ? ['full', 0] : missedRefreshes() ? ['full', 1] : ['dot', 3];
   if (id === 'judge') return cam === 'judge' ? ['full', 0] : ['dot', 3];
@@ -748,7 +789,7 @@ function placeLabels({ w, h }) {
   }
   const s = states[index];
   const hits = (a, o) => a.x < o.x + o.width + 4 && a.x + a.width + 4 > o.x && a.y < o.y + o.height + 4 && a.y + a.height + 4 > o.y;
-  const placed = [$('scene').querySelector('.when'), $('views'), $('guide')].filter((n) => !n.hidden).map((n) => ({ x: n.offsetLeft, y: n.offsetTop, width: n.offsetWidth, height: n.offsetHeight }));
+  const placed = [$('year-sign'), $('scene').querySelector('.when'), $('views'), $('guide')].filter((n) => !n.hidden).map((n) => ({ x: n.offsetLeft, y: n.offsetTop, width: n.offsetWidth, height: n.offsetHeight }));
   const items = Object.keys(labels).map((id) => {
     const p = scene.project(id);
     // off camera: no label, and nothing clamped back into the picture to float over another building
@@ -760,17 +801,24 @@ function placeLabels({ w, h }) {
     const [level, rank] = wanted(id, s);
     return { id, p, level, rank };
   }).filter(Boolean).sort((a, b) => a.rank - b.rank || a.p.y - b.p.y);
+  const spire = items.find((item) => item.id === 'yearly')?.p.bounds;
+  if (spire) placed.push(spire);
   for (const it of items) {
     const node = labels[it.id];
     /** Where this label sits at one size: on its anchor, or slid a little up or down its own building. Null if nothing is free. */
     const fit = (level) => {
       const { width, height, pad } = sizeOf(it.id, level, w);
-      const x = Math.max(4, Math.min(w - width - 4, it.p.x - width / 2));
+      let x = Math.max(4, Math.min(w - width - 4, it.p.x - width / 2));
       const y0 = Math.max(4, Math.min(h - height - 4, it.p.below ? it.p.y : it.p.y - height - 8));
       const at = (y) => ({ x, y, width, height, pad });
       const free = (c) => c.y >= 4 && c.y + c.height <= h - 4 && !placed.some((o) => hits(c, o));
       if (free(at(y0))) return at(y0);
-      if (level === 'dot') return null;
+      if (spire && it.id !== 'yearly' && hits(at(y0), spire)) {
+        const edge = it.p.x < spire.x + spire.width / 2 ? spire.x - width - 5 : spire.x + spire.width + 5;
+        if (edge >= 4 && edge + width <= w - 4 && Math.abs(edge - x) < width / 2) x = edge;
+        if (free(at(y0))) return at(y0);
+      }
+      if (level === 'dot') return [y0 - 30, y0 + 30].map(at).find(free) ?? null;
       const slides = placed.filter((o) => hits(at(y0), o)).flatMap((o) => [o.y - height - 5, o.y + o.height + 5]).filter((y) => Math.abs(y - y0) <= 56);
       const y = slides.find((c) => free(at(c)));
       return y == null ? null : at(y);
@@ -880,6 +928,7 @@ function overview(s) {
     el('ul', { class: 'roster' },
       // on a closed day the day's line above says so once; each row then says what the bot is carrying
       ...s.bots.map((b) => place(b.id, b.name, s.shut && begun(b, s) ? (b.position ? `Holding ${b.position.qty} ${b.symbol}` : b.sizer ? (b.lastTarget != null ? `Last target ${b.lastTarget}%` : 'No target on record') : 'Nothing held') : words(b, s), () => open(b.id))),
+      yearly.status === 'running' ? place('yearly', 'Yearly Leader', yearSummary(yearly), () => showYear()) : null,
       place('house', 'Counting House', trades ? `${pct(s.sum)} added up` : 'No completed trades', () => open('house')),
       place('judge', 'Judge', `${dipTrades(data, s.date).length} of ${data.gate.needed} trades`, () => visit('judge')),
       place('keeper', 'Record keeper', missedRefreshes() ? 'file not rewritten' : 'file on time', () => visit('keeper')),

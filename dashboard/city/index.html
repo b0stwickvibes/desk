@@ -7,6 +7,7 @@
   <title>Paper City</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="yearly.css">
   <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -15,7 +16,11 @@
       <h1>Paper City</h1>
       <p>Practice trading with a pretend <span id="book">$10,000</span></p>
     </div>
-    <p id="sample" class="sample" hidden>SAMPLE DATA, NOT REAL RESULTS</p>
+    <p id="sample" class="sample" hidden>SAMPLE DATA, NOT REAL RESULTS
+      <label id="demo-floors" hidden>Yearly Leader <select id="year-count">
+        <option value="0">Empty lot</option><option value="1">1 floor</option>
+        <option value="3">3 floors</option><option value="6">6 floors</option>
+      </select></label></p>
     <div class="progress" id="progress" hidden>
       <p><strong id="progress-count"></strong> <span id="progress-word"></span></p>
       <div class="meter" id="meter" role="progressbar" aria-label="Completed dip-buyer trades as of the day shown, out of the number needed before judging"><span></span></div>
@@ -26,6 +31,7 @@
   <main>
     <section class="stage" aria-label="City view">
       <div id="scene" class="scene">
+        <div id="year-sign" hidden></div>
         <div id="labels" class="labels"></div>
         <div class="views" id="views" role="group" aria-label="Camera"></div>
         <div class="when">
