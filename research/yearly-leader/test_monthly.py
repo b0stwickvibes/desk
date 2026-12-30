@@ -374,3 +374,22 @@ def test_a_company_with_older_prices_and_a_hole_is_left_out_not_called_new(tmp_p
     monkeypatch.setitem(HOLE, "GAP", (D(2023, 1, 1), D(2024, 2, 29)))  # traded in 2022, nothing through February 2024, prices again from March
     text, code = monthly.build(ASOF, "PKfake", "fakesecret")
     assert "first traded this year" not in text and "Left out for no usable prices" in text and "GAP" in text
+
+
+def test_a_missed_save_is_said_out_loud(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(monthly, "FIRST_PICK_YEAR", 2024)  # the made-up prices end in 2024, so the clean record is made to start there
+    text, code = monthly.build(ASOF, "PKfake", "fakesecret")
+    assert code == 1 and "no pick is saved for January 2024, though that buy day has passed" in text
+    assert "No pick has been saved, though the first paper purchase was due" in text and "saved yet" not in text
+    assert "| Hold |" in text and "1. AAA" in text  # the rest of the page is still shown
+
+
+def test_a_later_january_without_a_pick_is_flagged_beside_the_saved_ones(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(monthly, "FIRST_PICK_YEAR", 2023)
+    tens = tuple(f"T{i}" for i in range(10))
+    monkeypatch.setattr(monthly, "clean_purchases", lambda: [monthly.Purchase(2023, D(2023, 1, 2), "BBB", tens)])
+    text, code = monthly.build(ASOF, "PKfake", "fakesecret")
+    assert code == 1 and "no pick is saved for January 2024" in text and "January 2023," not in text
+    assert text.count("| Hold |") == 2  # the saved pick's record is still shown

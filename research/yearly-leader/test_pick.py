@@ -89,7 +89,9 @@ def test_save_writes_a_pick_the_monthly_page_can_read_and_both_scripts_agree(mad
 def test_a_name_with_no_price_on_the_buy_day_is_passed_over_by_both_scripts(made_up: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys.modules[__name__], "NO_BUY", {"GOOG"})
     assert pick.main(["pick.py", "2027", "--save"]) == 0
-    assert json.loads(monthly.PICKS.read_text())["purchases"][0]["top10"] == ["JOIN", *NAMES[:9]]
+    saved = json.loads(monthly.PICKS.read_text())["purchases"][0]
+    assert saved["top10"] == ["JOIN", *NAMES[:9]]
+    assert saved["passed_over_no_buy_day_price"] == ["GOOG"]  # the saved record says who was skipped, not only the screen
     assert "Passed over for no price on the buy day: GOOG" in capsys.readouterr().out
 
 
@@ -143,3 +145,13 @@ def test_a_second_script_that_stops_is_never_read_as_agreement(made_up: Path, mo
     monkeypatch.setattr(pick, "CHECK", broken)
     assert pick.main(["pick.py", "2027", "--save"]) == 1
     assert "an answer from the second script" in capsys.readouterr().out and not monthly.PICKS.exists()
+
+
+def test_a_second_script_that_hangs_is_a_plain_refusal(made_up: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    def hang(*args: object, **kwargs: object) -> None:
+        raise pick.subprocess.TimeoutExpired(cmd="pick_check.py", timeout=120)
+
+    monkeypatch.setattr(pick.subprocess, "run", hang)
+    assert pick.main(["pick.py", "2027", "--save"]) == 1
+    out = capsys.readouterr().out
+    assert "did not finish in two minutes" in out and "Nothing saved." in out and not monthly.PICKS.exists()

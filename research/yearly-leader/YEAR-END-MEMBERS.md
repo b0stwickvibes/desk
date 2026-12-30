@@ -186,7 +186,10 @@ close of the year's last trading day.
   - What the second script does not check: both scripts read the same downloaded figures, the same trading days and
     the same buy day, so a wrong figure from the price source would pass both. It checks the working-out, not the
     source.
-  - It makes market-data requests with the paper data key and nothing else. It places no order.
+  - It makes market-data requests with the paper data key, reads the public index list, and nothing else. It places
+    no order.
+  - Changed 2026-12-30: a second script that does not finish in two minutes is a plain refusal with nothing saved,
+    and the saved pick also records the names passed over for no price on the buy day.
 - **The look was approved by Devin on 2026-12-29**: "Yes, run the look after January 1". That covers `pick.py 2027`
   without `--save`, on real prices with the paper data key, on or after January 1, 2027. It does not cover the save
   (`--save`), which is asked for after the look has been read, and it does not cover a real run of the monthly page.

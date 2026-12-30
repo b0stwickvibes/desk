@@ -30,6 +30,7 @@ PICKS = HERE / "picks.json"  # the clean record from January 2027; absent until 
 WORST_PICK, EARLY_STOP = 4_000.0, 0.5
 GAP_DAYS = 10  # a stock whose prices end within this many days of the page's day has a data gap, not a confirmed stop
 OLDEST = date(2015, 12, 1)  # where the search for a company's first price starts, as in year_end.py
+FIRST_PICK_YEAR = 2027  # the first January of the clean record
 LIST_DAYS = 120  # the index list's last change may be this many days before the page's day; older and the race is not shown
 LATE_DAYS = 4  # the index fund's latest close may be this many days before the day asked for (weekends, holidays)
 
@@ -395,10 +396,18 @@ def build(asof: date, key: str, secret: str) -> tuple[str, int]:
         saved = attempt("The clean record", clean_purchases)
         if isinstance(saved, str):
             clean = saved
-        elif saved:
-            clean = attempt("The clean record", lambda: record_from_market(saved, funds, changes, sessions, latest, key, secret))
         else:
-            clean = "Not started. No pick has been saved yet. The first paper purchase is at the January 4, 2027 close (approved by Devin on 2026-12-29: a written record only, no orders, no real money)."
+            # a January whose buy day is over should have a saved pick; a missed save is said out loud, never left looking normal
+            have = {p.year for p in saved}
+            unsaved = [b for b in range(FIRST_PICK_YEAR, latest.year + 1) if b in sessions and sessions[b][0] < latest and b not in have]
+            if unsaved:
+                problems.append(f"The clean record: no pick is saved for January {', '.join(map(str, unsaved))}, though that buy day has passed. The pick step (pick.py) has not been run with --save.")
+            if saved:
+                clean = attempt("The clean record", lambda: record_from_market(saved, funds, changes, sessions, latest, key, secret))
+            elif unsaved:
+                clean = "Not started. No pick has been saved, though the first paper purchase was due at the January 4, 2027 close; see the end of the page."
+            else:
+                clean = "Not started. No pick has been saved yet. The first paper purchase is at the January 4, 2027 close (approved by Devin on 2026-12-29: a written record only, no orders, no real money)."
         if asof.year > latest.year and latest != final_session(latest.year):
             problems.append(f"This year's race: prices end on {latest}, before the final trading day of {latest.year} ({final_session(latest.year)}), so the finished year's leader cannot be named. No figures are shown for it.")
             racing = "Could not be checked this month; see the end of the page."

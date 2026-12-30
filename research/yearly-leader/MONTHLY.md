@@ -68,7 +68,7 @@ its return over a year, and it can fall much further than the index.
 
 - **The record so far.** For each of the six lines: money in, worth now, and how far ahead of or behind line 6. Shown
   twice and labelled: the five purchases of January 2022 to 2026 (history that had already been seen when the rule was written), and
-  purchases from January 2027 on (the clean record). The clean record reads "not started" until Devin approves Part 2.
+  purchases from January 2027 on (the clean record). The clean record reads "not started" until the first pick is saved.
 - **Each pick by itself.** Stock, year bought, worth now, the same money in SPY, ahead or behind.
 - **This year's race.** The five best stocks so far this year among companies in the index from the year's first
   trading day through the latest close, a second share class skipped. The top one is who January's pick would be if the
@@ -98,18 +98,22 @@ in the index at the close of the year's last trading day. Where this page says o
 ## First run on real prices, 2026-12-29
 
 Devin's word: "Run the monthly page on real prices now; nothing saved to the pick record". One run, market-data
-requests only, nothing saved and no prices kept in Git.
+requests only, nothing saved and no price series kept in Git. Two requests for the page: one refused, one complete.
 
 - Asked for prices through 2026-12-29 the same afternoon: the price service refused (HTTP 403) and the page said so
-  and showed no figures. Same-day prices are not available on this key. The page's default, the day before, works.
+  and showed no figures. That is one refused request ending on the same day, about 80 minutes after the close; it does
+  not show that same-day prices never load. The page's default, the day before, worked.
 - Run through the 2026-12-28 close: everything the page needs was read. History line: $97,350 on $50,000 against
   $76,936 in the S&P 500. The race ranked 503 members; first was MRNA at +696.3%, then SNDK, DELL, PANW, OKTA.
   Not ranked as first traded in 2026: FDXF, HONA, VYLR (not checked against prices).
 - The MRNA figure was checked by hand against the same source's daily closes, with and without adjustment ($29.49 to
-  $234.82), and against public year-to-date lists. It is a real one-day move on 2026-08-19, not a data fault.
+  $234.82), and against public year-to-date lists. The year's figure includes a very large one-day move on 2026-08-19
+  (+177%), which is real, not a data fault.
 - This is a look at an unfinished year, not the pick. The pick is worked out by `pick.py` after the year's last close.
 - The clean record's "not started" line used to say the record starts only if Devin approves Part 2. Part 2 was
   approved on 2026-12-29, so the line now says the first paper purchase is at the January 4, 2027 close.
+- Changed 2026-12-30: once a January's buy day has passed with no pick saved for it, the page says so at its end
+  and counts it as something that could not be checked. A missed save no longer looks like a normal page.
 
 ## Details fixed on 2026-12-28 with the code
 

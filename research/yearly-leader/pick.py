@@ -83,7 +83,10 @@ def keep(w: dict) -> Path:
 
 def check(kept: Path) -> dict:
     """The second script's answer from the same figures. It shares no code with this one and runs on its own."""
-    done = subprocess.run([sys.executable, "-I", str(CHECK), str(kept)], capture_output=True, text=True, timeout=120, check=False)
+    try:
+        done = subprocess.run([sys.executable, "-I", str(CHECK), str(kept)], capture_output=True, text=True, timeout=120, check=False)
+    except subprocess.TimeoutExpired:
+        raise monthly.Missing("an answer from the second script (it did not finish in two minutes)") from None
     if done.returncode != 0:
         raise monthly.Missing(f"an answer from the second script ({done.stderr.strip()[-200:] or 'it stopped'})")
     return json.loads(done.stdout)
@@ -126,7 +129,7 @@ def save(w: dict) -> str | None:
     if other != mine:
         return f"the second script disagrees. This one: {mine}. The second: {other}"
     raw["purchases"].append({"year": b, "buy_day": buy_day.isoformat(), "ticker": w["top10"][0], "top10": w["top10"], "saved_on": today().isoformat(),
-                             "rule": "in the index at the close of the last trading day of the year before", "left_out": mine["left_out"], "first_traded_not_ranked": mine["first_traded"]})
+                             "rule": "in the index at the close of the last trading day of the year before", "left_out": mine["left_out"], "first_traded_not_ranked": mine["first_traded"], "passed_over_no_buy_day_price": w["passed_over"]})
     draft = monthly.PICKS.with_name(monthly.PICKS.name + ".new")
     draft.write_text(json.dumps(raw, indent=1) + "\n")
     try:
