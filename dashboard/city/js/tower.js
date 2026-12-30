@@ -174,11 +174,11 @@ export function chartModel(data, states, index, botId, span, starts) {
 
 const PLOTTED = {
   dip: "Plotted: where each day's close sat in the day's range, as the bot logged it.",
-  sizing: 'Plotted: the target share of the book, as the job logged it.',
+  sizing: 'Plotted: the target share of the SPY allocation, as the job logged it.',
   calendar: 'Plotted: the days this bot held shares.',
 };
 export const NO_BARS = 'No price bars in the feed, so no price line is drawn.';
-const TITLE = { dip: 'Dip signal \u00B7 position in daily range', sizing: 'Target size \u00B7 share of the book', calendar: 'Month-end window \u00B7 days held' };
+const TITLE = { dip: 'Dip signal \u00B7 position in daily range', sizing: 'Target size \u00B7 share of the SPY allocation', calendar: 'Month-end window \u00B7 days held' };
 // which fund a reading came from is not on a trade or a log line in the feed, so it is said to be missing, never guessed
 const SOURCE = {
   dip: (m) => `Signal source: not recorded in the feed. Practice trades: ${m.symbol}.`,
@@ -594,8 +594,8 @@ function allocationSlip(a, b, onClose) {
     ['Strategy', `${b.name} \u00B7 ${KIND_WORDS.sizing}`],
     ['Instrument', b.symbol],
     ['Day', dayName(a.day)],
-    ['Target before', a.previous ? `${a.previous.target}% of the book, written ${dayName(a.previous.day)}` : 'none on record'],
-    ['Target proposed', `${a.target}% of the book`],
+    ['Target before', a.previous ? `${a.previous.target}% of the SPY allocation, written ${dayName(a.previous.day)}` : 'none on record'],
+    ['Target proposed', `${a.target}% of the SPY allocation`],
     ['Change', !a.previous ? 'first target on record' : a.target === a.previous.target ? 'no change' : `${a.target > a.previous.target ? 'up' : 'down'} ${Math.abs(a.target - a.previous.target)} points`],
     ['The log says', a.said],
     ['Source', `Log line written ${clock12(a.time)} New York time`],
@@ -631,7 +631,7 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
         ? `One log line this day, written ${todays[0].clock} New York time: \u201C${todays[0].text}\u201D`
         : `${count(todays.length, 'log line')} this day. The review stands on each in the order written. The feed records lines, not steps, so nothing else is acted out.`)];
   if (tab === 'room' || tab === 'side') {
-    const about = { dip: 'On the desk: a rail from the day\u2019s low to its high, with a pointer where the close sat.', calendar: 'On the desk: a month calendar. The bottom row is the month\u2019s last five market days, lit while it holds.', sizing: 'On the desk: a tube filled to the target share of the book.' }[kind];
+    const about = { dip: 'On the desk: a rail from the day\u2019s low to its high, with a pointer where the close sat.', calendar: 'On the desk: a month calendar. The bottom row is the month\u2019s last five market days, lit while it holds.', sizing: 'On the desk: a tube filled to the target share of the SPY allocation.' }[kind];
     return [tabs, lead, ...review,
       el('p', { class: 'small' }, about),
       el('p', { class: 'small' }, r.clock ? `The wall clock shows ${r.clock}, when this day\u2019s last log line was written.` : 'The wall clock has no hands: the log has no line for this day.'),
@@ -664,7 +664,7 @@ export function towerPanel({ data, states, starts, index, botId, tab, slip, span
       el('div', { class: 'stat' }, el('strong', {}, TITLE[kind]), el('span', {}, SOURCE[kind](m))),
       gap ? el('p', { class: 'empty' }, gap) : null,
       gap && last ? last : null,
-      facts([['Days shown', `${dayName(m.from)} to ${dayName(m.to)}`], ['Resolution', 'One mark a day'], ['Axis', kind === 'dip' ? 'Day\u2019s low (0) to day\u2019s high (1)' : kind === 'sizing' ? 'Share of the book, 0% to 100%' : 'Held or not held']]),
+      facts([['Days shown', `${dayName(m.from)} to ${dayName(m.to)}`], ['Resolution', 'One mark a day'], ['Axis', kind === 'dip' ? 'Day\u2019s low (0) to day\u2019s high (1)' : kind === 'sizing' ? 'Share of the SPY allocation, 0% to 100%' : 'Held or not held']]),
       el('label', { class: 'field', for: 'span' }, el('span', {}, 'Range'), select),
       el('p', { class: 'small' }, `${NO_BARS} ${PLOTTED[kind]}`),
     ];
