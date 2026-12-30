@@ -3,18 +3,25 @@
 Reads only: var/dry_run_log.csv (dip buyers and month-end) and the vol-target job's log.csv.
 Writes only: dashboard/city/data/live.json (ignored by git: it holds prices). No network, no broker.
 It never invents a day, a price or a trade: what is not in a log is not in the city.
-Known gap: the vol-target job runs at the same minute as the daily run, so its line for today can be
-missing when this runs. That bot then shows "No record for this day" until the next refresh.
-Run: python3 dashboard/city/feed.py   (the daily run calls it after logging)
+The vol-target job runs at the same minute as the daily run and can finish after it (2026-12-29: the daily run
+failed at once, this ran, and the vol-target line landed later and was never shown). So with --wait-vol N this
+writes at once, then watches the vol-target log for up to N seconds: it writes again whenever that log changes,
+and stops once a line dated today is in.
+It only ever re-reads the two logs: it never runs a strategy and never fills in a line that is not there. If the
+line never comes, that bot keeps "No record for this day". Running this again at any time is safe and picks up
+late lines; ops/launchd/com.devin.desk.city-feed.plist (not installed) would do that whenever either log changes.
+Run: python3 dashboard/city/feed.py [--wait-vol SECONDS]   (the daily run calls it after logging)
 """
 from __future__ import annotations
 
 import csv
+import fcntl
 import importlib.util
 import json
 import math
 import os
 import sys
+import time
 from datetime import date, datetime, timedelta
 from typing import Callable
 from pathlib import Path
@@ -193,14 +200,60 @@ def _calendar() -> Callable[[date], bool | None]:
     return is_open
 
 
-def main() -> int:
-    data = build(_rows(DESK_LOG), _rows(VOL_LOG), datetime.now(ZoneInfo("America/New_York")), _calendar())
-    tmp = OUT.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1, allow_nan=False), encoding="utf-8")
-    tmp.replace(OUT)
+ET = ZoneInfo("America/New_York")
+POLL = 10  # seconds between looks at the vol-target log while waiting
+
+
+def write(is_open: Callable[[date], bool | None]) -> None:
+    """Reads both logs and replaces the file in one step. One writer at a time: a second copy of this (the daily run's
+    and a watcher's can overlap) waits its turn, then reads the logs afresh, so the newest build is the one that stays."""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.with_suffix(".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = build(_rows(DESK_LOG), _rows(VOL_LOG), datetime.now(ET), is_open)
+        tmp = OUT.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(data, indent=1, allow_nan=False), encoding="utf-8")
+        tmp.replace(OUT)
     print(f"city feed: {len(data['days'])} days, {len(data['trades'])} trades -> {OUT}")
+
+
+def _stamp(path: Path) -> tuple[int, int] | None:
+    try:
+        s = path.stat()
+    except OSError:
+        return None
+    return s.st_mtime_ns, s.st_size
+
+
+def vol_logged(day: str) -> bool:
+    """True when the vol-target log holds a line dated `day`, whatever it says (a failure is a line too)."""
+    return any((r.get("ts_et") or "")[:10] == day for r in _rows(VOL_LOG))
+
+
+def main(argv: list[str]) -> int:
+    wait = 0
+    if len(argv) == 3 and argv[1] == "--wait-vol" and argv[2].isdigit():
+        wait = min(int(argv[2]), 3600)
+    elif len(argv) != 1:
+        print(__doc__)
+        return 2
+    is_open = _calendar()
+    write(is_open)
+    today = datetime.now(ET).date()
+    if not wait or is_open(today) is False or vol_logged(today.isoformat()):
+        return 0
+    end, seen = time.monotonic() + wait, _stamp(VOL_LOG)
+    while time.monotonic() < end and datetime.now(ET).date() == today:  # a laptop that sleeps into tomorrow stops waiting
+        time.sleep(POLL)
+        now = _stamp(VOL_LOG)
+        if now != seen:  # the log changed: show it, whatever day the new line carries (that job stamps its start time)
+            seen = now
+            write(is_open)
+        if vol_logged(today.isoformat()):
+            return 0
+    print(f"city feed: no vol-target line for {today} after waiting up to {wait} s; that bot shows no record for today")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

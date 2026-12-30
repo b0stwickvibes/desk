@@ -218,3 +218,114 @@ def test_a_skip_that_is_a_fault_reads_as_failed_and_no_room_to_buy_stays_a_decis
     state = {b["id"]: b["state"] for b in d["bots"]}
     assert said["ibs-qqq"] == "ERROR: could not decide: today's range is zero or unreadable" and state["ibs-qqq"] == "missed"
     assert said["ibs-spy"].endswith("no room to buy (room $0)") and state["ibs-spy"] == "watching"
+
+
+# ---------- a vol-target line that lands after the daily run (2026-12-29) ----------
+
+
+def _files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, day: str) -> tuple[Path, Path]:
+    import csv
+
+    desk, vol, out = tmp_path / "dry_run_log.csv", tmp_path / "vol.csv", tmp_path / "live.json"
+    with desk.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(HEAD)
+        w.writerow([f"{day} 15:48:50", day, "", "ERROR", "", "", "", "", "URLError: no network"])
+    vol.write_text("ts_et,action,vol20,spy,weight,note\n2026-12-28 15:58,BUY,0.2055,738.64,0.7298,BUY: private ticket text\n")
+    monkeypatch.setattr(feed, "DESK_LOG", desk)
+    monkeypatch.setattr(feed, "VOL_LOG", vol)
+    monkeypatch.setattr(feed, "OUT", out)
+    monkeypatch.setattr(feed, "_calendar", lambda: lambda d: d.weekday() < 5)
+    monkeypatch.setattr(feed, "datetime", type("Fixed", (datetime,), {"now": classmethod(lambda cls, tz=None: datetime(2026, 12, 29, 15, 49, tzinfo=tz))}))
+    return vol, out
+
+
+def _vol_bot(out: Path) -> dict:
+    return next(b for b in json.loads(out.read_text())["bots"] if b["id"] == feed.VOL)
+
+
+def test_a_late_vol_target_line_is_picked_up_without_running_anything(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    looks: list[str] = []
+
+    def nap(seconds: float) -> None:  # the other job finishes while the feed waits
+        looks.append(_vol_bot(out)["state"])
+        if len(looks) == 2:
+            with vol.open("a") as f:
+                f.write("2026-12-29 15:48,HOLD,0.205,736.27,0.7298,target 73% within band of 73%\n")
+
+    monkeypatch.setattr(feed.time, "sleep", nap)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    assert looks == ["norecord", "norecord"]  # written at once, with the gap shown as a gap
+    bot = _vol_bot(out)
+    assert bot["state"] == "holding" and bot["note"] == "target 73% in SPY: no change today"
+    data = json.loads(out.read_text())
+    assert [b["state"] for b in data["bots"] if b["id"] in feed.DESK_BOTS] == ["missed"] * 3  # the failed run stays failed
+    assert "private ticket" not in out.read_text()
+
+
+def test_a_vol_target_line_that_never_comes_stays_no_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    _, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    ticks = iter(range(0, 10_000, 200))
+    monkeypatch.setattr(feed.time, "monotonic", lambda: next(ticks))
+    monkeypatch.setattr(feed.time, "sleep", lambda s: None)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    assert _vol_bot(out)["state"] == "norecord" and _vol_bot(out)["note"] is None  # nothing invented
+    assert "no vol-target line for 2026-12-29 after waiting up to 600 s" in capsys.readouterr().out
+
+
+def test_the_feed_does_not_wait_when_the_line_is_there_or_no_wait_was_asked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+
+    def never(seconds: float) -> None:
+        raise AssertionError("waited")
+
+    monkeypatch.setattr(feed.time, "sleep", never)
+    assert feed.main(["feed.py"]) == 0 and _vol_bot(out)["state"] == "norecord"
+    with vol.open("a") as f:
+        f.write("2026-12-29 15:48,ERROR,,,,URLError\n")  # a failure line is still a line: no waiting, and it reads as failed
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0 and _vol_bot(out)["state"] == "missed"
+    assert feed.main(["feed.py", "--wait-vol", "soon"]) == 2
+    assert not list(tmp_path.glob("*.tmp"))  # no half-written file is left beside it
+
+
+def test_the_feed_does_not_wait_on_a_shut_day_and_stops_when_the_day_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    _, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    monkeypatch.setattr(feed, "_calendar", lambda: lambda d: False)
+
+    def never(seconds: float) -> None:
+        raise AssertionError("waited")
+
+    monkeypatch.setattr(feed.time, "sleep", never)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    monkeypatch.setattr(feed, "_calendar", lambda: lambda d: True)
+    ticks = iter(range(0, 10_000, 100))
+    monkeypatch.setattr(feed.time, "monotonic", lambda: next(ticks))
+    days = iter([29, 29, 29, 30, 30, 30, 30, 30, 30, 30])  # the laptop sleeps during the first nap and wakes the next day
+    monkeypatch.setattr(feed, "datetime", type("Moving", (datetime,), {"now": classmethod(lambda cls, tz=None: datetime(2026, 12, next(days), 15, 49, tzinfo=tz))}))
+    naps: list[float] = []
+    monkeypatch.setattr(feed.time, "sleep", naps.append)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0 and len(naps) == 1
+    assert _vol_bot(out)["state"] == "norecord" and "no vol-target line for 2026-12-29" in capsys.readouterr().out
+
+
+def test_any_change_to_the_vol_target_log_is_shown_while_waiting_even_a_line_dated_another_day(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    writes: list[int] = []
+    real = feed.write
+    monkeypatch.setattr(feed, "write", lambda is_open: writes.append(1) or real(is_open))
+    naps: list[float] = []
+
+    def nap(seconds: float) -> None:
+        naps.append(seconds)
+        if len(naps) == 2:  # that job stamps its start time: a run that slept can land a line dated an earlier day
+            with vol.open("a") as f:
+                f.write("2026-12-28 16:10,ERROR,,,,URLError\n")
+        if len(naps) == 4:
+            with vol.open("a") as f:
+                f.write("2026-12-29 15:48,HOLD,0.205,736.27,0.7298,target 73% within band of 73%\n")
+
+    monkeypatch.setattr(feed.time, "sleep", nap)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    assert len(writes) == 3 and len(naps) == 4  # at once, on the other-day line, on today's line; no rewrite when nothing changed
+    assert _vol_bot(out)["state"] == "holding"

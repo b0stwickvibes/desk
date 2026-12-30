@@ -21,6 +21,8 @@ var/
 # Paper City live feed (built from the daily log; holds prices; never commit)
 dashboard/city/data/live.json
 dashboard/city/data/live.tmp
+dashboard/city/data/live.*.tmp
+dashboard/city/data/live.lock
 
 # Yearly Leader is a separate local paper record, never a demo fixture.
 dashboard/city/data/yearly.json
