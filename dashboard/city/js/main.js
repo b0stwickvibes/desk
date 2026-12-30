@@ -1,3 +1,4 @@
+import { towerIcon } from './tower-icons.js';
 import { strategies } from './strategies.js';
 import { gauge } from './gauges.js';
 import { loadYearly, demoYearly } from './yearly-data.js';
@@ -334,6 +335,7 @@ function open(id, quiet = false) {
   if (!quiet) endGuide(false);
   leaveDoors();
   if (inside) exitTower(true);
+  const fromDetail = document.body.hasAttribute('data-detail');
   const leaving = !VIEWS.some(([v]) => v === cam); // the camera is at a building or a crew member
   if (id === 'home' && !quiet) section = 'Overview';
   view = id;
@@ -349,7 +351,13 @@ function open(id, quiet = false) {
     scene?.setView(id);
   }
   if (quiet) return;
-  if (view !== 'home' && narrow()) $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  if (fromDetail && narrow() && view === 'home') {
+    const top = document.querySelector('header.top').getBoundingClientRect().height;
+    window.scrollBy({ top: $('panel').getBoundingClientRect().top - top, behavior: 'instant' });
+    $('panel-head').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  } else if (narrow() && isBot(view) && !guide) {
+    $('panel-head').querySelector('h2').focus({ preventScroll: true });
+  } else if (narrow() && view !== 'home') $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
 /** Keep the address in step with what is open, so the page can be linked to or reloaded in place. A tour's own stops leave it alone. */
@@ -443,6 +451,7 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
   view = id;
   cam = id;
   inside = id;
+  document.body.removeAttribute('data-detail');
   tab = to;
   slip = null;
   cancelReplay();
@@ -720,6 +729,7 @@ const stateKey = (b, s = states[index]) => (!begun(b, s) ? 'notstarted' : b.note
 const words = (b, s) => (s.shut ? 'Market closed' : !begun(b, s) ? 'Not started yet'
   : b.note == null ? 'No record' : b.state === 'missed' ? 'Check failed'
   : b.state === 'resting' ? 'Waiting' : b.state === 'watching' ? 'Watching'
+  : b.id === 'month-tlt' && b.state === 'holding' ? (b.position?.days === 0 ? 'Bought today' : 'Holding bonds')
   : b.sizer && b.target != null ? (/size changed/i.test(b.note) ? 'Adjusted' : 'Held') + ' · ' + b.target + '% of SPY portion'
   : stateWords(b));
 const fill = (node, glyph, name, state, extra, key = '') => {
@@ -869,12 +879,22 @@ function updatePanel(s) {
   const body = $('panel-body');
   const hadFocus = $('panel').contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
+  const detail = bot && !inside && !guide;
+  document.body.toggleAttribute('data-detail', !!detail);
+  $('panel').dataset.strategy = bot?.id ?? '';
   const title = bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'City dashboard';
   $('panel-head').replaceChildren(...[
     el('div', { class: 'row' },
       // inside a room the one way out is the Exit beside the room's views; the panel keeps its own only when the room cannot be drawn
       view === 'home' || (inside && insideShown && scene && !roomProblem) ? null : el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => (inside && insideShown ? exitTower() : open('home')) }, inside && insideShown ? 'Exit tower' : 'Overview'),
-      el('h2', {}, title)),
+      detail ? el('button', { type: 'button', class: 'to-city', 'data-focus': 'city', onclick: () => {
+        open('home', true);
+        mark();
+        setCam('skyline');
+        window.scrollTo(0, 0);
+        $('views').querySelector('[data-cam="skyline"]')?.focus({ preventScroll: true });
+      } }, 'View city ↗') : null,
+      el('h2', { tabindex: '-1' }, detail ? towerIcon(bot.id) : null, title)),
     el('p', { class: 'asof' }, el('strong', {}, dayName(s.date)), s.latest ? ' \u00B7 newest day in the file' : ' \u00B7 replay of an earlier day',
       s.latest ? null : el('button', { type: 'button', class: 'link', 'data-focus': 'newest', onclick: () => go(states.length - 1, true) }, 'Newest')),
     view === 'home' ? el('div', { class: 'city-tabs', role: 'group', 'aria-label': 'Dashboard sections' },
@@ -903,6 +923,7 @@ function updatePanel(s) {
   if (key !== panelKey) {
     panelKey = key;
     body.scrollTop = 0;
+    $('panel').scrollTop = 0;
   }
   if (hadFocus) $('panel').querySelector(`[data-focus="${hadFocus}"]`)?.focus({ preventScroll: true });
 }
@@ -977,7 +998,7 @@ function overview(s) {
     el('button', { class: 'city-row', type: 'button', 'data-focus': id, 'data-fault': fault,
       'data-strategy': id,
       onclick: act, disabled: !act, onfocus: () => peek(id), onblur: () => reveal === id && peek(null) },
-    el('span', {}, el('strong', {}, name), el('small', {}, code)),
+    towerIcon(id), el('span', {}, el('strong', {}, name), el('small', {}, code)),
     el('span', { class: 'city-decision' }, status), act ? el('i', { 'aria-hidden': 'true' }, '›') : null);
   return [
     daySummary(s),
@@ -1231,10 +1252,12 @@ function payBook(s) {
 function botPanel(b, s) {
   const r = reading(data, s, b.id, starts);
   const info = strategies[b.id];
+  const decision = r.outcome === 'kept' ? 'Allocation unchanged'
+    : r.outcome === 'resized' ? 'Allocation updated' : words(b, s);
   const out = [
     el('p', { class: 'city-purpose' }, info.purpose),
     el('div', { class: 'city-deck' },
-      el('div', { class: 'city-heading' }, el('strong', {}, words(b, s)), el('small', {}, info.code)),
+      el('div', { class: 'city-heading', 'data-fault': ['missed', 'norecord'].includes(r.what) }, el('strong', {}, decision), el('small', {}, info.code)),
       r.what === 'missed' ? el('p', {}, 'No decision recorded. See run details below.') : null,
       el('div', { class: 'city-gauge-wrap' }, gauge(s, b, r))),
     el('button', { type: 'button', class: 'primary enter', 'data-focus': 'enter', onclick: () => enterTower(b.id) }, 'Enter tower'),
