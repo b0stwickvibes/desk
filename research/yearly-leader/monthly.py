@@ -31,6 +31,7 @@ WORST_PICK, EARLY_STOP = 4_000.0, 0.5
 GAP_DAYS = 10  # a stock whose prices end within this many days of the page's day has a data gap, not a confirmed stop
 OLDEST = date(2015, 12, 1)  # where the search for a company's first price starts, as in year_end.py
 FIRST_PICK_YEAR = 2027  # the first January of the clean record
+LAST_PICK_YEAR = 2031  # the last January of the clean record (PROPOSAL.md, Part 2)
 LIST_DAYS = 120  # the index list's last change may be this many days before the page's day; older and the race is not shown
 LATE_DAYS = 4  # the index fund's latest close may be this many days before the day asked for (weekends, holidays)
 
@@ -399,9 +400,9 @@ def build(asof: date, key: str, secret: str) -> tuple[str, int]:
         else:
             # a January whose buy day is over should have a saved pick; a missed save is said out loud, never left looking normal
             have = {p.year for p in saved}
-            unsaved = [b for b in range(FIRST_PICK_YEAR, latest.year + 1) if b in sessions and sessions[b][0] < latest and b not in have]
+            unsaved = [b for b in range(FIRST_PICK_YEAR, min(latest.year, LAST_PICK_YEAR) + 1) if b in sessions and sessions[b][0] < latest and b not in have]
             if unsaved:
-                problems.append(f"The clean record: no pick is saved for January {', '.join(map(str, unsaved))}, though that buy day has passed. The pick step (pick.py) has not been run with --save.")
+                problems.append(f"The clean record: no pick is saved for January {', '.join(map(str, unsaved))}, though the first trading day of that January has passed. No pick has been saved by the pick step (pick.py).")
             if saved:
                 clean = attempt("The clean record", lambda: record_from_market(saved, funds, changes, sessions, latest, key, secret))
             elif unsaved:

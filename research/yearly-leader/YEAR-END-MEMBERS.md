@@ -190,6 +190,18 @@ close of the year's last trading day.
     no order.
   - Changed 2026-12-30: a second script that does not finish in two minutes is a plain refusal with nothing saved,
     and the saved pick also records the names passed over for no price on the buy day.
+- **The late-pick rule is enforced, built 2026-12-30 on Devin's word** ("Enforce the late-pick rule ...; look runs
+  January 1"). `PROPOSAL.md` Part 2 says a pick not made on the first trading day of January is made at the close of
+  the first trading day on which it is, marked late, and never written in afterwards at an earlier price.
+  - The first time `pick.py` works out a year's pick it stamps the day in `pick_seen.json` (the ranked names and a
+    date, no prices). The stamp is written once and never changed. This is the only thing a look writes.
+  - Stamped on or before the first trading day of January: bought at that day's close. Stamped later: bought at the
+    close of the first trading day on or after the stamp, saved with `late: true` and the count of trading days late.
+    More than five trading days late is refused without `--reason "..."`, which is saved with the pick.
+  - A later ranking that differs from the stamped one stops the save; a person has to look.
+  - Limits: the stamp is a file on the laptop, so it is only as trustworthy as the laptop; committing it on the day
+    of the look gives it a dated record in Git. The second script still does not check the buy day.
+  - `pick.py` refuses any year after 2031, the last January of the paper record.
 - **The look was approved by Devin on 2026-12-29**: "Yes, run the look after January 1". That covers `pick.py 2027`
   without `--save`, on real prices with the paper data key, on or after January 1, 2027. It does not cover the save
   (`--save`), which is asked for after the look has been read, and it does not cover a real run of the monthly page.

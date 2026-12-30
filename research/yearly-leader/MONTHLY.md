@@ -114,6 +114,8 @@ requests only, nothing saved and no price series kept in Git. Two requests for t
   approved on 2026-12-29, so the line now says the first paper purchase is at the January 4, 2027 close.
 - Changed 2026-12-30: once a January's buy day has passed with no pick saved for it, the page says so at its end
   and counts it as something that could not be checked. A missed save no longer looks like a normal page.
+  The flag starts the day after January's first trading day and stops after January 2031, the last pick of the
+  paper record. It does not know if the track is closed early; that would need a change here.
 
 ## Details fixed on 2026-12-28 with the code
 

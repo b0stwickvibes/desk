@@ -380,7 +380,7 @@ def test_a_missed_save_is_said_out_loud(tmp_path: Path, monkeypatch: pytest.Monk
     _setup(monkeypatch, tmp_path)
     monkeypatch.setattr(monthly, "FIRST_PICK_YEAR", 2024)  # the made-up prices end in 2024, so the clean record is made to start there
     text, code = monthly.build(ASOF, "PKfake", "fakesecret")
-    assert code == 1 and "no pick is saved for January 2024, though that buy day has passed" in text
+    assert code == 1 and "no pick is saved for January 2024, though the first trading day of that January has passed" in text
     assert "No pick has been saved, though the first paper purchase was due" in text and "saved yet" not in text
     assert "| Hold |" in text and "1. AAA" in text  # the rest of the page is still shown
 
@@ -393,3 +393,19 @@ def test_a_later_january_without_a_pick_is_flagged_beside_the_saved_ones(tmp_pat
     text, code = monthly.build(ASOF, "PKfake", "fakesecret")
     assert code == 1 and "no pick is saved for January 2024" in text and "January 2023," not in text
     assert text.count("| Hold |") == 2  # the saved pick's record is still shown
+
+
+def test_the_buy_day_itself_is_not_yet_a_missed_save(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(monthly, "FIRST_PICK_YEAR", 2024)
+    on_the_day, _ = monthly.build(D(2024, 1, 1), "PKfake", "fakesecret")  # the made-up year's first trading day
+    day_after, _ = monthly.build(D(2024, 1, 2), "PKfake", "fakesecret")
+    assert "no pick is saved for January" not in on_the_day and "no pick is saved for January 2024" in day_after
+
+
+def test_no_pick_is_asked_for_after_the_last_january(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _setup(monkeypatch, tmp_path)
+    monkeypatch.setattr(monthly, "FIRST_PICK_YEAR", 2022)
+    monkeypatch.setattr(monthly, "LAST_PICK_YEAR", 2023)
+    text, _ = monthly.build(ASOF, "PKfake", "fakesecret")
+    assert "no pick is saved for January 2022, 2023, though" in text and "2024, though" not in text
