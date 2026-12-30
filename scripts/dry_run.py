@@ -14,6 +14,16 @@ The TLT step runs after IBS and on its own: a bad TLT quote logs a TLT ERROR row
 Paper results here are before costs and leave misses out; the study charged 2 bp a side and -10% for a missing
 exit, so the two are not directly comparable. R3 failed its 2022-2026 exam: this log watches a near-miss.
 
+When the network is slow to come up (launchd starts this the moment the laptop wakes), the first price request
+fails with a name-lookup error. So before a due run, main() waits a bounded number of times for the price source to
+answer (wait_for_quotes). The wait decides nothing and keeps no price: run() takes its own clock and its own prices
+afterwards, so the time-of-day window, the price freshness check and the once-a-day guard are exactly as before.
+If the source does not answer within those tries or before the window shuts, or the laptop sleeps into another day while waiting, the day
+gets one ERROR row with the reason and nothing else. A failed day is never rebuilt later.
+What this does NOT fix (2026-12-28 and 12-29): a laptop asleep on battery wakes for two seconds at a time and goes
+back to sleep whatever this process asks, so the run starts late or never gets a network. Those days still fail,
+honestly. Being awake before 15:45 is a power-setting or host decision, not something this script can do.
+
 State and log live in var/ (ignored by git; raw prices never go into git).
 Exit 0 = ran or market shut, 2 = refused or failed (the log row says why).
 """
@@ -25,6 +35,8 @@ import json
 import os
 import subprocess
 import sys
+import time as clock
+import urllib.error
 import urllib.request
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -48,6 +60,9 @@ PRETEND_EQUITY = 10_000.0  # share counts only; results are judged in percent a 
 HOLIDAYS_2027 = [date(2027, m, d) for m, d in [(1, 1), (1, 18), (2, 15), (3, 26), (5, 31), (6, 18), (7, 5), (9, 6), (11, 25), (12, 24)]]
 EARLY_CLOSE_2027 = {date(2027, 11, 26)}
 MONTH_END_SYMBOL = "TLT"
+RETRY_WAITS = (10, 20, 30, 45, 60)  # seconds between tries before the run: under three minutes, and a 15:45 start has five
+VOL_WAIT = 600  # seconds the city feed waits for the vol-target job's line for today before giving up
+SCHEDULED = time(15, 45)  # when launchd starts this job (ops/launchd/com.devin.desk.dry-run.plist)
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=1d"
 
 
@@ -132,6 +147,78 @@ def fetch(symbol: str) -> dict:
             "asof": datetime.fromtimestamp(m["regularMarketTime"], ET)}
 
 
+def transient(exc: BaseException) -> bool:
+    """A failure that waiting can cure: no network yet, a timeout, a busy server. "No" from the server is not one."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code >= 500 or exc.code == 429
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
+def window_end(at: datetime) -> datetime | None:
+    """When today's run window shuts, or None on a shut day or a day the calendar cannot place."""
+    try:
+        shut = close_time(at.date())
+    except static_calendar.CalendarUnknown:
+        return None
+    return None if shut is None else datetime.combine(at.date(), shut, tzinfo=ET) - plan_mod.WINDOW_SHUTS
+
+
+def wait_for_quotes(fetch=fetch, sleep=clock.sleep, waits: tuple[int, ...] = RETRY_WAITS, now=lambda: datetime.now(ET)) -> tuple[str, str | None]:
+    """Before the run: ask the price source for one quote, waiting between a bounded number of tries.
+    Returns (outcome, first failure). Outcome is "answered", "gave up" (still no answer when the tries or the window ran
+    out) or "not a network fault" (waiting cannot help; the run reports it). It keeps no price and decides nothing."""
+    symbol = plan_mod.ibs.SIGNAL[sorted(plan_mod.SYMBOLS)[0]]
+    first = None
+    for wait in (*waits, None):
+        try:
+            fetch(symbol)
+            return "answered", first
+        except Exception as exc:  # noqa: BLE001 - only sorted into "wait" or "let the run report it"
+            if not transient(exc):
+                return "not a network fault", first
+            first = first or f"{type(exc).__name__}: {exc}"[:160]
+        at = now().astimezone(ET)
+        end = window_end(at)
+        if wait is None or end is None or at >= end:
+            return "gave up", first
+        sleep(min(wait, max(1, int((end - at).total_seconds()))))  # never sleeps past the end of the window
+    return "gave up", first
+
+
+def due(now: datetime) -> bool:
+    """True when run() would go on to read prices: an open day that has not already run. Any doubt counts as due."""
+    try:
+        if close_time(now.date()) is None:
+            return False
+        path = VAR / "dry_run_state.json"
+        return not path.exists() or json.loads(path.read_text(encoding="utf-8")).get("last_day") != now.date().isoformat()
+    except Exception:  # noqa: BLE001 - run() meets the same trouble and writes it down
+        return True
+
+
+def main(*, fetch=fetch, notify=None, sleep=clock.sleep, now=lambda: datetime.now(ET)) -> int:
+    """The scheduled job: wait for the network if a run is due, then run with a clock read after the wait."""
+    notify = notify or banner
+    started = now().astimezone(ET)
+    if not due(started):
+        return run(started, fetch=fetch, notify=notify)  # a shut day or a second start: no prices are read, so no waiting
+    outcome, first = wait_for_quotes(fetch, sleep, now=now)
+    after = now().astimezone(ET)
+    print(f"dry run: started {started:%Y-%m-%d %H:%M:%S} ET; price source: {outcome} at {after:%Y-%m-%d %H:%M:%S} ET" + (f"; first failure: {first}" if first else ""))
+    if outcome == "gave up" or after.date() != started.date():
+        if not due(started):  # another start finished this day while this one waited: its rows stand, nothing is added
+            print(f"dry run: {started:%Y-%m-%d} was run by another start meanwhile; nothing logged")
+            return 0
+        # the day it started on failed; say so on that day, with the reason, and decide nothing. Never run on a later day's clock.
+        why = first or "the price source did not answer"
+        if after.date() != started.date():
+            why += f"; the laptop then slept until {after:%Y-%m-%d %H:%M} ET"
+        _log(after, started.date(), [["", "ERROR", "", "", "", "", why[:200]]])
+        notify(f"NO PLAN: {why[:120]}")
+        return 2
+    return run(after, fetch=fetch, notify=notify)  # its own prices, and a clock read after the wait: no check is loosened
+
+
 def banner(text: str) -> None:
     script = ["-e", "on run a", "-e", 'display notification (item 1 of a) with title "Desk dry run"', "-e", "end run"]
     try:
@@ -210,15 +297,23 @@ def run(now: datetime, *, fetch=fetch, notify=banner) -> int:
     return 2 if me_failed else 0
 
 
-def city_feed() -> None:
-    """Refresh the file Paper City shows. Never changes the run's result: a failure is printed, nothing else."""
+def feed_wait(began: datetime) -> int:
+    """How long the city feed may wait for the vol-target line. A start before the scheduled minute (by hand, or a
+    missed start firing on wake) must be gone before launchd's own start, which is skipped while a copy still runs."""
+    return VOL_WAIT if began.astimezone(ET).time() >= SCHEDULED else 0
+
+
+def city_feed(wait: int = VOL_WAIT) -> None:
+    """Refresh the file Paper City shows. Never changes the run's result: a failure is printed, nothing else.
+    The feed writes at once, then waits (bounded) for the vol-target job's line for today and writes again when it lands."""
     try:
-        subprocess.run([sys.executable, "-I", str(ROOT / "dashboard/city/feed.py")], check=True, timeout=60)
+        subprocess.run([sys.executable, "-I", str(ROOT / "dashboard/city/feed.py"), *(["--wait-vol", str(wait)] if wait else [])], check=True, timeout=wait + 120)
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"city feed not refreshed: {type(exc).__name__}")
 
 
 if __name__ == "__main__":
-    code = run(datetime.now(ET))
-    city_feed()
+    began = datetime.now(ET)
+    code = main()
+    city_feed(feed_wait(began))
     raise SystemExit(code)

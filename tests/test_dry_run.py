@@ -260,3 +260,172 @@ def test_a_sale_is_counted_at_the_traded_funds_prices(tmp_path, monkeypatch) -> 
     assert dr.run(nxt, fetch=at(nxt, (620.0, 605.0, 619.0), (256.0, 252.0, 255.0)), notify=lambda _t: None) == 0
     sale = next(r for r in _rows(tmp_path) if r["action"] == "sell")
     assert (sale["symbol"], sale["price"], sale["result_pct"]) == ("QQQM", "255.0", "2.0")   # 250 -> 255, not QQQ's 601.5 -> 619
+
+
+# ---------- waiting for the price source before a due run (name-lookup failures when the network is slow to come up) ----------
+
+GOOD = ((612.0, 600.0, 601.5), (690.0, 684.0, 687.0))
+
+
+def _no_network(*a):
+    import socket
+    import urllib.error
+
+    raise urllib.error.URLError(socket.gaierror(8, "nodename nor servname provided, or not known"))
+
+
+def test_the_wait_retries_a_name_lookup_failure_a_bounded_number_of_times(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    slept: list[int] = []
+    tries = {"n": 0}
+
+    def flaky(symbol):
+        tries["n"] += 1
+        if tries["n"] <= 2:
+            _no_network()
+        return {"close": 1.0}
+
+    outcome, first = dr.wait_for_quotes(flaky, slept.append, now=lambda: NOW)
+    assert outcome == "answered" and "nodename nor servname" in first and slept == [10, 20] and tries["n"] == 3
+    slept.clear()
+    outcome, first = dr.wait_for_quotes(_no_network, slept.append, now=lambda: NOW)
+    assert outcome == "gave up" and "nodename nor servname" in first and slept == list(dr.RETRY_WAITS) and sum(dr.RETRY_WAITS) < 180
+    assert not (tmp_path / "dry_run_log.csv").exists() and not (tmp_path / "dry_run_state.json").exists()  # the wait writes nothing
+
+
+def test_the_wait_stops_at_the_window_and_sorts_failures(tmp_path, monkeypatch) -> None:
+    import urllib.error
+
+    dr = _runner(tmp_path, monkeypatch)
+    slept: list[int] = []
+    assert dr.wait_for_quotes(_no_network, slept.append, now=lambda: NOW.replace(minute=50))[0] == "gave up" and slept == []  # 15:50: over
+    assert dr.wait_for_quotes(_no_network, slept.append, now=lambda: NOW.replace(minute=49, second=55))[0] == "gave up"
+    assert slept == [5] * len(dr.RETRY_WAITS)  # five seconds before the window shuts: no sleep runs past it
+
+    def refused(symbol):
+        raise urllib.error.HTTPError("u", 404, "no", None, None)
+
+    def odd(symbol):
+        raise KeyError("chart")
+
+    slept.clear()
+    assert dr.wait_for_quotes(refused, slept.append, now=lambda: NOW) == ("not a network fault", None)
+    assert dr.wait_for_quotes(odd, slept.append, now=lambda: NOW) == ("not a network fault", None) and slept == []
+    assert dr.transient(urllib.error.HTTPError("u", 503, "busy", None, None)) and dr.transient(urllib.error.HTTPError("u", 429, "slow", None, None))
+    assert dr.transient(TimeoutError()) and not dr.transient(ValueError()) and not dr.transient(urllib.error.HTTPError("u", 403, "no", None, None))
+
+
+def _clock(*times):
+    """A clock that gives each time once, then keeps giving the last."""
+    left = list(times)
+    return lambda: left.pop(0) if len(left) > 1 else left[0]
+
+
+def test_the_job_waits_then_runs_on_a_clock_read_after_the_wait(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    after = NOW + timedelta(seconds=40)
+    tries = {"n": 0}
+    quotes = _quotes(after, *GOOD)
+
+    def flaky(symbol):
+        tries["n"] += 1
+        if tries["n"] == 1:
+            _no_network()
+        return quotes(symbol)
+
+    seen: list[datetime] = []
+    real_run = dr.run
+    monkeypatch.setattr(dr, "run", lambda now, **kw: seen.append(now) or real_run(now, **kw))
+    assert dr.main(fetch=flaky, notify=lambda s: None, sleep=lambda s: None, now=_clock(NOW, NOW, after)) == 0
+    assert seen == [after]  # not the time the job started: the window and freshness checks see the real time
+    assert {r["symbol"] for r in _rows(tmp_path)} >= {"QQQM", "SPYM"} and "ERROR" not in [r["action"] for r in _rows(tmp_path)]
+
+
+def test_a_source_that_answers_only_after_the_window_is_refused_by_the_same_window(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    late = NOW.replace(minute=51)
+    tries = {"n": 0}
+
+    def flaky(symbol):
+        tries["n"] += 1
+        if tries["n"] == 1:
+            _no_network()
+        return _quotes(late, *GOOD)(symbol)
+
+    assert dr.main(fetch=flaky, notify=lambda s: None, sleep=lambda s: None, now=_clock(NOW, NOW, late)) == 2
+    assert "the plan only runs 15:40 to 15:50" in _rows(tmp_path)[0]["note"] and not (tmp_path / "dry_run_state.json").exists()
+
+
+def test_a_day_with_no_network_is_one_error_row_on_that_day_and_never_a_decision(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    said: list[str] = []
+    assert dr.main(fetch=_no_network, notify=said.append, sleep=lambda s: None, now=lambda: NOW) == 2
+    rows = _rows(tmp_path)
+    assert [(r["day"], r["symbol"], r["action"]) for r in rows] == [("2026-12-08", "", "ERROR")] and "nodename nor servname" in rows[0]["note"]
+    assert not (tmp_path / "dry_run_state.json").exists() and "NO PLAN" in said[0]  # no book and no last_day: nothing pretends the day ran
+
+
+def test_a_laptop_that_sleeps_into_the_next_day_fails_the_day_it_started_on(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    next_morning = (NOW + timedelta(days=1)).replace(hour=9, minute=0)
+    tries = {"n": 0}
+
+    def flaky(symbol):  # no network at 15:45; the laptop sleeps in the wait and the network is back the next morning
+        tries["n"] += 1
+        if tries["n"] == 1:
+            _no_network()
+        return _quotes(next_morning, *GOOD)(symbol)
+
+    assert dr.main(fetch=flaky, notify=lambda s: None, sleep=lambda s: None, now=_clock(NOW, NOW, next_morning)) == 2
+    rows = _rows(tmp_path)
+    assert [(r["day"], r["action"]) for r in rows] == [("2026-12-08", "ERROR")]  # the failed day is on record as failed, not missing
+    assert "slept until 2026-12-09" in rows[0]["note"] and not (tmp_path / "dry_run_state.json").exists()
+
+
+def test_no_waiting_on_a_shut_day_or_a_second_start_and_the_day_never_runs_twice(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    holiday = datetime(2026, 12, 25, 15, 45, tzinfo=ET)
+    assert dr.main(fetch=_no_network, notify=lambda s: None, sleep=lambda s: 1 / 0, now=lambda: holiday) == 0
+    assert [r["action"] for r in _rows(tmp_path)] == ["CLOSED"]
+    good = _quotes(NOW, *GOOD)
+    assert dr.main(fetch=good, notify=lambda s: None, sleep=lambda s: None, now=lambda: NOW) == 0
+    before = len(_rows(tmp_path))
+    assert dr.main(fetch=_no_network, notify=lambda s: None, sleep=lambda s: 1 / 0, now=lambda: NOW) == 0  # already ran: no prices read, no error
+    rows = _rows(tmp_path)
+    assert len(rows) == before + 1 and rows[-1]["action"] == "SKIP" and "ERROR" not in [r["action"] for r in rows]
+
+
+def test_the_daily_run_asks_the_feed_to_wait_for_the_vol_target_line(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    calls: list[tuple] = []
+    monkeypatch.setattr(dr.subprocess, "run", lambda cmd, **kw: calls.append((cmd, kw)))
+    dr.city_feed()
+    cmd, kw = calls[0]
+    assert cmd[-2:] == ["--wait-vol", str(dr.VOL_WAIT)] and cmd[-3].endswith("dashboard/city/feed.py") and kw["timeout"] > dr.VOL_WAIT
+    dr.city_feed(0)
+    assert calls[1][0][-1].endswith("dashboard/city/feed.py")  # no waiting asked for
+    # a start before 15:45 must not still be alive at launchd's own start, so it does not wait for the other job
+    assert dr.feed_wait(NOW) == dr.VOL_WAIT and dr.feed_wait(NOW.replace(minute=38)) == 0 and dr.feed_wait(NOW.replace(hour=16, minute=20)) == dr.VOL_WAIT
+    assert "city_feed(feed_wait(began))" in (ROOT / "scripts/dry_run.py").read_text().split('if __name__ == "__main__":')[1]
+    assert "main()" in (ROOT / "scripts/dry_run.py").read_text().split('if __name__ == "__main__":')[1]
+
+
+def test_a_start_that_gives_up_after_another_start_ran_the_day_adds_no_error_row(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    good = _quotes(NOW, *GOOD)
+
+    def other_start_runs(seconds) -> None:  # a second start (by hand) completes the day while this one is waiting
+        if not (tmp_path / "dry_run_state.json").exists():
+            assert dr.run(NOW, fetch=good, notify=lambda s: None) == 0
+
+    assert dr.main(fetch=_no_network, notify=lambda s: 1 / 0, sleep=other_start_runs, now=lambda: NOW) == 0
+    rows = _rows(tmp_path)
+    assert "ERROR" not in [r["action"] for r in rows] and {r["symbol"] for r in rows} >= {"QQQM", "SPYM"}  # the good day stays good
+
+
+def test_the_gave_up_row_is_stamped_when_it_was_written(tmp_path, monkeypatch) -> None:
+    dr = _runner(tmp_path, monkeypatch)
+    after = NOW + timedelta(minutes=2, seconds=45)
+    assert dr.main(fetch=_no_network, notify=lambda s: None, sleep=lambda s: None, now=_clock(NOW, after)) == 2
+    row = _rows(tmp_path)[0]
+    assert row["logged_et"].startswith("2026-12-08 15:47:45") and row["day"] == "2026-12-08" and row["action"] == "ERROR"

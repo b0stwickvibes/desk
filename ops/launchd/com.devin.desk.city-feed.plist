@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- NOT INSTALLED. Rebuilds Paper City's file whenever either daily log changes, so a line that lands late is
+     shown whichever job finished first. It only re-reads the two logs: no network, no broker, no keys, no strategy run.
+     Install (Devin's yes first): copy to ~/Library/LaunchAgents, then
+       launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.devin.desk.city-feed.plist
+     Remove: launchctl bootout gui/$UID/com.devin.desk.city-feed, then delete the copy. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.devin.desk.city-feed</string>
+  <key>WorkingDirectory</key><string>/Users/devin/claude-os/projects/desk</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/devin/claude-os/projects/gap-go-v2/.venv/bin/python</string>
+    <string>-I</string>
+    <string>/Users/devin/claude-os/projects/desk/dashboard/city/feed.py</string>
+  </array>
+  <key>WatchPaths</key>
+  <array>
+    <string>/Users/devin/claude-os/projects/desk/var/dry_run_log.csv</string>
+    <string>/Users/devin/claude-os/scripts/voltarget/log.csv</string>
+  </array>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/devin/Library/Logs/desk-city-feed.log</string>
+  <key>StandardErrorPath</key><string>/Users/devin/Library/Logs/desk-city-feed.log</string>
+</dict>
+</plist>

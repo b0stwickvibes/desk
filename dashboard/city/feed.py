@@ -3,18 +3,27 @@
 Reads only: var/dry_run_log.csv (dip buyers and month-end) and the vol-target job's log.csv.
 Writes only: dashboard/city/data/live.json (ignored by git: it holds prices). No network, no broker.
 It never invents a day, a price or a trade: what is not in a log is not in the city.
-Known gap: the vol-target job runs at the same minute as the daily run, so its line for today can be
-missing when this runs. That bot then shows "No record for this day" until the next refresh.
-Run: python3 dashboard/city/feed.py   (the daily run calls it after logging)
+The vol-target job runs at the same minute as the daily run and can finish after it (2026-12-29: the daily run
+failed at once, this ran, and the vol-target line landed later and was never shown). So with --wait-vol N this
+writes at once, then watches the vol-target log for up to N seconds: it writes again whenever that log differs
+from the one the published file was built from, and stops only once a published file holds a line dated today.
+It only ever re-reads the two logs: it never runs a strategy and never fills in a line that is not there. If the
+line never comes, that bot keeps "No record for this day". Running this again at any time is safe and picks up
+late lines; ops/launchd/com.devin.desk.city-feed.plist (not installed) would do that whenever either log changes.
+Run: python3 dashboard/city/feed.py [--wait-vol SECONDS]   (the daily run calls it after logging)
 """
 from __future__ import annotations
 
 import csv
+import fcntl
 import importlib.util
+import io
 import json
 import math
 import os
 import sys
+import threading
+import time
 from datetime import date, datetime, timedelta
 from typing import Callable
 from pathlib import Path
@@ -33,10 +42,12 @@ SHUT = "market shut today"
 
 
 def _rows(path: Path) -> list[dict]:
+    """The log's finished lines. A last line with no line end is still being written by its job: it is left out,
+    never read as a short or wrong record; it is picked up once it is finished."""
     if not path.exists():
         return []
-    with path.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    text = path.read_text(encoding="utf-8")
+    return list(csv.DictReader(io.StringIO(text[: text.rfind("\n") + 1], newline="")))
 
 
 def _f(v: object) -> float | None:
@@ -193,14 +204,82 @@ def _calendar() -> Callable[[date], bool | None]:
     return is_open
 
 
-def main() -> int:
-    data = build(_rows(DESK_LOG), _rows(VOL_LOG), datetime.now(ZoneInfo("America/New_York")), _calendar())
-    tmp = OUT.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=1, allow_nan=False), encoding="utf-8")
-    tmp.replace(OUT)
+ET = ZoneInfo("America/New_York")
+POLL = 10  # seconds between looks at the vol-target log while waiting
+
+
+def _stamp(path: Path) -> tuple[int, int] | None:
+    try:
+        s = path.stat()
+    except OSError:
+        return None
+    return s.st_mtime_ns, s.st_size
+
+
+def _differs_in_the_same_second(data: dict) -> bool:
+    """True when the file already published carries the same written time but different contents."""
+    try:
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(old, dict) and old.get("generated_et") == data["generated_et"] and old != data
+
+
+def _next_second() -> None:
+    threading.Event().wait(1.0 - datetime.now(ET).microsecond / 1e6 + 0.01)
+
+
+def write(is_open: Callable[[date], bool | None]) -> tuple[tuple[int, int] | None, set[str]]:
+    """Reads both logs and replaces the file in one step. Returns what THIS publication was built from: the vol-target
+    log's size-and-time stamp taken before it was read, and the days that log's lines carried. A line that lands while
+    this reads is therefore either in the published file, or leaves the log's stamp different from the one returned.
+    One writer at a time: a second copy (the daily run's and a watcher's can overlap) waits its turn, then reads the
+    logs afresh, so the newest build is the one that stays. Two publications with different contents never carry the
+    same written time: the second waits for the next second."""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.with_suffix(".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stamp = _stamp(VOL_LOG)
+        desk, vol = _rows(DESK_LOG), _rows(VOL_LOG)
+        data = build(desk, vol, datetime.now(ET), is_open)
+        if _differs_in_the_same_second(data):  # the page tells a new file by its written time, to the second
+            _next_second()
+            data = build(desk, vol, datetime.now(ET), is_open)
+        tmp = OUT.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(data, indent=1, allow_nan=False), encoding="utf-8")
+        tmp.replace(OUT)
     print(f"city feed: {len(data['days'])} days, {len(data['trades'])} trades -> {OUT}")
+    return stamp, {ts[:10] for r in vol if len(ts := (r.get("ts_et") or "")) >= 16}  # the same lines build() keeps
+
+
+def main(argv: list[str]) -> int:
+    wait = 0
+    if len(argv) == 3 and argv[1] == "--wait-vol" and argv[2].isdigit():
+        wait = min(int(argv[2]), 3600)
+    elif len(argv) != 1:
+        print(__doc__)
+        return 2
+    is_open = _calendar()
+    seen, days = write(is_open)
+    today = datetime.now(ET).date()
+    # "done" is only ever judged from the lines the published file was built from, never from a later look at the log
+    if not wait or is_open(today) is False or today.isoformat() in days:
+        return 0
+    end = time.monotonic() + wait
+    while time.monotonic() < end and datetime.now(ET).date() == today:  # a laptop that sleeps into tomorrow stops waiting
+        if _stamp(VOL_LOG) != seen:  # the log is not what the published file was built from: publish again, whatever
+            seen, days = write(is_open)  # day the new line carries (that job stamps its start time)
+            if today.isoformat() in days:
+                return 0
+            continue
+        time.sleep(POLL)
+    if _stamp(VOL_LOG) != seen:  # a line that landed during the last nap is still shown
+        seen, days = write(is_open)
+        if today.isoformat() in days:
+            return 0
+    print(f"city feed: no vol-target line for {today} after waiting up to {wait} s; that bot shows no record for today")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))
