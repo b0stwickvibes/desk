@@ -236,6 +236,7 @@ def _files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, day: str) -> tuple[P
     monkeypatch.setattr(feed, "VOL_LOG", vol)
     monkeypatch.setattr(feed, "OUT", out)
     monkeypatch.setattr(feed, "_calendar", lambda: lambda d: d.weekday() < 5)
+    monkeypatch.setattr(feed, "_next_second", lambda: None)  # the clock below is frozen; the wait has its own test
     monkeypatch.setattr(feed, "datetime", type("Fixed", (datetime,), {"now": classmethod(lambda cls, tz=None: datetime(2026, 12, 29, 15, 49, tzinfo=tz))}))
     return vol, out
 
@@ -327,5 +328,164 @@ def test_any_change_to_the_vol_target_log_is_shown_while_waiting_even_a_line_dat
 
     monkeypatch.setattr(feed.time, "sleep", nap)
     assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
-    assert len(writes) == 3 and len(naps) == 4  # at once, on the other-day line, on today's line; no rewrite when nothing changed
+    assert len(writes) == 3 and len(naps) == 4, (writes, naps)  # at once, on the other-day line, on today's line; none when nothing changed
     assert _vol_bot(out)["state"] == "holding"
+
+
+# ---------- "done" means the published file holds the line, not that the log does ----------
+
+TODAY_HOLD = "2026-12-29 15:48,HOLD,0.205,736.27,0.7298,target 73% within band of 73%\n"
+
+
+def _append(path: Path, line: str) -> None:
+    with path.open("a") as f:
+        f.write(line)
+
+
+def _after_write(monkeypatch: pytest.MonkeyPatch, nth: int, then) -> list[int]:
+    """Runs `then` straight after the nth publication returns: the moment between a write and the next check."""
+    calls: list[int] = []
+    real = feed.write
+
+    def wrapped(is_open):
+        got = real(is_open)
+        calls.append(1)
+        if len(calls) == nth:
+            then()
+        return got
+
+    monkeypatch.setattr(feed, "write", wrapped)
+    return calls
+
+
+def test_a_line_that_lands_during_the_first_publication_is_published_before_the_feed_says_done(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    calls = _after_write(monkeypatch, 1, lambda: _append(vol, TODAY_HOLD))
+    monkeypatch.setattr(feed.time, "sleep", lambda s: None)
+    assert feed.main(["feed.py", "--wait-vol", "10"]) == 0
+    bot = _vol_bot(out)
+    assert bot["state"] == "holding" and bot["note"] == "target 73% in SPY: no change today" and len(calls) == 2
+    thoughts = [t for t in json.loads(out.read_text())["thoughts"] if t["bot"] == feed.VOL]
+    assert thoughts and thoughts[-1]["time_et"] == "2026-12-29 15:48"
+
+
+def test_a_line_that_lands_during_a_later_publication_or_the_last_nap_is_still_published(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    # an other-day line triggers publication 2; today's line lands just as that one returns
+    calls = _after_write(monkeypatch, 2, lambda: _append(vol, TODAY_HOLD))
+    naps: list[float] = []
+    monkeypatch.setattr(feed.time, "sleep", lambda s: naps.append(s) or (len(naps) == 1 and _append(vol, "2026-12-28 16:10,ERROR,,,,URLError\n")))
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    assert _vol_bot(out)["state"] == "holding" and len(calls) == 3
+
+    vol2, out2 = _files(tmp_path, monkeypatch, "2026-12-29")  # fresh logs: the line lands during the very last nap
+    ticks = iter([0, 5, 700, 700, 700])
+    monkeypatch.setattr(feed.time, "monotonic", lambda: next(ticks))
+    monkeypatch.setattr(feed.time, "sleep", lambda s: _append(vol2, TODAY_HOLD))
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0 and _vol_bot(out2)["state"] == "holding"
+
+
+def test_either_job_may_finish_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import csv
+
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    monkeypatch.setattr(feed.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("waited")))
+    # the vol-target job first: its line is in, the daily run has logged nothing for today yet
+    (tmp_path / "dry_run_log.csv").write_text(",".join(HEAD) + "\n")
+    _append(vol, TODAY_HOLD)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    bots = {b["id"]: b for b in json.loads(out.read_text())["bots"]}
+    assert bots[feed.VOL]["state"] == "holding" and all(bots[b]["state"] == "norecord" for b in feed.DESK_BOTS)  # missing stays missing
+    # then the daily run lands and fails: failed, not missing, and the other job's line is untouched
+    with (tmp_path / "dry_run_log.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["2026-12-29 15:48:50", "2026-12-29", "", "ERROR", "", "", "", "", "URLError: no network"])
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    bots = {b["id"]: b for b in json.loads(out.read_text())["bots"]}
+    assert bots[feed.VOL]["state"] == "holding" and all(bots[b]["state"] == "missed" for b in feed.DESK_BOTS)
+    assert all(bots[b]["last_ibs"] is None for b in feed.DESK_BOTS)  # a failed check carries no reading
+
+
+def test_publishers_running_at_once_never_leave_a_broken_or_stale_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    is_open = lambda d: d.weekday() < 5  # noqa: E731
+    feed.write(is_open)
+    bad: list[str] = []
+    stop = threading.Event()
+
+    def reader() -> None:
+        while not stop.is_set():
+            try:
+                json.loads(out.read_text())
+            except (ValueError, OSError) as exc:
+                bad.append(repr(exc))
+
+    def publisher() -> None:
+        try:
+            for _ in range(15):
+                feed.write(is_open)
+        except Exception as exc:  # noqa: BLE001 - a failure in a thread must fail the test
+            bad.append(repr(exc))
+
+    threads = [threading.Thread(target=publisher) for _ in range(4)]
+    r = threading.Thread(target=reader)
+    r.start()
+    for th in threads:
+        th.start()
+    _append(vol, TODAY_HOLD)  # lands while they are all publishing
+    for th in threads:
+        th.join()
+    stop.set()
+    r.join()
+    stamp, days = feed.write(is_open)
+    assert not bad and "2026-12-29" in days and stamp == feed._stamp(vol)
+    assert _vol_bot(out)["state"] == "holding" and not list(tmp_path.glob("*.tmp"))
+
+
+def test_a_line_that_lands_just_after_the_log_was_read_is_still_published(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    real, landed = feed._rows, []
+
+    def rows(path: Path) -> list[dict]:
+        got = real(path)
+        if path == vol and not landed:  # the other job writes its line the instant after this read
+            landed.append(1)
+            _append(vol, TODAY_HOLD)
+        return got
+
+    monkeypatch.setattr(feed, "_rows", rows)
+    monkeypatch.setattr(feed.time, "sleep", lambda s: None)
+    assert feed.main(["feed.py", "--wait-vol", "10"]) == 0 and _vol_bot(out)["state"] == "holding"
+
+
+@pytest.mark.parametrize("partial", ["2026-12-29", "2026-12-29 15:4", "2026-12-29 15:48", "2026-12-29 15:48,HOL", "2026-12-29 15:48,HOLD,0.205,736.27,0.7"])
+def test_a_half_written_line_is_never_read_as_a_record_and_is_published_once_finished(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, partial: str) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    _append(vol, partial)  # the other job is in the middle of writing its line
+    naps: list[float] = []
+
+    def nap(seconds: float) -> None:
+        naps.append(seconds)
+        assert _vol_bot(out)["state"] == "norecord" and _vol_bot(out)["note"] is None  # not "failed", not "70%"
+        _append(vol, TODAY_HOLD[len(partial):])
+
+    monkeypatch.setattr(feed.time, "sleep", nap)
+    assert feed.main(["feed.py", "--wait-vol", "600"]) == 0
+    assert len(naps) == 1 and _vol_bot(out)["note"] == "target 73% in SPY: no change today"
+
+
+def test_two_different_publications_never_share_a_written_time(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    vol, out = _files(tmp_path, monkeypatch, "2026-12-29")
+    clock = {"s": 0}
+    monkeypatch.setattr(feed, "datetime", type("Ticking", (datetime,), {"now": classmethod(lambda cls, tz=None: datetime(2026, 12, 29, 15, 49, clock["s"], tzinfo=tz))}))
+    waited: list[int] = []
+    monkeypatch.setattr(feed, "_next_second", lambda: waited.append(1) or clock.update(s=clock["s"] + 1))
+    is_open = lambda d: d.weekday() < 5  # noqa: E731
+    feed.write(is_open)
+    first = json.loads(out.read_text())["generated_et"]
+    feed.write(is_open)
+    assert not waited and json.loads(out.read_text())["generated_et"] == first  # same contents: nothing to tell apart
+    _append(vol, TODAY_HOLD)
+    feed.write(is_open)  # the page compares written times to the second, so a changed file must carry a later one
+    assert waited == [1] and json.loads(out.read_text())["generated_et"] > first and _vol_bot(out)["state"] == "holding"
