@@ -1,8 +1,11 @@
+import { towerIcon } from './tower-icons.js';
+import { strategies } from './strategies.js';
+import { gauge } from './gauges.js';
 import { loadYearly, demoYearly } from './yearly-data.js';
 import { createYearlyView } from './yearly-view.js';
 import { yearSign, yearSummary } from './year-sign.js';
-import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID, lastWeekdays, runOf, gapsBefore, dipTrades, brief,
-  startDays, dayMark, gate, failureNotice, lastTargetAt, reading, eventsFor, kindOfBot, recap, wall, story, clock12 } from './data.js';
+import { check, loadData, isSample, stateAt, stateWords, plain, pct, money, dayName, count, LOT_ID, lastWeekdays, runOf, gapsBefore, dipTrades,
+  startDays, dayMark, gate, failureNotice, reading, eventsFor, kindOfBot, recap, wall, story, clock12 } from './data.js';
 import { el, tone, facts } from './ui.js';
 import { TABS, towerPanel, receipt, drawScanner, drawChart, drawWall, drawClock, chartModel } from './tower.js';
 
@@ -65,7 +68,9 @@ start().catch((err) => {
 
 async function start() {
   const [loaded, record] = await Promise.all([loadData(), loadYearly()]);
-  data = loaded.data;
+  data = { ...loaded.data, bots: loaded.data.bots.map((b) => ({
+    ...b, name: strategies[b.id]?.name ?? b.name,
+  })) };
   sampleMode = isSample(data, loaded.source);
   $('sample').hidden = !sampleMode;
   yearView = createYearlyView();
@@ -330,7 +335,9 @@ function open(id, quiet = false) {
   if (!quiet) endGuide(false);
   leaveDoors();
   if (inside) exitTower(true);
+  const fromDetail = document.body.hasAttribute('data-detail');
   const leaving = !VIEWS.some(([v]) => v === cam); // the camera is at a building or a crew member
+  if (id === 'home' && !quiet) section = 'Overview';
   view = id;
   if (isBot(id)) warmRoom();
   if (!quiet) mark();
@@ -344,7 +351,13 @@ function open(id, quiet = false) {
     scene?.setView(id);
   }
   if (quiet) return;
-  if (view !== 'home' && narrow()) $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  if (fromDetail && narrow() && view === 'home') {
+    const top = document.querySelector('header.top').getBoundingClientRect().height;
+    window.scrollBy({ top: $('panel').getBoundingClientRect().top - top, behavior: 'instant' });
+    $('panel-head').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  } else if (narrow() && isBot(view) && !guide) {
+    $('panel-head').querySelector('h2').focus({ preventScroll: true });
+  } else if (narrow() && view !== 'home') $('panel').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
 /** Keep the address in step with what is open, so the page can be linked to or reloaded in place. A tour's own stops leave it alone. */
@@ -438,6 +451,7 @@ async function enterTower(id, to = 'room', instant = false, quiet = false) {
   view = id;
   cam = id;
   inside = id;
+  document.body.removeAttribute('data-detail');
   tab = to;
   slip = null;
   cancelReplay();
@@ -712,7 +726,12 @@ function buildLabels() {
 const begun = (b, s) => !!starts[b.id] && starts[b.id] <= s.date;
 const stateKey = (b, s = states[index]) => (!begun(b, s) ? 'notstarted' : b.note == null && b.state !== 'shut' ? 'norecord' : b.state === 'sold' ? tone(b.soldPct) : b.state);
 /** A bot's state in a few words, the same on its label, in the list of places and on the wire. */
-const words = (b, s) => (s.shut ? 'Market closed' : !begun(b, s) ? 'Not started yet' : stateWords(b));
+const words = (b, s) => (s.shut ? 'Market closed' : !begun(b, s) ? 'Not started yet'
+  : b.note == null ? 'No record' : b.state === 'missed' ? 'Check failed'
+  : b.state === 'resting' ? 'Waiting' : b.state === 'watching' ? 'Watching'
+  : b.id === 'month-tlt' && b.state === 'holding' ? (b.position?.days === 0 ? 'Bought today' : 'Holding bonds')
+  : b.sizer && b.target != null ? (/size changed/i.test(b.note) ? 'Adjusted' : 'Held') + ' · ' + b.target + '% of SPY portion'
+  : stateWords(b));
 const fill = (node, glyph, name, state, extra, key = '') => {
   node.dataset.state = key;
   node.setAttribute('aria-label', `${name}: ${state}${extra ? `, ${extra}` : ''}`);
@@ -729,7 +748,7 @@ function updateLabels(s) {
   labels.yearly.disabled = yearly.status !== 'running';
   for (const b of s.bots) {
     const key = s.shut ? 'shut' : stateKey(b, s);
-    fill(labels[b.id], GLYPH[key] ?? '?', b.name, words(b, s), b.sizer ? null : b.trades ? `${pct(b.sum)} over ${count(b.trades, 'trade')}` : 'no completed trades', key);
+    fill(labels[b.id], GLYPH[key] ?? '?', b.name, words(b, s), null, key);
     labels[b.id].toggleAttribute('data-open', view === b.id); // a label opens a board; it is not a toggle, so it carries no pressed state
   }
   const late = missedRefreshes();
@@ -849,22 +868,43 @@ function placeLabels({ w, h }) {
 
 // ---- side panel: a header that stays put, and a body that scrolls ----
 
-let panelKey = '';
+let panelKey = '', section = 'Overview';
+function switchSection(name) {
+  section = name;
+  updatePanel(states[index]);
+  $('panel-head').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
 function updatePanel(s) {
   const body = $('panel-body');
   const hadFocus = $('panel').contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   const bot = s.bots.find((b) => b.id === view);
-  const title = bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'Where things stand';
+  const detail = bot && !inside && !guide;
+  document.body.toggleAttribute('data-detail', !!detail);
+  $('panel').dataset.strategy = bot?.id ?? '';
+  const title = bot ? bot.name : { house: 'Pay book', ops: 'Operations board', gate: 'Judging board', crew: 'Crew board', [LOT_ID]: 'Reserved plot' }[view] ?? 'City dashboard';
   $('panel-head').replaceChildren(...[
     el('div', { class: 'row' },
       // inside a room the one way out is the Exit beside the room's views; the panel keeps its own only when the room cannot be drawn
       view === 'home' || (inside && insideShown && scene && !roomProblem) ? null : el('button', { type: 'button', class: 'back', 'data-focus': 'back', onclick: () => (inside && insideShown ? exitTower() : open('home')) }, inside && insideShown ? 'Exit tower' : 'Overview'),
-      el('h2', {}, title)),
+      detail ? el('button', { type: 'button', class: 'to-city', 'data-focus': 'city', onclick: () => {
+        open('home', true);
+        mark();
+        setCam('skyline');
+        window.scrollTo(0, 0);
+        $('views').querySelector('[data-cam="skyline"]')?.focus({ preventScroll: true });
+      } }, 'View city ↗') : null,
+      el('h2', { tabindex: '-1' }, detail ? towerIcon(bot.id) : null, title)),
     el('p', { class: 'asof' }, el('strong', {}, dayName(s.date)), s.latest ? ' \u00B7 newest day in the file' : ' \u00B7 replay of an earlier day',
       s.latest ? null : el('button', { type: 'button', class: 'link', 'data-focus': 'newest', onclick: () => go(states.length - 1, true) }, 'Newest')),
-    sampleMode ? el('p', { class: 'nextrun' }, el('span', {}, 'Sample data'), ' no schedule is shown')
+    view === 'home' ? el('div', { class: 'city-tabs', role: 'group', 'aria-label': 'Dashboard sections' },
+      ...['Overview', 'Performance', 'Activity'].map(name => el('button', {
+        type: 'button', 'aria-pressed': String(section === name), onclick: () => switchSection(name),
+        'data-focus': 'section-' + name,
+      }, name))) : null,
+    view === 'home' || bot ? null : sampleMode ? el('p', { class: 'nextrun' }, el('span', {}, 'Sample data'), ' no schedule is shown')
       : el('p', { class: 'nextrun' }, el('span', {}, s.latest ? 'Next run' : 'Next run, outside this replay'), ` ${nextRunText()}`),
-  ]);
+  ].filter(Boolean));
   const content = inside && insideShown
     ? towerPanel({ data, states, starts, index, botId: inside, tab, slip, span, has3d: !!scene, nextRun: runNote(s), replaying: !!replay, dip: bot && kindOfBot(bot) === 'dip' ? gate(data, s.date) : null, milestone: MILESTONE,
       on: { tab: setTab, replay: replayDecision, slip: setSlip, span: (n) => { span = n; paintRoom(false); updatePanel(states[index]); }, go: (i) => go(i, true), best: openDay } })
@@ -872,17 +912,18 @@ function updatePanel(s) {
   const monthLink = inside && insideShown && monthBack && tab !== 'results'
     ? el('button', { type: 'button', class: 'link', 'data-focus': 'month-back', onclick: backToMonth }, `\u2190 Back to ${dayName(states[monthBack.index].date, { month: 'long' })} on the results wall`) : null;
   // a section the reader opened stays open when the same board is drawn again
-  const wasOpen = new Set(`${view}|${inside ? tab : ''}` === panelKey ? [...body.querySelectorAll('details[open] > summary')].map((x) => x.textContent) : []);
-  body.replaceChildren(...[noticeBox(s), monthLink, ...content].filter(Boolean));
+  const wasOpen = new Set(`${view}|${inside ? tab : view === 'home' ? section : ''}` === panelKey ? [...body.querySelectorAll('details[open] > summary')].map((x) => x.textContent) : []);
+  body.replaceChildren(...[review || (view === 'home' && section === 'Activity') ? noticeBox(s) : null, monthLink, ...content].filter(Boolean));
   for (const d of body.querySelectorAll('details')) if (wasOpen.has(d.querySelector('summary')?.textContent)) d.open = true;
   // the month's bars scroll sideways when there are many days: the day shown is brought into view
   const cur = body.querySelector('.bars [aria-current]');
   if (cur) cur.parentElement.scrollLeft += cur.getBoundingClientRect().left - cur.parentElement.getBoundingClientRect().left - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
   // a different board starts at its top; the same board, redrawn, stays where it was read to
-  const key = `${view}|${inside ? tab : ''}`;
+  const key = `${view}|${inside ? tab : view === 'home' ? section : ''}`;
   if (key !== panelKey) {
     panelKey = key;
     body.scrollTop = 0;
+    $('panel').scrollTop = 0;
   }
   if (hadFocus) $('panel').querySelector(`[data-focus="${hadFocus}"]`)?.focus({ preventScroll: true });
 }
@@ -917,32 +958,58 @@ function noticeBox(s) {
       review && !s.latest ? el('button', { type: 'button', class: 'link', 'data-focus': 'review-newest', onclick: () => { review = null; go(states.length - 1, true); } }, 'Newest') : null));
 }
 
+function daySummary(s) {
+  if (s.shut) return el('p', { class: 'city-status' }, 'Market closed');
+  const keys = s.bots.map(b => stateKey(b, s));
+  const total = k => keys.filter(x => x === k).length;
+  const failed = total('missed'), missing = total('norecord'), idle = total('notstarted');
+  const good = keys.length - failed - missing - idle;
+  const parts = [good && good + ' checked in', failed && failed + ' failed',
+    missing && missing + ' without a record', idle && idle + ' not started'].filter(Boolean);
+  const dns = s.bots.filter(b => stateKey(b, s) === 'missed' && /nodename nor servname|name resolution|getaddrinfo/i.test(b.note));
+  return el('div', { class: 'city-status', 'data-fault': failed + missing > 0 },
+    el('strong', {}, parts.join(' · ')),
+    dns.length ? el('p', {}, 'Market data connection failed for ' + (dns.length === 1 ? 'one strategy' : dns.length + ' strategies') + '.') : null);
+}
+
 function overview(s) {
-  const place = (id, name, words, act) => el('li', {}, el('button', { type: 'button', 'data-focus': id, onclick: act,
-    onfocus: () => peek(id), onblur: () => reveal === id && peek(null) }, el('strong', {}, name), el('span', {}, words)));
-  const trades = s.bots.reduce((x, b) => x + b.trades, 0);
-  return [
-    el('p', { class: 'brief' }, el('strong', {}, `${dayName(s.date)}: `), brief(s)),
-    alertBox(),
-    el('h3', {}, 'Places'),
-    el('ul', { class: 'roster' },
-      // on a closed day the day's line above says so once; each row then says what the bot is carrying
-      ...s.bots.map((b) => place(b.id, b.name, s.shut && begun(b, s) ? (b.position ? `Holding ${b.position.qty} ${b.symbol}` : b.sizer ? (b.lastTarget != null ? `Last target ${b.lastTarget}%` : 'No target on record') : 'Nothing held') : words(b, s), () => open(b.id))),
-      yearly.status === 'running' ? place('yearly', 'Yearly Leader', yearSummary(yearly), () => showYear()) : null,
-      place('house', 'Counting House', trades ? `${pct(s.sum)} added up` : 'No completed trades', () => open('house')),
-      place('judge', 'Judge', `${dipTrades(data, s.date).length} of ${data.gate.needed} trades`, () => visit('judge')),
-      place('keeper', 'Record keeper', missedRefreshes() ? 'file not rewritten' : 'file on time', () => visit('keeper')),
-      place(LOT_ID, 'Reserved plot', 'nothing built', () => open(LOT_ID))),
-    el('p', { class: 'small' }, 'Open a tower, then Enter tower to meet its worker and read the day\u2019s decision.'),
-    el('h3', {}, 'Boards'),
-    el('div', { class: 'boards' },
-      el('button', { type: 'button', 'data-focus': 'book', onclick: () => open('house') }, 'Pay book'),
-      el('button', { type: 'button', 'data-focus': 'ops', onclick: () => open('ops') }, 'Operations'),
-      el('button', { type: 'button', 'data-focus': 'gate', onclick: () => open('gate') }, 'Judging'),
-      el('button', { type: 'button', 'data-focus': 'crew', onclick: () => open('crew') }, 'Crew')),
+  const action = (id, label, fn = () => open(id)) => el('button', { type: 'button', 'data-focus': id, onclick: fn }, label);
+  const progress = dipTrades(data, s.date).length;
+  const goal = data.gate.needed;
+  const score = el('button', { type: 'button', class: 'city-score', 'data-focus': 'judge', onclick: () => visit('judge') },
+    el('span', {}, 'Dip buyers · completed trades', el('b', {}, progress + ' / ' + goal)),
+    el('progress', { max: goal, value: Math.min(progress, goal), 'aria-label': 'Dip buyer trade count' }),
+    el('small', {}, 'View all requirements →'));
+  if (section === 'Performance') return [
+    score, el('h3', {}, 'Closed trades'), ...payBook(s), action('house', 'Visit Counting House'),
+  ];
+  if (section === 'Activity') return [
+    el('h3', {}, 'Selected day'),
+    ...s.bots.map(b => el('details', { class: 'city-log' }, el('summary', {}, b.name + ' · ' + words(b, s)),
+      el('p', {}, b.note || 'No log entry on this date.'), action(b.id, 'Open strategy'))),
+    el('div', { class: 'boards' }, action('ops', 'Operations'), action('crew', 'Crew'),
+      action('keeper', 'Record keeper', () => visit('keeper')), action(LOT_ID, 'Reserved plot')),
     ...whatsNext(),
     el('details', {}, el('summary', {}, 'Keys'),
       el('p', { class: 'small' }, `Left and right arrows change the day. Space plays. 1 to ${VIEWS.length} move the camera, or pick where to look inside a tower. T starts or ends the tour. Esc steps back out.`)),
+  ];
+
+  const row = (id, name, code, status, act, fault = false) =>
+    el('button', { class: 'city-row', type: 'button', 'data-focus': id, 'data-fault': fault,
+      'data-strategy': id,
+      onclick: act, disabled: !act, onfocus: () => peek(id), onblur: () => reveal === id && peek(null) },
+    towerIcon(id), el('span', {}, el('strong', {}, name), el('small', {}, code)),
+    el('span', { class: 'city-decision' }, status), act ? el('i', { 'aria-hidden': 'true' }, '›') : null);
+  return [
+    daySummary(s),
+    missedRefreshes() ? action('ops', 'Data may be stale · Check operations →') : null,
+    el('div', { class: 'city-list' },
+      ...s.bots.map(b => row(b.id, b.name, strategies[b.id].code, words(b, s), () => open(b.id),
+        !s.shut && ['missed', 'norecord'].includes(stateKey(b, s)))),
+      yearly.status === 'closed' ? null : row('yearly', 'Yearly Leader', yearly.status === 'running' ? 'As of ' + short(yearly.as_of) + ', ' + yearly.as_of.slice(0,4) : 'Annual',
+        yearly.status === 'not_started' ? 'Awaiting first purchase' : yearSummary(yearly), yearly.status === 'running' ? () => showYear() : null)),
+    score,
+    sampleMode ? null : el('p', { class: 'small' }, 'Next scheduled check · ' + nextRunText()),
   ];
 }
 
@@ -1051,15 +1118,6 @@ function alerts() {
   return out;
 }
 
-/** The dispatcher's list on the overview. Earlier failed runs are the notice above, not an alarm here. */
-function alertBox() {
-  const list = alerts().filter((a) => !a.past);
-  if (!list.length) return null;
-  return el('div', { class: 'stale alerts' },
-    el('strong', {}, `Dispatcher: ${count(list.length, 'thing')} to look at on the newest day`),
-    el('ul', {}, ...list.map((a, i) => el('li', {}, a.bot ? el('button', { type: 'button', class: 'link', 'data-focus': `alert-${i}`, onclick: () => open(a.bot) }, a.text) : a.text))));
-}
-
 function crewBoard() {
   const now = states.at(-1);
   const g = gate(data, now.date);
@@ -1076,8 +1134,8 @@ function crewBoard() {
   const crew = [
     ['Daily runner', 'Runs the two dip buyers and the month-end rule each weekday at 3:45 pm.', worst(desk),
       `${desk.map((b) => `${b.name}: ${stateWords(b)}`).join('. ')}. Last line written ${lastLine(desk.map((b) => b.id)) ?? 'never'}.${unknown}`],
-    ...(sizer ? [['Sizer', 'Sets how much of the book sits in SPY from how rough the market has been.', worst([sizer]),
-      `${stateWords(sizer)}. ${list.filter((a) => a.bot === 'vol-spy').map((a) => a.text.replace('Vol Target SPY: f', 'F')).join(' ')} Last line written ${lastLine(['vol-spy']) ?? 'never'}.${unknown}`]] : []),
+    ...(sizer ? [['Sizer', 'Sets the percentage of its own allocation invested in SPY from how rough the market has been.', worst([sizer]),
+      `${stateWords(sizer)}. ${list.filter((a) => a.bot === 'vol-spy').map((a) => a.text.replace('Risk Manager: f', 'F')).join(' ')} Last line written ${lastLine(['vol-spy']) ?? 'never'}.${unknown}`]] : []),
     ['Record keeper', 'Turns the daily logs into the file this city reads, after each daily run. Keeps the lighthouse: its lamp turns red when the file is not rewritten.', late ? 'bad' : 'ok',
       `File written ${String(data.generated_et).slice(0, 16)} New York time.${unknown}`, 'keeper'],
     ['Judge', 'Counts completed dip-buyer trades toward the number needed before judging. Keeps the lamp jetty: its lamps light up as completed trades approach the number needed.', 'idle',
@@ -1156,14 +1214,14 @@ function signal(b) {
       el('span', { class: 'gauge', role: 'img', 'aria-label': `Closing position ${v.toFixed(2)} on a scale of 0 to 1` }, gaugeNeedle(v)),
       `Closed ${Math.round(v * 100)}% of the way up the day's range. Buys under 20%, sells over 80%.`);
   }
-  if (b.target !== null && b.target !== undefined) return el('span', {}, `Target ${b.target}% of the book in ${b.symbol}.`);
+  if (b.target !== null && b.target !== undefined) return el('span', {}, `Target ${b.target}% of its SPY allocation.`);
   return el('span', {}, b.note ? plain(b.note) : 'No reading this day.');
 }
 
 // ---- the wire: one line per bot, running under the city, only when the bots have different things to say ----
 
 function updateWire(s) {
-  const say = (b) => (b.note ? plain(b.note) : words(b, s));
+  const say = (b) => words(b, s);
   const distinct = new Set(s.bots.map(say));
   $('wire').hidden = s.shut || distinct.size < 2;
   if ($('wire').hidden) return $('wire-track').replaceChildren();
@@ -1193,39 +1251,35 @@ function payBook(s) {
 /** The quick summary outside a tower. The room inside has the decision, every receipt and the results wall. */
 function botPanel(b, s) {
   const r = reading(data, s, b.id, starts);
+  const info = strategies[b.id];
+  const decision = r.outcome === 'kept' ? 'Allocation unchanged'
+    : r.outcome === 'resized' ? 'Allocation updated' : words(b, s);
   const out = [
+    el('p', { class: 'city-purpose' }, info.purpose),
+    el('div', { class: 'city-deck' },
+      el('div', { class: 'city-heading', 'data-fault': ['missed', 'norecord'].includes(r.what) }, el('strong', {}, decision), el('small', {}, info.code)),
+      r.what === 'missed' ? el('p', {}, 'No decision recorded. See run details below.') : null,
+      el('div', { class: 'city-gauge-wrap' }, gauge(s, b, r))),
     el('button', { type: 'button', class: 'primary enter', 'data-focus': 'enter', onclick: () => enterTower(b.id) }, 'Enter tower'),
-    el('p', { class: 'now', 'data-state': b.state === 'sold' ? tone(b.soldPct) : b.state }, r.what === 'notstarted' ? 'Not started yet' : s.shut ? 'Market closed' : stateWords(b)),
-    el('p', {}, r.headline),
-    el('p', { class: 'small' }, b.rule),
+    el('details', {}, el('summary', {}, 'How this works'), el('p', {}, info.rule)),
   ];
-  if (r.what === 'missed') {
-    out.push(el('div', { class: 'stale' }, el('strong', {}, 'Recorded failure'),
-      el('p', {}, `${plain(b.note)} ${r.clock ? `Log line written ${r.clock} New York time.` : ''}`)));
-  }
-  if (b.sizer) {
-    const good = lastTargetAt(data, b.id, s.date);
-    out.push(facts([['Last successful target', good ? `${good.target}% of the book in ${b.symbol}, written ${dayName(good.date)}` : 'none on record up to this day']]));
-  }
   if (b.position) {
     const p = b.position;
-    out.push(el('p', { class: 'small' },
-      `Now holding ${p.qty} shares of ${b.symbol}, bought ${p.entry_day ? dayName(p.entry_day) : 'on an earlier day'} at ${money(p.entry_px)}. No result until it sells.`));
+    out.splice(2, 0, el('p', { class: 'small' },
+      `Recorded position · ${p.qty} shares of ${b.symbol}, bought ${p.entry_day ? dayName(p.entry_day) : 'on an earlier day'} at ${money(p.entry_px)}. No result until it sells.`));
   }
   const run = runOf(lastWeekdays(states, s.index), b.id);
   const n = (...keys) => run.filter((x) => keys.includes(x)).length;
   const none = n('norecord'), shut = n('shut');
-  if (run.length) out.push(el('h3', {}, run.length === 1 ? 'Last tracked weekday' : `Last ${run.length} tracked weekdays`),
-    el('p', {}, el('span', { class: 'dots big', 'aria-hidden': 'true' },
-      ...run.map((x) => el('i', { class: x === 'missed' ? 'bad' : x === 'norecord' || x === 'shut' ? 'gap' : '' })))),
-    el('p', { class: 'small' }, none === run.length
-      ? `No run in the log for ${b.name} on any of these days, so the mast beside its tower shows ${count(run.length, 'empty frame')}.`
-      : `Ran on ${run.length - none - shut - n('missed')}, failed on ${n('missed')}, no record on ${none}${shut ? `, logged the market as shut on ${shut}` : ''}. Oldest on the left; the mast beside its tower shows the same days.`));
-  out.push(b.lastTrade
-    ? receipt(b.lastTrade, b, { heading: 'Last receipt' })
-    : el('article', { class: 'receipt empty' }, el('h3', {}, b.sizer ? 'No sale receipts' : 'Last receipt'),
-      el('p', {}, b.sizer ? 'This one does not buy and sell in rounds. Its allocation records are on the chart monitor inside.' : 'No completed trade up to this day.')));
-  if (b.lastTrade) out.push(el('p', { class: 'small' }, 'Every earlier receipt is on the chart monitor inside the tower.'));
+  const history = el('details', { class: 'city-log' }, el('summary', {}, 'Run details'),
+    el('p', {}, r.clock ? 'Logged at ' + r.clock + ' New York time' : 'No time recorded'), el('p', {}, b.note || 'No log entry on this date.'));
+  if (run.length) history.append(el('h3', {}, 'Last ' + count(run.length, 'tracked weekday')),
+    el('span', { class: 'dots big', 'aria-hidden': 'true' },
+      ...run.map(x => el('i', { class: x === 'missed' ? 'bad' : x === 'norecord' || x === 'shut' ? 'gap' : '' }))),
+    el('p', { class: 'small' }, [run.length - none - shut - n('missed') + ' successful', n('missed') + ' failed', none + ' missing', shut + ' closed'].join(' · ')));
+  out.push(history);
+  if (b.lastTrade) out.push(el('details', {}, el('summary', {}, 'Last completed trade'), receipt(b.lastTrade, b, { heading: 'Last receipt' })));
+  if (!sampleMode) out.push(el('p', { class: 'small' }, 'Next scheduled check · ' + nextRunText()));
   return out;
 }
 

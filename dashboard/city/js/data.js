@@ -472,8 +472,8 @@ export function reading(data, s, botId, starts = startDays(data)) {
     else [outcome, headline] = [what === 'sold' ? 'sold' : 'waited', plain(note)];
   } else if (kind === 'sizing') {
     if (b.target == null) [outcome, headline] = ['waited', plain(note)];
-    else if (/size changed/i.test(note)) [outcome, headline] = ['resized', prev && prev.target !== b.target ? `Changed its size. The target moved from ${prev.target}% to ${b.target}% of the book in ${b.symbol}.` : `Changed its size. The target is now ${b.target}% of the book in ${b.symbol}.`];
-    else [outcome, headline] = ['kept', `Kept its size. The target stays at ${b.target}% of the book in ${b.symbol}.`];
+    else if (/size changed/i.test(note)) [outcome, headline] = ['resized', prev && prev.target !== b.target ? `Changed its size. The target moved from ${prev.target}% to ${b.target}% of the amount set aside for ${b.symbol}.` : `Changed its size. The target is now ${b.target}% of the amount set aside for ${b.symbol}.`];
+    else [outcome, headline] = ['kept', `Kept its size. The target stays at ${b.target}% of the amount set aside for ${b.symbol}.`];
   } else {
     outcome = what === 'sold' ? 'sold' : b.position?.days === 0 ? 'bought' : b.position ? 'held' : 'waited';
     headline = outcome === 'held' ? `Holding for the month-end window, day ${b.position.days + 1}. ${plain(note)}` : plain(note);
@@ -482,7 +482,7 @@ export function reading(data, s, botId, starts = startDays(data)) {
   const rows = kind === 'dip'
     ? [['Input', "Where the day's close sat between its low (0) and its high (1)"], ['Rule', b.rule], ['Threshold', 'Buy under 0.20. Sell over 0.80, or after 10 days held.'], ['Observed', ibs == null ? 'not recorded this day' : ibs.toFixed(2)]]
     : kind === 'sizing'
-      ? [['Input', 'How rough the market has been lately. The reading itself is not in the feed.'], ['Rule', b.rule], ['Threshold', 'No fixed line. The target moves with the reading.'], ['Observed', b.target == null ? 'not recorded this day' : `Target ${b.target}% of the book in ${b.symbol}`]]
+      ? [['Input', 'How rough the market has been lately. The reading itself is not in the feed.'], ['Rule', b.rule], ['Threshold', 'No fixed line. The target moves with the reading.'], ['Observed', b.target == null ? 'not recorded this day' : `Target ${b.target}% of the amount set aside for ${b.symbol}`]]
       : [['Input', 'The calendar: market days left in the month'], ['Rule', b.rule], ['Threshold', "Buy at the start of the month's last 5 market days. Sell at the month's last close."], ['Observed', what === 'norecord' || what === 'notstarted' || what === 'shut' || what === 'missed' ? 'not recorded this day' : b.position ? `Holding, day ${b.position.days + 1}` : 'Nothing held']];
   rows.push(['Outcome', /no room to buy/i.test(note ?? '') && what !== 'shut' ? 'Did not buy: no room for a share' : what === 'notstarted' ? 'Not started' : stateWords(what === 'shut' ? { ...b, state: 'shut' } : what === 'norecord' ? { ...b, state: 'norecord' } : b)], ['Source', source]);
   // a bar only where the distance to a line means something: the dip reading against the line it is waiting on
